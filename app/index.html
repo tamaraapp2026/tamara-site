@@ -823,7 +823,7 @@ function render(){
   const tabOrders = listFor(S.tab);
   $('#tabs').innerHTML = TABS.map(t => {
     const n = listFor(t.k).length;
-    return '<button class="tab '+(S.tab===t.k?'on':'')+'" data-tab="'+t.k+'">'+t.t+'<span class="n">'+n+'</span></button>';
+    return '<button class="tab '+(S.tab===t.k?'on':'')+'" data-tab="'+t.k+'">'+t.t+'<span class="n">'+arNum(n)+'</span></button>';
   }).join('');
 
   $('#list').innerHTML = tabOrders.length ? tabOrders.map(o => `
@@ -848,7 +848,7 @@ function render(){
   const today = todayKey();
   const mineAll = Object.values(S.orders).filter(o => mine(o));
   const deliveredToday = mineAll.filter(o => o.status==='delivered' && o.deliveredAt && dayKey(o.deliveredAt)===today);
-  $('#sumCount').textContent = mineAll.filter(o => o.status!=='rejected' && dayKey(o.createdAt||0)===today).length;
+  $('#sumCount').textContent = arNum(mineAll.filter(o => o.status!=='rejected' && dayKey(o.createdAt||0)===today).length);
   $('#sumFees').innerHTML = money(deliveredToday.reduce((s,o)=>s+(Number(o.fee)||0),0)) + '<small>ج.م</small>';
   $('#sumCash').innerHTML = money(deliveredToday.reduce((s,o)=>s+(Number(o.amount)||0)+(Number(o.fee)||0),0)) + '<small>ج.م</small>';
 
@@ -858,7 +858,7 @@ function render(){
   const mKey = monthKey(now());
   const monthFees = delivered.filter(o=>o.deliveredAt && monthKey(o.deliveredAt)===mKey).reduce((s,o)=>s+(Number(o.fee)||0),0);
   $('#walTotal').innerHTML = money(totalFees) + '<small> ج.م</small>';
-  $('#walCount').textContent = delivered.length + ' طلب مسلَّم';
+  $('#walCount').textContent = arNum(delivered.length) + ' طلب مسلَّم';
   $('#walToday').innerHTML = money(todayFees) + '<small>ج.م</small>';
   $('#walMonth').innerHTML = money(monthFees) + '<small>ج.م</small>';
   const bal = S.balance || {};

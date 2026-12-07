@@ -1,11 +1,11 @@
 {
   "app": {
-    "versionCode": 21,
-    "versionName": "1.20",
+    "versionCode": 22,
+    "versionName": "1.21",
     "url": "https://tamaraapp2026.github.io/tamara-site/Tamara-Driver.apk",
     "minVersionCode": 12,
-    "publishedAt": "2026-12-07T13:43:00+02:00",
-    "notes": "المبالغ بقت بالفاصلة العشرية العربية بدل التقريب للأعلى"
+    "publishedAt": "2026-12-07T13:45:00+02:00",
+    "notes": "كل الأرقام في التطبيق عربية: المبالغ بالفاصلة العشرية، عدادات التابات، عدد الطلبات المسلَّمة"
   },
   "dash": {
     "build": "2026-12-07.14",
