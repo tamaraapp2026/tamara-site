@@ -750,7 +750,7 @@ async function login(){
     const rem = !!(keepEl && keepEl.checked);
     try{ localStorage.setItem(KEEP_KEY, rem ? '1' : '0'); }catch(e){}
     const res = await rpc('login', {p_phone: u, p_pass: pw, p_remember: rem});
-    if(res.role !== 'admin' && res.role !== 'staff'){ e.textContent='هذا الحساب ليس حساب إدارة'; return; }
+    if(res.role !== 'admin' && res.role !== 'staff' && res.role !== 'developer'){ e.textContent='هذا الحساب ليس حساب إدارة'; return; }
     S.token = res.token;
     S.user = {role: res.role, name: res.name || (res.role==='admin'?'الإدارة':'موظف'), phone: u};
     store('tamara_user', JSON.stringify(S.user));
@@ -1953,7 +1953,7 @@ try{
 
 /* ===== ساعة القاهرة + تحديث اللوحة ===== */
 const TZ_CAIRO = 'Africa/Cairo';
-const DASH_BUILD = '2026-12-07.9';
+const DASH_BUILD = '2026-12-07.10';
 const VER_URL = 'https://tamaraapp2026.github.io/tamara-site/version.json';
 function cairoNow(){
   const now = new Date(), en = (lang() === 'en'), loc = en ? 'en-GB' : 'ar-EG';
