@@ -19,6 +19,7 @@
  --ink:#0B0B0B; --paper:#fff; --muted:#767676; --line:#ECECEC; --bg:#F5F5F6;
  --ok:#0E9F6E; --warn:#B45309; --bad:#C81E1E; --info:#1D4ED8;
  --r:18px; --safe:env(safe-area-inset-bottom,0px);
+ --card:#fff; --soft:#FAFAFA; --ink2:#333;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;height:100%}
@@ -29,26 +30,26 @@ input,textarea,select{font-family:inherit}
 .hide{display:none!important}
 
 /* ---------- login ---------- */
-#login{min-height:100%;display:flex;flex-direction:column;justify-content:center;padding:28px 24px 40px;background:#fff}
+#login{min-height:100%;display:flex;flex-direction:column;justify-content:center;padding:28px 24px 40px;background:var(--card)}
 .brand{text-align:center;margin-bottom:36px}
 .brand .wm{font-weight:700;font-size:34px;letter-spacing:6px;line-height:1}
 .brand .sub{font-size:13px;letter-spacing:2px;color:var(--muted);margin-top:8px;font-weight:600}
 .brand .rule{width:46px;height:2px;background:var(--ink);margin:18px auto 0}
 .field{margin-bottom:14px}
-.field label{display:block;font-size:13px;font-weight:600;color:#333;margin-bottom:7px}
-.field input{width:100%;padding:15px 16px;border:1.5px solid var(--line);border-radius:14px;font-size:16px;background:#FAFAFA;outline:none;transition:.15s}
-.field input:focus{border-color:var(--ink);background:#fff}
+.field label{display:block;font-size:13px;font-weight:600;color:var(--ink2);margin-bottom:7px}
+.field input{width:100%;padding:15px 16px;border:1.5px solid var(--line);border-radius:14px;font-size:16px;background:var(--soft);outline:none;transition:.15s}
+.field input:focus{border-color:var(--ink);background:var(--card)}
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:16px;border-radius:14px;font-size:16px;font-weight:700;background:var(--ink);color:#fff;transition:.15s}
 .btn:active{transform:scale(.985);opacity:.9}
-.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
-.btn.dark-outline{background:#fff;color:var(--ink);border:1.5px solid var(--ink)}
+.btn.ghost{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+.btn.dark-outline{background:var(--card);color:var(--ink);border:1.5px solid var(--ink)}
 .err{background:#FEF2F2;color:var(--bad);border:1px solid #FBD5D5;padding:11px 14px;border-radius:12px;font-size:13.5px;font-weight:600;margin-bottom:14px;display:none}
 .err.on{display:block}
 .foot{text-align:center;color:#B4B4B4;font-size:11.5px;margin-top:26px;letter-spacing:.3px}
 
 /* ---------- app shell ---------- */
 #app{display:none;flex-direction:column;min-height:100%}
-header{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);
+header{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);
  padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 12px;display:flex;align-items:center;justify-content:space-between}
 header .wm{font-weight:700;font-size:19px;letter-spacing:4px}
 header .who{font-size:12px;color:var(--muted);font-weight:600;margin-top:2px}
@@ -62,16 +63,16 @@ main{flex:1;padding:14px 14px calc(84px + var(--safe))}
 .summary .v small{font-size:11px;font-weight:600;opacity:.7;margin-inline-start:2px}
 .tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:12px;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
-.tab{flex:0 0 auto;padding:9px 15px;border-radius:100px;background:#fff;border:1.5px solid var(--line);
- font-size:13px;font-weight:700;color:#555;display:flex;align-items:center;gap:6px}
+.tab{flex:0 0 auto;padding:9px 15px;border-radius:100px;background:var(--card);border:1.5px solid var(--line);
+ font-size:13px;font-weight:700;color:var(--ink2);display:flex;align-items:center;gap:6px}
 .tab.on{background:var(--ink);border-color:var(--ink);color:#fff}
-.tab .n{background:#EFEFEF;color:#444;font-size:11px;min-width:19px;height:19px;border-radius:100px;display:grid;place-items:center;padding:0 5px;font-weight:700}
+.tab .n{background:#EFEFEF;color:var(--ink2);font-size:11px;min-width:19px;height:19px;border-radius:100px;display:grid;place-items:center;padding:0 5px;font-weight:700}
 .tab.on .n{background:rgba(255,255,255,.2);color:#fff}
-.card{background:#fff;border-radius:var(--r);padding:15px;margin-bottom:11px;border:1px solid var(--line);box-shadow:0 1px 2px rgba(0,0,0,.03)}
-.card:active{background:#FCFCFC}
+.card{background:var(--card);border-radius:var(--r);padding:15px;margin-bottom:11px;border:1px solid var(--line);box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.card:active{background:var(--soft)}
 .card .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
 .code{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.5px}
-.chip{font-size:11px;font-weight:700;padding:4px 10px;border-radius:100px;background:#F2F2F2;color:#555}
+.chip{font-size:11px;font-weight:700;padding:4px 10px;border-radius:100px;background:var(--soft);color:var(--ink2)}
 .chip.new{background:#EEF2FF;color:var(--info)}
 .chip.accepted{background:#FFF7ED;color:var(--warn)}
 .chip.picked{background:#F5F3FF;color:#6D28D9}
@@ -80,7 +81,7 @@ main{flex:1;padding:14px 14px calc(84px + var(--safe))}
 .card .name{font-size:16px;font-weight:700;margin-bottom:4px}
 .card .addr{font-size:13px;color:var(--muted);line-height:1.55;margin-bottom:10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .card .money{display:flex;gap:8px;flex-wrap:wrap}
-.pill{font-size:12px;font-weight:700;padding:6px 11px;border-radius:10px;background:#F6F6F7;color:#333}
+.pill{font-size:12px;font-weight:700;padding:6px 11px;border-radius:10px;background:var(--soft);color:var(--ink2)}
 .pill.fee{background:#0B0B0B;color:#fff}
 .money3{display:flex;flex-direction:column;gap:3px;border-top:1px solid var(--line);padding-top:9px;margin-top:4px}
 .money3 div{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:#777}
@@ -90,7 +91,7 @@ main{flex:1;padding:14px 14px calc(84px + var(--safe))}
 .empty svg{opacity:.35;margin-bottom:12px}
 
 /* ---------- bottom nav ---------- */
-nav{position:fixed;bottom:0;right:0;left:0;background:#fff;border-top:1px solid var(--line);
+nav{position:fixed;bottom:0;right:0;left:0;background:var(--card);border-top:1px solid var(--line);
  padding:8px 8px calc(8px + var(--safe));display:flex;z-index:30}
 nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;font-size:10.5px;font-weight:700;color:#9A9A9A}
 nav button.on{color:var(--ink)}
@@ -99,7 +100,7 @@ nav svg{width:22px;height:22px}
 /* ---------- detail sheet ---------- */
 #detail{position:fixed;inset:0;background:var(--bg);z-index:40;display:none;flex-direction:column;overflow-y:auto}
 #detail.on{display:flex}
-.dhead{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);
+.dhead{position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--line);
  padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 10px;display:flex;align-items:center;gap:12px;z-index:5}
 .dhead .t{font-size:15px;font-weight:700}
 .dbody{padding:14px 14px 30px}
@@ -109,18 +110,18 @@ nav svg{width:22px;height:22px}
 .big .v small{font-size:13px;font-weight:600;opacity:.65}
 .big .fee-line{margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.15);display:flex;justify-content:space-between;font-size:13px}
 .big .fee-line b{font-size:15px}
-.rows{background:#fff;border-radius:var(--r);border:1px solid var(--line);overflow:hidden;margin-bottom:14px}
+.rows{background:var(--card);border-radius:var(--r);border:1px solid var(--line);overflow:hidden;margin-bottom:14px}
 .row{display:flex;align-items:center;gap:12px;padding:15px}
 .row+.row{border-top:1px solid var(--line)}
-.row .ic{width:36px;height:36px;border-radius:11px;background:#F6F6F7;display:grid;place-items:center;flex:0 0 auto}
+.row .ic{width:36px;height:36px;border-radius:11px;background:var(--soft);display:grid;place-items:center;flex:0 0 auto}
 .row .tx{flex:1;min-width:0}
 .row .tx .k{font-size:11.5px;color:var(--muted);font-weight:600;margin-bottom:3px}
 .row .tx .v{font-size:14.5px;font-weight:600;line-height:1.5;word-break:break-word}
 .row .go{font-size:11.5px;font-weight:700;color:var(--ink);border:1.5px solid var(--ink);padding:7px 12px;border-radius:10px;flex:0 0 auto}
 .acts{display:flex;flex-direction:column;gap:10px;margin-top:4px}
 .acts .btn.green{background:var(--ok)}
-.acts .btn.red{background:#fff;color:var(--bad);border:1.5px solid #F3C6C6}
-.note{background:#fff;border-radius:var(--r);border:1px solid var(--line);padding:15px;margin-bottom:14px;font-size:13.5px;line-height:1.7;color:#444}
+.acts .btn.red{background:var(--card);color:var(--bad);border:1.5px solid #F3C6C6}
+.note{background:var(--card);border-radius:var(--r);border:1px solid var(--line);padding:15px;margin-bottom:14px;font-size:13.5px;line-height:1.7;color:var(--ink2)}
 .sect{font-size:12px;font-weight:700;color:var(--muted);margin:0 4px 8px}
 
 /* ---------- wallet ---------- */
@@ -129,7 +130,7 @@ nav svg{width:22px;height:22px}
 .wallet-hero .v{font-size:36px;font-weight:700;margin:6px 0 2px;letter-spacing:-.5px}
 .wallet-hero .v small{font-size:14px;opacity:.65;font-weight:600}
 .wallet-hero .sub{font-size:12px;color:rgba(255,255,255,.55);font-weight:600}
-.wcard{background:#fff;border-radius:var(--r);border:1px solid var(--line);padding:15px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.wcard{background:var(--card);border-radius:var(--r);border:1px solid var(--line);padding:15px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .wcard .l .t{font-size:14px;font-weight:700}
 .wcard .l .d{font-size:11.5px;color:var(--muted);margin-top:3px}
 .wcard .r{font-size:15px;font-weight:700;white-space:nowrap}
@@ -137,11 +138,11 @@ nav svg{width:22px;height:22px}
 .chat{display:flex;flex-direction:column;gap:8px;padding:6px 0 14px;max-height:52vh;overflow-y:auto}
 .bub{max-width:82%;padding:10px 13px;border-radius:14px;font-size:14px;line-height:1.7;word-break:break-word}
 .bub.me{align-self:flex-start;background:#0B0B0B;color:#fff;border-bottom-right-radius:4px}
-.bub.them{align-self:flex-end;background:#fff;border:1px solid var(--line);border-bottom-left-radius:4px}
+.bub.them{align-self:flex-end;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:4px}
 .bub .t{font-size:10px;opacity:.55;margin-top:4px}
 .chatIn{display:flex;gap:8px;position:sticky;bottom:0;background:var(--bg);padding:8px 0 4px}
-.chatIn input{flex:1;padding:13px 14px;border:1.5px solid var(--line);border-radius:14px;background:#fff;outline:none;font-size:14px}
-.photoCard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.chatIn input{flex:1;padding:13px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);outline:none;font-size:14px}
+.photoCard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
 .okTag{color:#0E7A3D;font-weight:700;font-size:13px;margin-bottom:8px}
 .hint2{font-size:12px;color:var(--muted);line-height:1.7;margin-bottom:8px}
 .banner{background:#FFF7ED;color:#92400E;border:1px solid #FDE3C0;border-radius:14px;padding:11px 13px;font-size:12.5px;font-weight:600;margin-bottom:12px;display:flex;gap:8px;align-items:center}
@@ -152,13 +153,21 @@ nav svg{width:22px;height:22px}
 @keyframes sp{to{transform:rotate(360deg)}}
 
 /* ---------- gate ---------- */
-#gate{position:fixed;inset:0;background:#fff;z-index:90;display:none;align-items:center;justify-content:center;padding:26px}
+#gate{position:fixed;inset:0;background:var(--card);z-index:90;display:none;align-items:center;justify-content:center;padding:26px}
 #gate.on{display:flex}
 .gatebox{width:100%;max-width:340px;text-align:center}
 .gwm{font-weight:700;letter-spacing:6px;font-size:22px;margin-bottom:26px}
 .gicon{width:76px;height:76px;border-radius:50%;background:#F5F5F6;display:grid;place-items:center;margin:0 auto 18px;color:#0B0B0B}
 .gt{font-size:19px;font-weight:700;margin-bottom:8px}
 .gd{font-size:13.5px;color:#767676;line-height:1.8;margin-bottom:22px}
+
+html[data-theme="dark"]{--ink:#F2F2F2;--card:#141414;--soft:#1B1B1B;--bg:#0B0B0B;--line:#2A2A2A;
+ --muted:#9C9C9C;--ink2:#D8D8D8;--paper:#141414}
+html[data-theme="dark"] body{background:var(--bg);color:var(--ink)}
+html[data-theme="dark"] #login{background:var(--bg)}
+html[data-theme="dark"] input,html[data-theme="dark"] textarea,html[data-theme="dark"] select{color:var(--ink)}
+html[data-theme="dark"] .brand .rule{background:var(--ink)}
+html[data-theme="dark"] .sw{background:#2A2A2A}
 </style>
 </head>
 <body>
@@ -231,6 +240,15 @@ nav svg{width:22px;height:22px}
           <div class="tx"><div class="k">نطاق العمل</div><div class="v" id="accZone">—</div></div>
           <a class="go" id="accZoneMap" href="#" target="_blank" rel="noopener">الخريطة</a></div>
       </div>
+      <div class="sect">الشكل والأصوات</div>
+      <div class="rows">
+        <div class="row"><div class="tx"><div class="k">الوضع الليلي</div><div class="v">فاتح أو غامق، ويفضل محفوظ</div></div>
+          <a class="go" href="#" id="themeGo">فاتح</a></div>
+        <div class="row"><div class="tx"><div class="k">صوت التنبيه داخل التطبيق</div><div class="v">اختار من رنات الموبايل</div></div>
+          <a class="go" href="#" id="sndGo">الافتراضي</a></div>
+        <div class="row"><div class="tx"><div class="k">صوت الإشعار والتطبيق مقفول</div><div class="v">النظام هو اللي بيشغّله — من إعدادات قناة الإشعارات</div></div>
+          <a class="go" href="#" id="chGo">افتح</a></div>
+      </div>
       <div class="sect">الفقاعة العائمة</div>
       <div class="rows"><div class="row">
         <div class="tx"><div class="k">فقاعة فوق التطبيقات</div><div class="v">تظهر عدد الطلبات والرسائل المستنية لما تخرج من التطبيق</div></div>
@@ -242,7 +260,7 @@ nav svg{width:22px;height:22px}
       <div id="accShifts"></div>
       <div class="note" style="margin:8px 0 16px">تُحدَّد الشفتات من الإدارة فقط.</div>
       <button class="btn ghost" id="logout2">تسجيل الخروج</button>
-      <div class="foot">Tamara App · الإصدار 1.6</div>
+      <div class="foot">Tamara App · الإصدار 1.7</div>
     </div>
     <div id="view-ann" class="hide">
       <div class="sect">إعلانات وتعليمات</div>
@@ -362,7 +380,12 @@ const Snd = (function(){
   document.addEventListener(ev, function(){ Snd.unlock(); }, {passive:true});
 });
 document.addEventListener('visibilitychange', function(){ if(!document.hidden) Snd.unlock(); });
-function beep(kind){ Snd.play(kind); }
+function beep(kind){
+  try{
+    const u = inAppSound();
+    if(u && window.TamaraNative && window.TamaraNative.playDeviceSound){ window.TamaraNative.playDeviceSound(u); return; }
+  }catch(e){}
+ Snd.play(kind); }
 function durTxt(m){ m = Math.max(0, Math.round(+m || 0)); if(m < 60) return m + ' دقيقة'; const h = Math.floor(m/60), r = m%60; return h + ' ساعة' + (r ? ' و' + r + ' دقيقة' : ''); }
 function notifyOrders(){
   const ids = Object.keys(S.orders || {});
@@ -389,6 +412,66 @@ async function loadAnn(){
       }).catch(function(){});
     }
   }catch(e){}
+}
+/* ===== الوضع الليلي والأصوات ===== */
+const THEME_KEY = 'tamara_theme';
+const SND_KEY = 'tamara_snd_uri';
+const SND_NAME = 'tamara_snd_name';
+function applyTheme(t){
+  try{
+    document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
+    localStorage.setItem(THEME_KEY, t === 'dark' ? 'dark' : 'light');
+  }catch(e){}
+  const el = document.getElementById('themeGo');
+  if(el) el.textContent = (t === 'dark') ? 'غامق' : 'فاتح';
+}
+function currentTheme(){ try{ return localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light'; }catch(e){ return 'light'; } }
+function applySoundLabel(){
+  const el = document.getElementById('sndGo');
+  if(!el) return;
+  let n = ''; try{ n = localStorage.getItem(SND_NAME) || ''; }catch(e){}
+  el.textContent = n ? n.slice(0, 14) : 'الافتراضي';
+}
+function setInAppSound(uri, name){
+  try{
+    if(uri){ localStorage.setItem(SND_KEY, uri); localStorage.setItem(SND_NAME, name || ''); }
+    else { localStorage.removeItem(SND_KEY); localStorage.removeItem(SND_NAME); }
+  }catch(e){}
+  applySoundLabel();
+}
+function inAppSound(){ try{ return localStorage.getItem(SND_KEY) || ''; }catch(e){ return ''; } }
+function ringtoneList(){
+  try{ if(window.TamaraNative && window.TamaraNative.deviceRingtones) return JSON.parse(window.TamaraNative.deviceRingtones() || '[]'); }catch(e){}
+  return [];
+}
+function openSoundPicker(){
+  const list = ringtoneList();
+  const old = document.getElementById('sndSheet');
+  if(old) old.remove();
+  const box = document.createElement('div');
+  box.id = 'sndSheet';
+  box.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:flex-end';
+  const items = ['<div class="sheet" style="width:100%;max-height:70vh;overflow:auto;background:var(--card);border-radius:18px 18px 0 0;padding:14px 16px 24px">' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">' +
+    '<b>صوت التنبيه داخل التطبيق</b><a href="#" id="sndClose" style="color:var(--muted);text-decoration:none">إغلاق</a></div>'];
+  items.push('<div class="sndItem" data-uri="" style="padding:12px;border-bottom:1px solid var(--line)">الافتراضي (نغمة تمارا)</div>');
+  list.forEach(function(r){
+    items.push('<div class="sndItem" data-uri="' + String(r.uri).replace(/"/g,'&quot;') + '" data-name="' + String(r.title).replace(/"/g,'&quot;') + '" style="padding:12px;border-bottom:1px solid var(--line)">' + (r.title || r.uri) + '</div>');
+  });
+  if(!list.length) items.push('<div style="padding:14px;color:var(--muted)">قائمة الرنات بتظهر في تطبيق الأندرويد بس.</div>');
+  items.push('</div>');
+  box.innerHTML = items.join('');
+  document.body.appendChild(box);
+  box.addEventListener('click', function(ev){
+    if(ev.target === box || ev.target.id === 'sndClose'){ box.remove(); return; }
+    const it = ev.target.closest('.sndItem');
+    if(!it) return;
+    const uri = it.getAttribute('data-uri') || '';
+    const name = it.getAttribute('data-name') || '';
+    setInAppSound(uri, name);
+    if(uri){ try{ window.TamaraNative.playDeviceSound(uri); }catch(e){} }
+    box.remove();
+  });
 }
 function registerPush(tok){
   if(!tok || !S.token || S.pushTok === tok) return;
@@ -1099,6 +1182,7 @@ function startApp(){
   setInterval(checkGate, 4000);
   setInterval(loadOrders, 7000);
   setTimeout(function(){ try{ if(window.TamaraNative && window.TamaraNative.askBubble) window.TamaraNative.askBubble(); }catch(e){} }, 5000);
+  applySoundLabel();
   setTimeout(function(){
     try{ if(window.TamaraNative && window.TamaraNative.pushToken){ var t = window.TamaraNative.pushToken(); if(t) registerPush(t); } }catch(e){}
   }, 3000);
@@ -1173,6 +1257,25 @@ $('#u').addEventListener('keydown', e => { if(e.key === 'Enter') $('#p').focus()
 $('#logoutBtn').addEventListener('click', logout);
 $('#logout2').addEventListener('click', logout);
 $('#closeDetail').addEventListener('click', () => $('#detail').classList.remove('on'));
+applyTheme(currentTheme());
+document.getElementById('themeGo').addEventListener('click', function(e){
+  e.preventDefault();
+  applyTheme(currentTheme() === 'dark' ? 'light' : 'dark');
+});
+document.getElementById('sndGo').addEventListener('click', function(e){
+  e.preventDefault();
+  openSoundPicker();
+});
+document.getElementById('chGo').addEventListener('click', function(e){
+  e.preventDefault();
+  try{
+    if(window.TamaraNative && window.TamaraNative.openChannelSettings){
+      window.TamaraNative.openChannelSettings('orders_v1');
+    } else {
+      alert('ده بيفتح إعدادات الإشعارات في تطبيق الأندرويد.');
+    }
+  }catch(err){}
+});
 document.getElementById('bubbleGo').addEventListener('click', function(e){
   e.preventDefault();
   try{
