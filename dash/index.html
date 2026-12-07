@@ -35,6 +35,8 @@ header .live{font-size:11.5px;font-weight:700;color:var(--ok);display:flex;align
 header .live i{width:7px;height:7px;background:var(--ok);border-radius:50%;display:block;animation:pulse 2s infinite}
 @keyframes pulse{50%{opacity:.35}}
 .wrap{padding:18px 22px 30px;max-width:1500px;margin:0 auto}
+.foot{text-align:center;color:#9A9A9A;font-size:11.5px;margin:26px 0 4px;letter-spacing:.3px}
+.foot span{unicode-bidi:isolate;display:inline-block}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
 .stat{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:15px 17px}
 .stat .k{font-size:11.5px;color:var(--muted);font-weight:600;margin-bottom:7px}
@@ -367,6 +369,7 @@ select.sel{font-size:11.5px;font-weight:600;padding:6px 8px;border:1.5px solid v
         </div>
       </div>
     </div>
+    <div class="foot"><span dir="ltr">Developed by Mr. Bassem Reda · COPYRIGHTS RESERVED © 2026</span></div>
   </div>
 </div>
 
@@ -2010,7 +2013,7 @@ try{
 
 /* ===== ساعة القاهرة + تحديث اللوحة ===== */
 const TZ_CAIRO = 'Africa/Cairo';
-const DASH_BUILD = '2026-12-07.18';
+const DASH_BUILD = '2026-12-07.19';
 const VER_URL = 'https://tamaraapp2026.github.io/tamara-site/version.json';
 function cairoNow(){
   const now = new Date(), en = (lang() === 'en'), loc = en ? 'en-GB' : 'ar-EG';

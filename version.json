@@ -1,16 +1,18 @@
 {
   "app": {
-    "versionCode": 23,
-    "versionName": "1.22",
+    "versionCode": 24,
+    "versionName": "1.23",
     "url": "https://tamaraapp2026.github.io/tamara-site/Tamara-Driver.apk",
     "minVersionCode": 12,
-    "publishedAt": "2026-12-07T14:09:00+02:00",
-    "notes": "إصلاح كراش الفقاعة (startForeground إجباري قبل أي إجراء) + معالج كراش بيسجل وبيبعت التقرير"
+    "publishedAt": "2026-12-07T14:25:26+02:00",
+    "md5": "213cbcbe06f638a3f2ce7743c876433f",
+    "bytes": 2485733,
+    "notes": "فوتر حقوق الملكية في التطبيق واللوحة: Developed by Mr. Bassem Reda · COPYRIGHTS RESERVED © 2026"
   },
   "dash": {
-    "build": "2026-12-07.18",
-    "bytes": 165210,
-    "publishedAt": "2026-12-07T14:13:00+02:00",
-    "notes": "تنبيهات المندوبين المحذوفين مابقتش تظهر في الشريط"
+    "build": "2026-12-07.19",
+    "bytes": 165469,
+    "publishedAt": "2026-12-07T14:24:36+02:00",
+    "notes": "فوتر حقوق الملكية أسفل كل تاب: Developed by Mr. Bassem Reda · COPYRIGHTS RESERVED © 2026"
   }
 }
