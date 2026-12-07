@@ -1953,7 +1953,7 @@ try{
 
 /* ===== ساعة القاهرة + تحديث اللوحة ===== */
 const TZ_CAIRO = 'Africa/Cairo';
-const DASH_BUILD = '2026-12-07.7';
+const DASH_BUILD = '2026-12-07.8';
 const VER_URL = 'https://tamaraapp2026.github.io/tamara-site/version.json';
 function cairoNow(){
   const now = new Date(), en = (lang() === 'en'), loc = en ? 'en-GB' : 'ar-EG';
@@ -1979,7 +1979,7 @@ function checkDashUpdate(){
       const d = v && v.dash;
       if(!(d && d.build && d.build !== DASH_BUILD)) return;
       if(b){ b.classList.remove('hide'); b.textContent = 'تحديث متاح'; }
-      fetchDashBuild(d.build);
+      fetchDashBuild(d.build, d.bytes);
     }).catch(function(){});
   }catch(e){}
 }
@@ -2013,12 +2013,14 @@ function upSet(pct, sizeText){
   if(t) t.textContent = Math.floor(pct) + '%' + (sizeText ? (' · ' + sizeText) : '');
 }
 function fmtKB(b){ return String(Math.round(b / 1024)); }
-function fetchDashBuild(build){
+function fetchDashBuild(build, bytes){
   upBarShow(); upSet(null);
   saveDrafts();
   var url = location.pathname + '?v=' + encodeURIComponent(build || DASH_BUILD) + '&t=' + Date.now();
   fetch(url, {cache:'no-store'}).then(function(r){
-    var total = parseInt(r.headers.get('content-length') || '0', 10);
+    /* الحجم الحقيقي للصفحة بعد فك الضغط: من version.json، وإلا Content-Length لو مش مضغوطة */
+    var enc = (r.headers.get('content-encoding') || '').toLowerCase();
+    var total = (bytes && bytes > 0) ? bytes : (enc ? 0 : parseInt(r.headers.get('content-length') || '0', 10));
     if(!r.body || !r.body.getReader || !(total > 0)) return r.text().then(function(){ upSet(null, 'جاري التحديث…'); });
     var rd = r.body.getReader(), got = 0;
     function pump(){
@@ -2049,7 +2051,16 @@ function restoreDrafts(){
     Object.keys(o).forEach(function(k){ var el = document.getElementById(k); if(el && !el.value) el.value = o[k]; });
   }catch(e){}
 }
-function hardReload(){ fetchDashBuild(DASH_BUILD); }
+function hardReload(){
+  upBarShow(); upSet(null, 'بنجيب آخر نسخة…');
+  fetch(VER_URL + '?t=' + Date.now(), {cache:'no-store'})
+    .then(function(r){ return r.json(); })
+    .then(function(v){
+      var d = (v && v.dash) || {};
+      fetchDashBuild(d.build || DASH_BUILD, d.bytes);
+    })
+    .catch(function(){ fetchDashBuild(DASH_BUILD); });
+}
 document.getElementById('updBtn').addEventListener('click', hardReload);
 document.getElementById('reloadBtn').addEventListener('click', hardReload);
 document.getElementById('verTag').textContent = 'v' + DASH_BUILD;
