@@ -1,11 +1,11 @@
 {
   "app": {
-    "versionCode": 13,
-    "versionName": "1.12",
+    "versionCode": 14,
+    "versionName": "1.13",
     "url": "https://tamaraapp2026.github.io/tamara-site/Tamara-Driver.apk",
     "minVersionCode": 12,
-    "publishedAt": "2026-12-07T12:48:00+02:00",
-    "notes": "قفل صورة الأوردر بعد تأكيد الاستلام — قراءة/استبدال ممنوع من السيرفر"
+    "publishedAt": "2026-12-07T12:52:00+02:00",
+    "notes": "معاينة صورة الأوردر قبل التأكيد + قفل الصورة بعد الاستلام"
   },
   "dash": {
     "build": "2026-12-07.1",

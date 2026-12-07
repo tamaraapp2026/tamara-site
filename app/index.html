@@ -143,6 +143,11 @@ nav svg{width:22px;height:22px}
 .chatIn{display:flex;gap:8px;position:sticky;bottom:0;background:var(--bg);padding:8px 0 4px}
 .chatIn input{flex:1;padding:13px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);outline:none;font-size:14px}
 .photoCard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.thumb{width:92px;height:92px;object-fit:cover;border-radius:12px;border:1px solid var(--line);display:block;margin:6px 0 10px auto;cursor:pointer}
+.viewer{position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:9999;display:none;align-items:center;justify-content:center;padding:14px}
+.viewer.on{display:flex}
+.viewer img{max-width:100%;max-height:100%;border-radius:10px}
+.viewer .x{position:absolute;top:12px;left:12px;background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:10px;padding:8px 12px;font-size:14px}
 .okTag{color:#0E7A3D;font-weight:700;font-size:13px;margin-bottom:8px}
 .hint2{font-size:12px;color:var(--muted);line-height:1.7;margin-bottom:8px}
 .banner{background:#FFF7ED;color:#92400E;border:1px solid #FDE3C0;border-radius:14px;padding:11px 13px;font-size:12.5px;font-weight:600;margin-bottom:12px;display:flex;gap:8px;align-items:center}
@@ -890,7 +895,8 @@ function openDetail(id){
     <button class="btn" data-act="picked" ${d.hasPhoto?'':'disabled style="opacity:.55"'}>تم الاستلام</button>
     <button class="btn red" data-act="rejected">رفض</button>`;
   else if(d.status === 'picked') actions = `
-    <button class="btn green" data-act="delivered">تم التسليم</button>`;
+    <div class="hint2" style="margin:0 0 8px">الخطوة الجاية: تسليم الطلب للعميل.</div>
+    <button class="btn green" data-act="delivered">تأكيد التسليم للعميل</button>`;
   else if(d.status === 'delivered') actions = `<button class="btn ghost" disabled style="opacity:.6">تم التسليم ✓</button>`;
 
   $('#detailBody').innerHTML = `
@@ -918,7 +924,7 @@ function openDetail(id){
     ${d.status==='accepted' ? `<div class="sect">صورة الأوردر</div>
       <div class="photoCard">
         ${d.hasPhoto
-          ? '<div class="okTag">تم رفع صورة الأوردر ✓</div>'
+          ? '<div class="okTag">تم رفع صورة الأوردر ✓</div><div id="photoThumb"></div><div class="hint2">دوس على الصورة تشوفها بحجم أكبر قبل ما تأكّد الاستلام.</div>'
           : '<div class="hint2">صوّر الأوردر عند الاستلام من المطعم — الصورة مطلوبة لتفعيل زر «تم الاستلام» وتظهر للإدارة.</div>'}
         <button class="btn ghost" id="photoBtn">${d.hasPhoto?'إعادة التصوير':'تصوير الأوردر'}</button>
         <button class="btn ghost" id="photoGal" style="margin-top:8px">اختيار صورة من المعرض</button>
@@ -937,6 +943,7 @@ function openDetail(id){
   if(pi2) pi2.addEventListener('change', onPhoto);
   const pl = document.getElementById('photoLocked');
   if(pl) pl.addEventListener('click', function(){ alert(ERR_MSG.PHOTOLOCK); });
+  loadPhotoThumb();
   [pi, pi2].forEach(function(el){ if(el) el.addEventListener('cancel', function(){ clearTimeout(window.__pw); }); });
 }
 
@@ -1247,6 +1254,30 @@ async function onPhoto(e){
     logErr('order.photo', err);
     alert(errText(err));
   }
+}
+
+async function loadPhotoThumb(){
+  const box = document.getElementById('photoThumb'); if(!box) return;
+  const id = S.cur; if(!id) return;
+  try{
+    const data = await rpc('driver_order_photo', {p_token:S.token, p_order:id});
+    if(!data) return;
+    const img = document.createElement('img');
+    img.className = 'thumb'; img.src = data; img.alt = 'صورة الأوردر';
+    img.addEventListener('click', function(){ openViewer(data); });
+    box.appendChild(img);
+  }catch(e){ /* بعد القفل السيرفر بيرفض القراءة — الكارت بيتشال خلاص */ }
+}
+function openViewer(src){
+  let v = document.getElementById('viewer');
+  if(!v){
+    v = document.createElement('div'); v.id='viewer'; v.className='viewer';
+    v.innerHTML = '<button class="x">إغلاق</button><img alt="">';
+    v.addEventListener('click', function(){ v.classList.remove('on'); });
+    document.body.appendChild(v);
+  }
+  v.querySelector('img').src = src;
+  v.classList.add('on');
 }
 
 /* ============ boot ============ */
