@@ -1349,7 +1349,7 @@ function cairoNow(){
     time = new Intl.DateTimeFormat(loc,{timeZone:TZ_CAIRO,hour:'2-digit',minute:'2-digit',hour12:true}).format(now);
     const parts = new Intl.DateTimeFormat('en-US',{timeZone:TZ_CAIRO,timeZoneName:'longOffset'}).formatToParts(now);
     const tn = parts.filter(function(x){ return x.type === 'timeZoneName'; })[0];
-    gmt = (tn && tn.value ? tn.value : 'GMT+02:00').replace('GMT', 'GMT ');
+    gmt = (tn && tn.value) ? tn.value : 'GMT+02:00';
   }catch(e){ time = now.toTimeString().slice(0,5); }
   return {date:date, time:time, gmt:gmt};
 }
