@@ -925,11 +925,18 @@ function openDetail(id){
         <input type="file" accept="image/*" capture="environment" id="photoIn" class="hide">
         <input type="file" accept="image/*" id="photoIn2" class="hide">
       </div>` : ''}
+    ${(d.status==='picked'||d.status==='delivered') ? `<div class="sect">صورة الأوردر</div>
+      <div class="photoCard" id="photoLocked">
+        <div class="okTag" style="background:rgba(255,255,255,.06);color:var(--mut)">الصورة مقفولة بعد تأكيد الاستلام</div>
+        <div class="hint2">مش متاح تشوف الصورة أو تستبدلها بعد تأكيد الاستلام. لو محتاج تعديل، كلّم الإدارة.</div>
+      </div>` : ''}
     <div class="acts">${actions}</div>`;
   $('#detail').classList.add('on');
   const pi = document.getElementById('photoIn'), pi2 = document.getElementById('photoIn2');
   if(pi) pi.addEventListener('change', onPhoto);
   if(pi2) pi2.addEventListener('change', onPhoto);
+  const pl = document.getElementById('photoLocked');
+  if(pl) pl.addEventListener('click', function(){ alert(ERR_MSG.PHOTOLOCK); });
   [pi, pi2].forEach(function(el){ if(el) el.addEventListener('cancel', function(){ clearTimeout(window.__pw); }); });
 }
 
@@ -953,6 +960,7 @@ async function act(status){
   try{
     await apiPatch('/orders/' + id, patch);
     S.orders[id] = {...o, ...patch};
+    if(status==='picked'||status==='delivered'){ S.orders[id].hasPhoto=false; S.orders[id].photoLocked=true; }
     $('#detail').classList.remove('on');
     render();
   }catch(e){
@@ -1050,6 +1058,7 @@ const ERR_MSG = {
   BADSTATUS: 'حالة غير معروفة — اعمل تحديث.',
   OUTZONE: 'أنت خارج نطاق العمل المحدد، فمش مسموح تستلم طلبات من موقعك الحالي.',
   PHOTO: 'لازم تصوّر الأوردر الأول قبل «تم الاستلام».',
+  PHOTOLOCK: 'الطلب خلص — الصورة اتقفلت بعد تأكيد الاستلام. مفيش طريقة تشوفها أو تستبدلها، ولو محتاج تعديل كلّم الإدارة.',
   EMPTY: 'اكتب الرسالة الأول.',
   TOOBIG: 'الصورة كبيرة — جرّب تصوير تاني.',
   BADFORMAT: 'الصورة مش مقروءة — جرّب تصوير تاني.',
@@ -1226,6 +1235,8 @@ async function onPhoto(e){
   clearTimeout(window.__pw);
   const f = e.target.files && e.target.files[0]; if(!f) return;
   const id = S.cur; if(!id) return;
+  const cur0 = S.orders[id] || {};
+  if(cur0.status==='picked'||cur0.status==='delivered'){ alert(ERR_MSG.PHOTOLOCK); e.target.value=''; return; }
   try{
     const data = await shrinkImg(f, 900, 0.6);
     /* الصورة بتتحفظ جوه قاعدة البيانات (data URL) — مفيش بكت عام خالص */
