@@ -1953,7 +1953,7 @@ try{
 
 /* ===== ساعة القاهرة + تحديث اللوحة ===== */
 const TZ_CAIRO = 'Africa/Cairo';
-const DASH_BUILD = '2026-12-07.6';
+const DASH_BUILD = '2026-12-07.7';
 const VER_URL = 'https://tamaraapp2026.github.io/tamara-site/version.json';
 function cairoNow(){
   const now = new Date(), en = (lang() === 'en'), loc = en ? 'en-GB' : 'ar-EG';
@@ -1978,24 +1978,61 @@ function checkDashUpdate(){
       const b = document.getElementById('updBtn');
       const d = v && v.dash;
       if(!(d && d.build && d.build !== DASH_BUILD)) return;
-      if(b){ b.classList.remove('hide'); b.textContent = 'جاري التحديث…'; }
-      autoReloadDash();
+      if(b){ b.classList.remove('hide'); b.textContent = 'تحديث متاح'; }
+      fetchDashBuild(d.build);
     }).catch(function(){});
   }catch(e){}
 }
-function autoReloadDash(){
-  try{
-    var last = +(sessionStorage.getItem('tamaraUpdAt') || 0);
-    if(Date.now() - last < 60000) return;
-    sessionStorage.setItem('tamaraUpdAt', String(Date.now()));
-  }catch(e){}
-  if(document.getElementById('updBar')) return;
-  var bar = document.createElement('div');
-  bar.id = 'updBar';
-  bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#0B0B0B;color:#fff;padding:13px;text-align:center;font-weight:700;font-size:13.5px';
-  bar.textContent = 'فيه نسخة جديدة من اللوحة — بيتم التحديث تلقائيًا خلال ثوانٍ…';
-  document.body.appendChild(bar);
-  setTimeout(function(){ location.replace(location.pathname + '?v=' + Date.now()); }, 3000);
+function upBarShow(){
+  if(document.getElementById('upWrap')) return;
+  if(!document.getElementById('upStyle')){
+    var st = document.createElement('style'); st.id = 'upStyle';
+    st.textContent = '@keyframes upSlide{0%{margin-left:-35%}100%{margin-left:100%}}';
+    document.head.appendChild(st);
+  }
+  var track = document.createElement('div');
+  track.style.cssText = 'position:fixed;left:0;right:0;top:0;height:4px;background:#E5E7EB;z-index:100000';
+  track.innerHTML = '<i id="upFill" style="display:block;height:100%;width:0%;background:#F59E0B"></i>';
+  var w = document.createElement('div');
+  w.id = 'upWrap';
+  w.style.cssText = 'position:fixed;left:0;right:0;top:0;margin-top:4px;z-index:99999;background:#0B0B0B;color:#fff;padding:10px 14px;font-size:12.5px;font-weight:700;display:flex;align-items:center;gap:10px';
+  w.innerHTML = '<span id="upTxt">جاري تحديث اللوحة…</span><span id="upPct" style="margin-inline-start:auto;font-variant-numeric:tabular-nums;opacity:.9"></span>';
+  document.body.appendChild(track); document.body.appendChild(w);
+}
+function upSet(pct, sizeText){
+  var f = document.getElementById('upFill'), t = document.getElementById('upPct');
+  if(!f) return;
+  if(pct === null){
+    f.style.animation = 'upSlide 1.1s linear infinite';
+    f.style.width = '35%';
+    if(t) t.textContent = sizeText || '';
+    return;
+  }
+  f.style.animation = 'none';
+  f.style.width = pct + '%';
+  if(t) t.textContent = Math.floor(pct) + '%' + (sizeText ? (' · ' + sizeText) : '');
+}
+function fmtKB(b){ return String(Math.round(b / 1024)); }
+function fetchDashBuild(build){
+  upBarShow(); upSet(null);
+  saveDrafts();
+  var url = location.pathname + '?v=' + encodeURIComponent(build || DASH_BUILD) + '&t=' + Date.now();
+  fetch(url, {cache:'no-store'}).then(function(r){
+    var total = parseInt(r.headers.get('content-length') || '0', 10);
+    if(!r.body || !r.body.getReader || !(total > 0)) return r.text().then(function(){ upSet(null, 'جاري التحديث…'); });
+    var rd = r.body.getReader(), got = 0;
+    function pump(){
+      return rd.read().then(function(s){
+        if(s.done){ upSet(100, fmtKB(total) + ' كيلو'); return; }
+        got += (s.value && s.value.length) ? s.value.length : 0;
+        upSet(Math.min(100, got / total * 100), fmtKB(got) + ' من ' + fmtKB(total) + ' كيلو');
+        return pump();
+      });
+    }
+    return pump();
+  }).catch(function(){}).then(function(){
+    setTimeout(function(){ location.replace(url); }, 350);
+  });
 }
 function saveDrafts(){
   try{
@@ -2012,10 +2049,7 @@ function restoreDrafts(){
     Object.keys(o).forEach(function(k){ var el = document.getElementById(k); if(el && !el.value) el.value = o[k]; });
   }catch(e){}
 }
-function hardReload(){
-  saveDrafts();
-  location.replace(location.pathname + '?v=' + encodeURIComponent(DASH_BUILD) + '&t=' + Date.now());
-}
+function hardReload(){ fetchDashBuild(DASH_BUILD); }
 document.getElementById('updBtn').addEventListener('click', hardReload);
 document.getElementById('reloadBtn').addEventListener('click', hardReload);
 document.getElementById('verTag').textContent = 'v' + DASH_BUILD;

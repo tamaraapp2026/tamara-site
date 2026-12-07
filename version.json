@@ -1,15 +1,15 @@
 {
   "app": {
-    "versionCode": 15,
-    "versionName": "1.14",
+    "versionCode": 16,
+    "versionName": "1.15",
     "url": "https://tamaraapp2026.github.io/tamara-site/Tamara-Driver.apk",
     "minVersionCode": 12,
-    "publishedAt": "2026-12-07T12:56:00+02:00",
-    "notes": "ألوان الأزرار حسب الوظيفة + تأكيد قبل الرفض"
+    "publishedAt": "2026-12-07T13:10:00+02:00",
+    "notes": "شريط تنزيل التحديث بنسبة حقيقية + منع الإلغاء بالغلط"
   },
   "dash": {
-    "build": "2026-12-07.6",
-    "publishedAt": "2026-12-07T13:08:00+02:00",
-    "notes": "زرار تحديث دائم + رقم النسخة + بروفايل مضغوط على ٣ أعمدة"
+    "build": "2026-12-07.7",
+    "publishedAt": "2026-12-07T13:10:00+02:00",
+    "notes": "زرار تحديث دائم + رقم النسخة + شريط نسبة حقيقي وقت التحديث"
   }
 }
