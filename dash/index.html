@@ -151,14 +151,120 @@ select.sel{font-size:11.5px;font-weight:600;padding:6px 8px;border:1.5px solid v
 .bub .t{font-size:10px;opacity:.6;margin-top:4px}
 .tbl{width:100%;border-collapse:collapse;font-size:12.5px}
 .tbl th{text-align:right;color:#8A8A8A;font-weight:700;font-size:11.5px;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
-.tbl td{padding:11px 10px;border-bottom:1px solid #F2F2F3;vertical-align:middle}
+.tbl td{white-space:normal;padding:11px 10px;border-bottom:1px solid #F2F2F3;vertical-align:middle}
 .tbl tbody tr{cursor:pointer}
 .tbl tbody tr:hover{background:#FAFAFA}
+
+/* ================= TAMARA Design System v1 (dashboard) ================= */
+:root{
+  --ink:#111110; --ink2:#3D3B37; --line:#EAE7E1; --line-strong:#DAD5CB;
+  --muted:#7A756C; --bg:#F7F6F3; --card:#FFFFFF; --soft:#FBFBFA;
+  --ok:#0E9F6E; --warn:#B45309; --bad:#C81E1E; --info:#1D4ED8;
+  --brand:#B8860B; --gold:#C9A227; --gold2:#B8860B; --gold-soft:#FBF3DC;
+  --r:20px; --r-sm:10px; --r-md:14px; --r-lg:20px; --r-pill:999px;
+  --sh-sm:0 1px 2px rgba(17,17,16,.06); --sh-md:0 8px 24px rgba(17,17,16,.08); --sh-lg:0 20px 48px rgba(17,17,16,.14);
+}
+body{background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(180deg,#0B0B0B,#171512);color:#fff;height:64px;padding:0 22px;box-shadow:var(--sh-md);border-bottom:0}
+header .wm{color:#fff;letter-spacing:5px;font-size:16px;font-weight:800}
+header .tag{color:#B7B1A4;border-inline-start:1px solid rgba(255,255,255,.15);padding-inline-start:14px;font-size:11px;font-weight:700}
+header .live{color:#CFC9BC}
+header #whoTxt{color:#CFC9BC}
+header .btn.ghost{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);color:#F1EDE4;border-radius:10px}
+header .btn.ghost:hover{background:rgba(255,255,255,.16)}
+#langBtn{background:linear-gradient(180deg,var(--gold),var(--gold2))!important;color:#1B1508!important;border:0!important;font-weight:800}
+.tabsbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.tb{background:var(--card);border:1px solid var(--line);color:var(--ink2);border-radius:var(--r-pill);padding:9px 15px;font-size:12.5px;font-weight:800}
+.tb.on{background:#0B0B0B;color:#fff;border-color:#0B0B0B}
+.tb .badge{background:var(--bad);color:#fff;border-radius:9px;padding:1px 6px;font-size:10px}
+.stats{gap:14px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--sh-sm);padding:16px}
+.stat .k{color:var(--muted);font-size:11.5px;font-weight:800}
+.stat .v{font-size:27px;font-weight:800;margin-top:8px}
+.stat .v small{color:var(--muted);font-size:12px}
+.stat.dark{background:linear-gradient(160deg,#0B0B0B,#221E17);border-color:#221E17;color:#fff;box-shadow:var(--sh-md)}
+.stat.dark .k{color:#B9B3A6}
+.stat.dark .v{color:#E0BE55}
+.stat.dark .v small{color:#B9B3A6}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--sh-sm)}
+.panel .ph{border-bottom:1px solid var(--line);padding:14px 16px}
+.panel .ph h3{font-size:14.5px;font-weight:800}
+.filters{padding:12px 16px;border-bottom:1px solid var(--line);gap:8px}
+.filters button{background:var(--soft);border:1px solid var(--line);color:var(--ink2);border-radius:var(--r-pill);font-size:11.5px;font-weight:800;padding:6px 12px}
+.filters button.on{background:#0B0B0B;border-color:#0B0B0B;color:#fff}
+.orow{border-bottom:1px solid var(--line);padding:14px 16px}
+.orow:hover{background:var(--soft)}
+.orow .code{font-size:13px;font-weight:800;color:var(--ink)}
+.orow .nm{font-weight:800;color:var(--ink)}
+.orow .ad{color:var(--muted);font-size:11.5px}
+.chip{border-radius:var(--r-pill);font-weight:800;font-size:11px;padding:5px 10px}
+.chip.new{background:#E9EEFD;color:#1D4ED8}
+.chip.accepted{background:#FDF1E3;color:#B45309}
+.chip.picked{background:var(--gold-soft);color:#8A6A12}
+.chip.delivered{background:#E7F6EF;color:#0E9F6E}
+.chip.rejected{background:#FCEBEB;color:#C81E1E}
+.btn{border-radius:var(--r-md);font-weight:800;font-size:13px;padding:10px 16px}
+.btn.sm{padding:8px 13px;font-size:12px}
+.btn.primary{background:#0B0B0B;color:#fff}
+.btn.ghost{background:var(--card);border:1px solid var(--line-strong);color:var(--ink2)}
+.btn.outline{background:transparent;border:1px solid var(--line-strong);color:var(--ink2)}
+.btn.blue{background:#1D4ED8;color:#fff}
+.btn.green{background:#0E9F6E;color:#fff}
+.btn.danger{background:#C81E1E;color:#fff}
+.f input,.f textarea,.f select,#login input{border:1.5px solid var(--line-strong);border-radius:12px;background:var(--soft);color:var(--ink);font-size:13px;padding:11px 13px}
+.f input:focus,.f textarea:focus,.f select:focus,#login input:focus{border-color:var(--gold);background:var(--card);box-shadow:0 0 0 4px rgba(201,162,39,.14);outline:0}
+.f label{font-size:12px;font-weight:800;color:var(--ink2)}
+#modal .sheet{background:var(--card);border-radius:var(--r-lg);box-shadow:var(--sh-lg)}
+.sheet .sh{border-bottom:1px solid var(--line)}
+.sheet .sh h3{font-size:16px;font-weight:800}
+.row-btns{gap:8px}
+.hint{color:var(--muted);font-size:11.5px}
+.tbl th{background:var(--soft);color:var(--muted);font-weight:800;font-size:11.5px}
+.tbl td{border-bottom:1px solid var(--line);font-size:12.5px}
+.tbl tbody tr:hover{background:var(--soft)}
+.drow{border-bottom:1px solid var(--line)}
+.drow .av{background:var(--soft);color:var(--ink2);border-radius:12px}
+.drow .nm{font-weight:800}
+.dot.on{background:var(--ok)}
+.alertbar{background:#FCEBEB;border:1px solid #F6D2D2;color:#C81E1E;border-radius:var(--r-md);font-size:12.5px;font-weight:700}
+.bub.me{background:#0B0B0B;color:#fff;border-radius:14px}
+.bub.them{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.chatIn input{border:1.5px solid var(--line-strong);border-radius:12px;background:var(--card)}
+.err{background:#FCEBEB;color:#C81E1E;border-radius:var(--r-md);font-size:12.5px;font-weight:700;padding:11px 13px}
+.err:empty{display:none}
+/* login: split hero */
+#login{background:var(--bg);display:grid;grid-template-columns:1.05fr .95fr;min-height:100vh;width:100%;padding:0;place-items:stretch}
+#login .hero{position:relative;background:linear-gradient(160deg,#0B0B0B 0%,#1B1813 60%,#2A2318 100%);color:#fff;padding:56px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+#login .hero:after{content:"";position:absolute;width:520px;height:520px;border-radius:50%;left:-160px;bottom:-200px;background:radial-gradient(circle,rgba(201,162,39,.22),transparent 65%)}
+#login .hero .lg{display:flex;align-items:center;gap:12px}
+#login .hero .sq{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(160deg,var(--gold),var(--gold2));color:#1B1508;font-weight:800;font-size:20px}
+#login .hero h1{font-size:36px;line-height:1.28;margin:0 0 14px;font-weight:800}
+#login .hero h1 em{font-style:normal;color:#E0BE55}
+#login .hero p{color:#B9B3A6;font-size:14px;line-height:1.9;max-width:420px;margin:0}
+#login .hero .feat{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+#login .hero .feat span{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:7px 13px;font-size:12px;font-weight:700;color:#E8E3D8}
+#login .box{background:transparent;box-shadow:none;border:0;padding:0 24px;width:100%;max-width:400px;margin:auto;align-self:center;justify-self:center}
+#login .wm{font-size:22px;font-weight:800;letter-spacing:1px;color:var(--ink);text-align:start}
+#login .sub{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:1px;text-align:start;margin-top:4px}
+#login .rule{width:42px;height:3px;border-radius:3px;margin:14px 0 22px;background:linear-gradient(90deg,var(--gold),var(--gold2))}
+#login .btn{width:100%;padding:14px;font-size:15px;margin-top:8px}
+#login .err{margin-top:12px}
+@media (max-width: 900px){ #login{grid-template-columns:1fr} #login .hero{display:none} #login .box{padding:32px 22px} }
+
 </style>
 </head>
 <body>
 
 <div id="login">
+  <div class="hero">
+    <div class="lg"><div class="sq">T</div><div><div style="font-weight:800;letter-spacing:5px;font-size:16px">TAMARA</div><div style="font-size:11px;color:#A79F8E;letter-spacing:2px">DELIVERY CONTROL</div></div></div>
+    <div>
+      <h1>كل الطلبات والمندوبين<br>في <em>لوحة واحدة</em></h1>
+      <p>متابعة لحظية للطلبات، الخريطة، الشفتات، المحافظ وتسويات الإدارة — بنفس بيانات التطبيق.</p>
+      <div class="feat"><span>تحديث لحظي</span><span>خريطة المندوبين</span><span>سجل عمليات</span><span>صلاحيات موظفين</span></div>
+    </div>
+    <div style="font-size:11px;color:#8A8375;direction:ltr;unicode-bidi:isolate">Developed by Mr. Bassem Reda · COPYRIGHTS RESERVED © 2026</div>
+  </div>
   <div class="box">
     <div class="wm">TAMARA</div>
     <div class="sub">DASHBOARD</div>
@@ -217,6 +323,7 @@ select.sel{font-size:11.5px;font-weight:600;padding:6px 8px;border:1.5px solid v
             <h3>الطلبات</h3><div class="sp"></div>
             <button class="btn sm primary" id="addOrderBtn">+ طلب جديد</button>
           </div>
+          <div style="padding:12px 16px 0"><input id="ordQ" placeholder="ابحث بكود الطلب أو اسم العميل أو الموبايل" style="width:100%;padding:11px 14px;border:1.5px solid var(--line-strong);border-radius:12px;font-size:13px;background:var(--soft);color:var(--ink)"></div>
           <div class="filters" id="filters"></div>
           <div class="olist" id="orders"></div>
         </div>
@@ -920,17 +1027,20 @@ function render(){
   const all = ordersArr();
   const today = todayKey();
   const todayOrders = all.filter(o => dayKey(o.createdAt||0) === today);
-  $('#stToday').textContent = todayOrders.length;
-  $('#stActive').textContent = driversArr().filter(online).length;
-  $('#stDone').textContent = todayOrders.filter(o=>o.status==='delivered').length;
+  $('#stToday').textContent = arNum(todayOrders.length);
+  $('#stActive').textContent = arNum(driversArr().filter(online).length);
+  $('#stDone').textContent = arNum(todayOrders.filter(o=>o.status==='delivered').length);
   const fees = todayOrders.filter(o=>o.status==='delivered').reduce((s,o)=>s+(Number(o.fee)||0),0);
   $('#stFees').innerHTML = money(fees) + ' <small>ج.م</small>';
 
   const f = S.filter;
   $('#filters').innerHTML = [['all','الكل'],['new','قيد الانتظار'],['accepted','مقبول'],['picked','تم الاستلام'],['delivered','تم التسليم']]
-    .map(([k,t]) => `<button data-f="${k}" class="${f===k?'on':''}">${t} <span style="opacity:.6">${k==='all'?all.length:all.filter(o=>o.status===k).length}</span></button>`).join('');
+    .map(([k,t]) => `<button data-f="${k}" class="${f===k?'on':''}">${t} <span style="opacity:.6">${arNum(k==='all'?all.length:all.filter(o=>o.status===k).length)}</span></button>`).join('');
 
-  const list = all.filter(o => f==='all' || o.status===f).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  const q = String((document.getElementById('ordQ')||{}).value || '').trim().toLowerCase();
+  const matchQ = o => !q || [o.code,o.customer,o.phone,o.address,o.pickup,(o.driverId && S.drivers[o.driverId] ? S.drivers[o.driverId].name : '')]
+      .some(v => String(v||'').toLowerCase().indexOf(q) >= 0);
+  const list = all.filter(o => (f==='all' || o.status===f) && matchQ(o)).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
   $('#orders').innerHTML = list.length ? list.map(o => {
     const drv = o.driverId && S.drivers[o.driverId] ? S.drivers[o.driverId].name : '';
     return `<div class="orow">
@@ -1137,7 +1247,7 @@ function renderDrvTable(){
   const el = document.getElementById('drvTable'); if(!el) return;
   const arr = driversArr();
   const cnt = document.getElementById('drvCount');
-  if(cnt) cnt.textContent = arr.length + ' مندوب · ' + arr.filter(online).length + ' متصل الآن';
+  if(cnt) cnt.textContent = arNum(arr.length) + ' مندوب · ' + arNum(arr.filter(online).length) + ' متصل الآن';
   el.innerHTML = arr.length ? '<table class="tbl"><thead><tr><th>الاسم</th><th>الموبايل</th><th>المركبة</th><th>الحالة</th><th>المحفظة</th><th>المستحق</th><th>آخر موقع</th><th></th></tr></thead><tbody>' +
     arr.map(function(d){
       const on = online(d);
@@ -2021,7 +2131,7 @@ try{
 
 /* ===== ساعة القاهرة + تحديث اللوحة ===== */
 const TZ_CAIRO = 'Africa/Cairo';
-const DASH_BUILD = '2026-12-07.21';
+const DASH_BUILD = '2026-12-07.22';
 const VER_URL = 'https://tamaraapp2026.github.io/tamara-site/version.json';
 function cairoNow(){
   const now = new Date(), en = (lang() === 'en'), loc = en ? 'en-GB' : 'ar-EG';
@@ -2157,6 +2267,10 @@ function dashRefresh(b){
   setTimeout(stop, 9000);
 }
 document.getElementById('refBtn').addEventListener('click', function(){ dashRefresh(this); });
+(function(){
+  var q = document.getElementById('ordQ');
+  if(q) q.addEventListener('input', function(){ render(); });
+})();
 document.getElementById('updBtn').addEventListener('click', hardReload);
 document.getElementById('reloadBtn').addEventListener('click', hardReload);
 document.getElementById('verTag').textContent = 'v' + DASH_BUILD;
