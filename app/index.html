@@ -236,7 +236,7 @@ html[data-theme="dark"] .sw{background:#2A2A2A}
       <div class="dlt" id="dlTitle">جاري تنزيل التحديث</div>
       <div class="dlbar" id="dlTrack"><i id="dlFill"></i></div>
       <div class="dlp"><span id="dlPct">0%</span><span id="dlSize"></span></div>
-      <div class="dln" id="dlNote">متسيبش التطبيق مفتوح لحد ما التنزيل يخلص.</div>
+      <div class="dln" id="dlNote">متقفلش التطبيق لحد ما التنزيل يخلص.</div>
     </div>
   </div>
   <div id="updBar" class="hide"><span id="updTxt"></span><button id="updGo">تحديث الآن</button></div>
@@ -1475,13 +1475,14 @@ function dlShow(){
   const sh = document.getElementById('dlSheet'); if(!sh) return;
   const f = document.getElementById('dlFill');
   f.style.width = '0%'; document.getElementById('dlTrack').classList.remove('ind');
-  document.getElementById('dlPct').textContent = '0%';
+  document.getElementById('dlPct').textContent = arNum(0) + (lang()==='en' ? '%' : '٪');
   document.getElementById('dlSize').textContent = '';
   document.getElementById('dlTitle').textContent = (lang()==='en' ? 'Downloading update' : 'جاري تنزيل التحديث');
-  document.getElementById('dlNote').textContent = (lang()==='en' ? 'Keep the app open until the download finishes.' : 'متسيبش التطبيق مفتوح لحد ما التنزيل يخلص.');
+  document.getElementById('dlNote').textContent = (lang()==='en' ? 'Keep the app open until the download finishes.' : 'متقفلش التطبيق لحد ما التنزيل يخلص.');
   sh.classList.remove('hide');
 }
 function dlMB(b){ return (b / 1048576).toFixed(1); }
+function arNum(v){ var t = String(v); if(lang() === 'en') return t; return t.replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
 window.__apkProgress = function(done, total){
   const f = document.getElementById('dlFill'); if(!f) return;
   const tr = document.getElementById('dlTrack');
@@ -1494,13 +1495,13 @@ window.__apkProgress = function(done, total){
   tr.classList.remove('ind');
   const p = Math.max(0, Math.min(100, done / total * 100));
   f.style.width = p + '%';
-  document.getElementById('dlPct').textContent = Math.floor(p) + '%';
-  document.getElementById('dlSize').textContent = dlMB(done) + (lang()==='en' ? ' of ' : ' من ') + dlMB(total) + (lang()==='en' ? ' MB' : ' ميجا');
+  document.getElementById('dlPct').textContent = arNum(Math.floor(p)) + (lang()==='en' ? '%' : '٪');
+  document.getElementById('dlSize').textContent = arNum(dlMB(done)) + (lang()==='en' ? ' of ' : ' من ') + arNum(dlMB(total)) + (lang()==='en' ? ' MB' : ' ميجا');
 };
 window.__apkDone = function(){
   const f = document.getElementById('dlFill'); if(!f) return;
   document.getElementById('dlTrack').classList.remove('ind');
-  f.style.width = '100%'; document.getElementById('dlPct').textContent = '100%';
+  f.style.width = '100%'; document.getElementById('dlPct').textContent = arNum(100) + (lang()==='en' ? '%' : '٪');
   document.getElementById('dlTitle').textContent = (lang()==='en' ? 'Installing…' : 'جاري التثبيت…');
   document.getElementById('dlNote').textContent = (lang()==='en' ? 'The install window will appear — tap Install.' : 'هيظهر مربع التثبيت — اضغط «تثبيت».');
 };
