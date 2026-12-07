@@ -100,7 +100,16 @@ select.sel{font-size:11.5px;font-weight:600;padding:6px 8px;border:1.5px solid v
 #modal{position:fixed;inset:0;background:rgba(10,10,10,.45);display:none;place-items:center;z-index:1000;padding:20px}
 #modal.on{display:grid}
 .sheet{background:#fff;border-radius:20px;width:440px;max-width:100%;max-height:90vh;overflow-y:auto}
-.sheet.wide{width:1180px;max-width:96vw}
+.sheet.wide{width:1180px;max-width:96vw;max-height:94vh}
+.sheet.wide .sb{padding:8px 12px 12px}
+.sheet.wide .sh{padding:12px 16px 0}
+.pc{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.pc>summary{list-style:none;cursor:pointer;padding:8px 11px;font-size:12px;font-weight:700;color:#6B6B6B;background:#FAFAFA}
+.pc>summary::-webkit-details-marker{display:none}
+.pc[open]>summary{background:#F2F2F3;color:var(--ink)}
+.pc .pcb{padding:8px 10px}
+.pgrid .col{gap:8px}
+.docThumb{width:100%;height:62px;object-fit:cover;border-radius:8px;cursor:pointer}
 .pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
 .pgrid .col{display:flex;flex-direction:column;gap:10px;min-width:0}
 .pgrid .col > *{margin-bottom:0!important}
@@ -163,7 +172,9 @@ select.sel{font-size:11.5px;font-weight:600;padding:6px 8px;border:1.5px solid v
     <div class="tag">لوحة التحكم</div>
     <div class="sp"></div>
     <div id="clockTop" style="font-size:11.5px;color:#8A8A8A;font-weight:600;display:flex;gap:6px;align-items:center;white-space:nowrap"></div>
+    <span id="verTag" style="font-size:10.5px;color:#9A9A9A;font-weight:700;white-space:nowrap" title="نسخة اللوحة الحالية"></span>
     <button class="btn ghost sm hide" id="updBtn" style="background:#0B0B0B;color:#fff">تحديث متاح</button>
+    <button class="btn ghost sm" id="reloadBtn" title="إعادة تحميل اللوحة على أحدث نسخة">تحديث</button>
     <div class="live"><i></i><span id="liveTxt">متصل</span></div>
     <button class="btn ghost sm" id="langBtn" title="Switch to English">English</button>
     <button class="btn ghost sm" id="sndBtn" title="صوت التنبيهات">🔔 الصوت مفعّل</button>
@@ -726,6 +737,8 @@ function start(){
   $('#whoTxt').textContent = (S.user.name||'') + (isAdmin()?' · أدمن':' · موظف');
   document.querySelectorAll('.adminOnly').forEach(el => { el.style.display = isAdmin() ? '' : 'none'; });
   initMap(); refresh(); if(S.timer) clearInterval(S.timer); S.timer = setInterval(refresh, 5000);
+  try{ var tp = sessionStorage.getItem('tamaraTab'); if(tp && tp !== 'main'){ var tb = document.querySelector('.tb[data-pg="' + tp + '"]'); if(tb) setTimeout(function(){ tb.click(); }, 400); } }catch(e){}
+  setTimeout(restoreDrafts, 1200); setTimeout(restoreDrafts, 3000);
 }
 
 async function login(){
@@ -980,6 +993,7 @@ function dist(a,b){
 function goPage(pg){
   S.page = pg;
   document.querySelectorAll('.tb').forEach(b => b.classList.toggle('on', b.dataset.pg === pg));
+  try{ sessionStorage.setItem('tamaraTab', pg); }catch(e){}
   const map = {main:'pgMain', drivers:'pgDrivers', staff:'pgStaff', support:'pgSupport', shifts:'pgShifts', ann:'pgAnn', areas:'pgAreas', log:'pgLog', settings:'pgSettings'};
   Object.keys(map).forEach(k => { const el = document.getElementById(map[k]); if(el) el.classList.toggle('hide', k !== pg); });
   if(pg==='drivers'){ renderDrvTable(); }
@@ -1564,7 +1578,7 @@ function driverProfile(id){
       <div style="border:1px solid var(--line);border-radius:14px;padding:13px"><div style="font-size:11px;color:var(--muted);font-weight:600">الحالة</div><div style="font-size:15px;font-weight:700;margin-top:6px"><span class="dot ${on?'on':''}"></span>${on?'متصل':'غير متصل'}</div></div>
     </div>
   </div><div class="col">
-    <div style="font-size:12px;font-weight:700;color:var(--muted);margin:0 4px 8px">سجل الطلبات المسلَّمة</div>
+    <div data-pc="1" style="font-size:12px;font-weight:700;color:var(--muted);margin:0 4px 8px">سجل الطلبات المسلَّمة (${delivered.length})</div>
     <div style="max-height:260px;overflow-y:auto;border:1px solid var(--line);border-radius:14px">
       ${delivered.length ? delivered.map(o=>`<div style="padding:11px 13px;border-bottom:1px solid #F2F2F3;display:flex;justify-content:space-between;gap:8px">
         <div><div style="font-size:12.5px;font-weight:700">#${esc(o.code||'')} · ${esc(o.customer||'')}</div>
@@ -1572,7 +1586,7 @@ function driverProfile(id){
         <div style="font-size:12.5px;font-weight:700;white-space:nowrap">+${money(o.fee)} ج.م</div>
       </div>`).join('') : '<div class="empty">لا توجد طلبات مسلَّمة بعد</div>'}
     </div>
-    <div class="sect" style="margin:16px 4px 6px;font-size:12px;font-weight:700;color:#8A8A8A">وردية اليوم</div>
+    <div class="sect" style="margin:10px 4px 4px;font-size:12px;font-weight:700;color:#8A8A8A">وردية اليوم</div>
     <div style="border:1px solid var(--line);border-radius:14px;padding:12px 13px">
       <div style="font-size:13px;font-weight:700">${shiftLine(d.shift)}</div>
       <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
@@ -1580,7 +1594,7 @@ function driverProfile(id){
         ${(d.shift && (d.shift.state==='on'||d.shift.state==='break'))?`<button class="btn ghost sm" data-endonce="${id}">إنهاء الوردية</button>`:''}
       </div>
     </div>
-    <div class="sect" style="margin:16px 4px 6px;font-size:12px;font-weight:700;color:#8A8A8A">التسوية النقدية</div>
+    <div data-pc="1" class="sect" style="margin:10px 4px 4px;font-size:12px;font-weight:700;color:#8A8A8A">التسوية النقدية</div>
     <div style="border:1px solid var(--line);border-radius:14px;padding:12px 13px">
       <div id="settleBody_${id}" style="font-size:12.5px;color:var(--muted)">جاري التحميل…</div>
       <div style="display:flex;gap:8px;margin-top:10px">
@@ -1591,28 +1605,28 @@ function driverProfile(id){
       <div class="hint" style="margin-top:8px">التسوية بتتسجل باسمك ووقتها، ومينفعش تتعدّل أو تتشال بعد التأكيد. لو فيه تصحيح، سجّل تسوية جديدة.</div>
     </div>
   </div><div class="col">
-    <div class="sect" style="margin:16px 4px 6px;font-size:12px;font-weight:700;color:#8A8A8A">حالة الحساب</div>
+    <div class="sect" style="margin:10px 4px 4px;font-size:12px;font-weight:700;color:#8A8A8A">حالة الحساب</div>
     <div style="display:flex;gap:8px">
       ${[['active','متصل'],['suspended','معلق'],['blocked','موقوف']].map(([k,t])=>`<button class="btn ${((d.status||'active')===k)?'':'ghost'} sm" data-setstatus="${id}|${k}" style="flex:1">${t}</button>`).join('')}
     </div>
     <div class="hint" style="margin:8px 2px 0">متصل: يعمل بشكل طبيعي. معلق: يدخل التطبيق لكن لا يستلم طلبات. موقوف: لا يستطيع تسجيل الدخول.</div>
-    <div class="sect" style="margin:16px 4px 6px;font-size:12px;font-weight:700;color:#8A8A8A">البيانات</div>
+    <div class="sect" style="margin:10px 4px 4px;font-size:12px;font-weight:700;color:#8A8A8A">البيانات</div>
     <div style="border:1px solid var(--line);border-radius:14px;overflow:hidden">
       ${[['الاسم بالكامل',d.name],['الرقم القومي',d.nationalId],['رقم الموبايل',d.phone],['رقم موبايل آخر',d.phone2],['نوع المركبة', (d.vehicle === 'غير ذلك' ? (d.vehicleOther || 'غير ذلك') : d.vehicle)]].map(([k,v])=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:10px 13px;border-bottom:1px solid #F2F2F3;font-size:12.5px"><span style="color:#8A8A8A;font-weight:600">${k}</span><b>${esc(v||'—')}</b></div>`).join('')}
     </div>
-    <div class="sect" style="margin:16px 4px 6px;font-size:12px;font-weight:700;color:#8A8A8A">المستندات</div>
+    <div data-pc="1" class="sect" style="margin:10px 4px 4px;font-size:12px;font-weight:700;color:#8A8A8A">المستندات</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
       ${Object.keys(DOC_LABEL).map(k=>{
         const src = (d.docs||{})[k];
         return `<div style="border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center">
-          ${src?`<img src="${src}" style="width:100%;height:110px;object-fit:cover;border-radius:8px;cursor:pointer" data-zoom="${k}">`:`<div style="height:110px;display:grid;place-items:center;color:#B0B0B0;font-size:11.5px;background:#FAFAFA;border-radius:8px">لا توجد صورة</div>`}
+          ${src?`<img src="${src}" class="docThumb" data-zoom="${k}">`:`<div style="height:62px;display:grid;place-items:center;color:#B0B0B0;font-size:11px;background:#FAFAFA;border-radius:8px">لا توجد صورة</div>`}
           <div style="font-size:11px;font-weight:700;margin-top:6px">${DOC_LABEL[k]}</div>
           ${isAdmin()?`<button class="btn ghost sm" style="margin-top:6px" data-doc="${k}" data-drv="${id}">${src?'تغيير':'إضافة'}</button>`:''}
         </div>`;
       }).join('')}
     </div>
     <input type="file" accept="image/*" id="docFile" style="display:none">
-    <div class="f" style="margin-top:14px"><label>تغيير كلمة السر</label>
+    <div data-pc="1" class="f" style="margin-top:10px"><label>تغيير كلمة السر</label>
       <div style="display:flex;gap:8px"><input id="np_${id}" placeholder="كلمة سر جديدة" style="flex:1;padding:11px 13px;border:1.5px solid var(--line);border-radius:11px;background:#FAFAFA">
       <button class="btn sm" data-setpass="${id}">حفظ</button></div></div>
     <div class="row-btns">
@@ -1621,6 +1635,7 @@ function driverProfile(id){
     </div>
   </div></div></div>`, true);
   loadSettle(id);
+  collapseProfile(document.getElementById('sheet'));
 }
 
 document.addEventListener('click', async (e) => {
@@ -1723,6 +1738,21 @@ document.addEventListener('click', async (e) => {
 });
 
 /* ---------- modals ---------- */
+function collapseProfile(scope){
+  if(!scope) return;
+  var hs = [].slice.call(scope.querySelectorAll('[data-pc]'));
+  hs.forEach(function(h){
+    var det = document.createElement('details'); det.className = 'pc';
+    var sum = document.createElement('summary'); sum.textContent = (h.textContent||'').trim();
+    var body = document.createElement('div'); body.className = 'pcb';
+    var n = h.nextSibling, moved = [];
+    while(n && !(n.nodeType === 1 && (n.hasAttribute('data-pc') || n.classList.contains('sect') || n.classList.contains('row-btns')))){ moved.push(n); n = n.nextSibling; }
+    h.parentNode.insertBefore(det, h);
+    moved.forEach(function(m){ body.appendChild(m); });
+    h.parentNode.removeChild(h);
+    det.appendChild(sum); det.appendChild(body);
+  });
+}
 function openModal(html, wide){ $('#sheet').className = 'sheet' + (wide ? ' wide' : ''); $('#sheet').innerHTML = html; $('#modal').classList.add('on'); }
 function closeModal(){ $('#modal').classList.remove('on'); }
 $('#modal').addEventListener('click', e => { if(e.target.id === 'modal') closeModal(); });
@@ -1923,7 +1953,7 @@ try{
 
 /* ===== ساعة القاهرة + تحديث اللوحة ===== */
 const TZ_CAIRO = 'Africa/Cairo';
-const DASH_BUILD = '2026-12-07.5';
+const DASH_BUILD = '2026-12-07.6';
 const VER_URL = 'https://tamaraapp2026.github.io/tamara-site/version.json';
 function cairoNow(){
   const now = new Date(), en = (lang() === 'en'), loc = en ? 'en-GB' : 'ar-EG';
@@ -1967,9 +1997,28 @@ function autoReloadDash(){
   document.body.appendChild(bar);
   setTimeout(function(){ location.replace(location.pathname + '?v=' + Date.now()); }, 3000);
 }
-document.getElementById('updBtn').addEventListener('click', function(){
-  location.href = location.pathname + '?u=' + Date.now();
-});
+function saveDrafts(){
+  try{
+    var o = {};
+    document.querySelectorAll('#shell input, #shell textarea, #shell select').forEach(function(el){
+      if(el.id && el.type !== 'password' && el.type !== 'file') o[el.id] = el.value;
+    });
+    sessionStorage.setItem('tamaraDrafts', JSON.stringify(o));
+  }catch(e){}
+}
+function restoreDrafts(){
+  try{
+    var o = JSON.parse(sessionStorage.getItem('tamaraDrafts') || '{}');
+    Object.keys(o).forEach(function(k){ var el = document.getElementById(k); if(el && !el.value) el.value = o[k]; });
+  }catch(e){}
+}
+function hardReload(){
+  saveDrafts();
+  location.replace(location.pathname + '?v=' + encodeURIComponent(DASH_BUILD) + '&t=' + Date.now());
+}
+document.getElementById('updBtn').addEventListener('click', hardReload);
+document.getElementById('reloadBtn').addEventListener('click', hardReload);
+document.getElementById('verTag').textContent = 'v' + DASH_BUILD;
 tickClock(); setInterval(tickClock, 15000);
 checkDashUpdate(); setInterval(checkDashUpdate, 120000);
 
