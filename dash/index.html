@@ -488,7 +488,7 @@ const S = {orders:{}, drivers:{}, staff:{}, filter:'all', map:null, markers:{}, 
   alerts:[], threads:[], zone:null, audit:[], meta:{}, page:'main', chatDriver:null, chatMsgs:[], areaMap:null, zoneLayer:null,
   sndMuted:false, seenInit:false, seenOrders:{}, seenUnread:0, seenExt:0, seenLate:{}, seenShift:{}};
 const nrm = x => String(x||'').replace(/\D/g,'').slice(-10);
-const isAdmin = () => !!(S.user && S.user.role==='admin');
+const isAdmin = () => !!(S.user && (S.user.role==='admin' || S.user.role==='developer'));
 const $ = s => document.querySelector(s);
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money = n => (Math.round(Number(n)||0)).toLocaleString('en-US');
@@ -734,7 +734,7 @@ async function deleteDriver(id){
 /* ---------- auth ---------- */
 function start(){
   $('#login').style.display='none'; $('#shell').classList.remove('hide');
-  $('#whoTxt').textContent = (S.user.name||'') + (isAdmin()?' · أدمن':' · موظف');
+  $('#whoTxt').textContent = (S.user.name||'') + (S.user.role==='developer' ? ' · مطور' : (isAdmin()?' · أدمن':' · موظف'));
   document.querySelectorAll('.adminOnly').forEach(el => { el.style.display = isAdmin() ? '' : 'none'; });
   initMap(); refresh(); if(S.timer) clearInterval(S.timer); S.timer = setInterval(refresh, 5000);
   try{ var tp = sessionStorage.getItem('tamaraTab'); if(tp && tp !== 'main'){ var tb = document.querySelector('.tb[data-pg="' + tp + '"]'); if(tb) setTimeout(function(){ tb.click(); }, 400); } }catch(e){}
@@ -1953,7 +1953,7 @@ try{
 
 /* ===== ساعة القاهرة + تحديث اللوحة ===== */
 const TZ_CAIRO = 'Africa/Cairo';
-const DASH_BUILD = '2026-12-07.8';
+const DASH_BUILD = '2026-12-07.9';
 const VER_URL = 'https://tamaraapp2026.github.io/tamara-site/version.json';
 function cairoNow(){
   const now = new Date(), en = (lang() === 'en'), loc = en ? 'en-GB' : 'ar-EG';
