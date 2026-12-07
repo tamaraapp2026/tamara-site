@@ -579,6 +579,7 @@ async function rpc(fn, args){
   return t ? JSON.parse(t) : null;
 }
 const ERR_MSG = {
+  HAS_HISTORY: 'المندوب عنده سجلات (طلبات أو مستحقات أو ورديات) — مينفعش يتمسح نهائي. استخدم «إيقاف الحساب» بدل الحذف.',
   NET: 'لا يوجد اتصال بالإنترنت — حاول مرة أخرى.',
   AUTH: 'انتهت الجلسة — سجّل الدخول مرة أخرى.',
   DISABLED: 'تم إيقاف حسابك — كلّم الأدمن.',
@@ -684,8 +685,33 @@ async function patch(p, v){
 async function del(p){
   const id = p.split('/')[2];
   if(p.indexOf('/orders/') === 0) return await rpc('admin_delete_order', {p_token: S.token, p_order: id});
+  if(p.indexOf('/drivers/') === 0) return await rpc('admin_delete_driver', {p_token: S.token, p_driver: id});
   if(p.indexOf('/staff/') === 0) return await rpc('admin_delete_user', {p_token: S.token, p_id: id});
   return null;
+}
+
+async function deleteDriver(id){
+  const d = S.drivers[id] || {};
+  const nm = d.name || id;
+  if(!confirm('حذف المندوب «'+nm+'» نهائيًا؟\n\nالحذف بيشيل الحساب والبيانات الأساسية ومش بيرجع.\nلو المندوب عنده طلبات أو مستحقات أو ورديات قديمة، السيستم هيرفض الحذف ويقترح «إيقاف الحساب» بدلًا منه.')) return;
+  try{
+    await rpc('admin_delete_driver', {p_token:S.token, p_driver:id});
+    alert('تم حذف المندوب «'+nm+'» نهائيًا.');
+    closeModal(); refresh();
+  }catch(err){
+    const raw = String((err && err.message) || '');
+    if(raw.indexOf('HAS_HISTORY') >= 0){
+      if(confirm('المندوب «'+nm+'» عنده سجلات قديمة (طلبات أو مستحقات أو ورديات)، فمينفعش يتمسح نهائي عشان السجلات ما تبوظش.\n\nتحب توقفه بدل الحذف؟\nالإيقاف بيمنعه من الدخول واستلام طلبات جديدة، وكل سجلاته القديمة تفضل زي ما هي، وتقدر ترجّعه في أي وقت.')){
+        try{
+          await rpc('admin_set_driver_active', {p_token:S.token, p_driver:id, p_active:false});
+          alert('تم إيقاف المندوب «'+nm+'». تقدر ترجّعه من نفس الشاشة بزر «تشغيل الحساب».');
+          closeModal(); refresh();
+        }catch(e2){ alert(errText(e2)); }
+      }
+      return;
+    }
+    alert(errText(err));
+  }
 }
 
 /* ---------- auth ---------- */
@@ -1684,7 +1710,7 @@ document.addEventListener('click', async (e) => {
   const tg = e.target.closest('[data-toggle]');
   if(tg){ if(!isAdmin()){ alert('هذه العملية من صلاحيات الأدمن فقط'); return; } const d=S.drivers[tg.dataset.toggle]; await patch('/drivers/'+tg.dataset.toggle,{active:!(d.active!==false)}); closeModal(); refresh(); return; }
   const dl = e.target.closest('[data-del-driver]');
-  if(dl){ if(!isAdmin()){ alert('هذه العملية من صلاحيات الأدمن فقط'); return; } if(confirm('هل تريد حذف المندوب؟')){ await del('/drivers/'+dl.dataset.delDriver); closeModal(); refresh(); } return; }
+  if(dl){ if(!isAdmin()){ alert('هذه العملية من صلاحيات الأدمن فقط'); return; } await deleteDriver(dl.dataset.delDriver); return; }
 });
 
 /* ---------- modals ---------- */
@@ -1888,7 +1914,7 @@ try{
 
 /* ===== ساعة القاهرة + تحديث اللوحة ===== */
 const TZ_CAIRO = 'Africa/Cairo';
-const DASH_BUILD = '2026-12-07.2';
+const DASH_BUILD = '2026-12-07.3';
 const VER_URL = 'https://tamaraapp2026.github.io/tamara-site/version.json';
 function cairoNow(){
   const now = new Date(), en = (lang() === 'en'), loc = en ? 'en-GB' : 'ar-EG';
