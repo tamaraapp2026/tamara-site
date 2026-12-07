@@ -20,6 +20,7 @@
  --ok:#0E9F6E; --warn:#B45309; --bad:#C81E1E; --info:#1D4ED8;
  --r:18px; --safe:env(safe-area-inset-bottom,0px);
  --card:#fff; --soft:#FAFAFA; --ink2:#333; --btn:#0B0B0B; --btnInk:#fff;
+ --brand:#A15C00; --brandInk:#fff;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;height:100%}
@@ -42,6 +43,12 @@ input,textarea,select{font-family:inherit}
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:16px;border-radius:14px;font-size:16px;font-weight:700;background:var(--btn);color:var(--btnInk);transition:.15s}
 .btn:active{transform:scale(.985);opacity:.9}
 .btn.ghost{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+.btn.primary{background:var(--brand);color:var(--brandInk);border:1.5px solid var(--brand)}
+.btn.outline{background:transparent;color:var(--brand);border:1.5px solid var(--brand)}
+.btn.blue{background:var(--info);color:#fff;border:1.5px solid var(--info)}
+.btn.green{background:var(--ok);color:#fff;border:1.5px solid var(--ok)}
+.btn.red{background:var(--bad);color:#fff;border:1.5px solid var(--bad)}
+.btn:disabled{background:#D8D8D8!important;color:#8A8A8A!important;border-color:#D8D8D8!important;opacity:1}
 .btn.dark-outline{background:var(--card);color:var(--ink);border:1.5px solid var(--ink)}
 .err{background:#FEF2F2;color:var(--bad);border:1px solid #FBD5D5;padding:11px 14px;border-radius:12px;font-size:13.5px;font-weight:600;margin-bottom:14px;display:none}
 .err.on{display:block}
@@ -119,8 +126,7 @@ nav svg{width:22px;height:22px}
 .row .tx .v{font-size:14.5px;font-weight:600;line-height:1.5;word-break:break-word}
 .row .go{font-size:11.5px;font-weight:700;color:var(--ink);border:1.5px solid var(--ink);padding:7px 12px;border-radius:10px;flex:0 0 auto}
 .acts{display:flex;flex-direction:column;gap:10px;margin-top:4px}
-.acts .btn.green{background:var(--ok)}
-.acts .btn.red{background:var(--card);color:var(--bad);border:1.5px solid #F3C6C6}
+
 .note{background:var(--card);border-radius:var(--r);border:1px solid var(--line);padding:15px;margin-bottom:14px;font-size:13.5px;line-height:1.7;color:var(--ink2)}
 .sect{font-size:12px;font-weight:700;color:var(--muted);margin:0 4px 8px}
 
@@ -201,7 +207,7 @@ html[data-theme="dark"] .sw{background:#2A2A2A}
   <div class="field"><label>رقم الموبايل</label><input id="u" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx"></div>
   <div class="field"><label>كلمة السر</label><input id="p" type="password" autocomplete="current-password" placeholder="اكتب كلمة السر"></div>
   <label class="keep"><input id="keep" type="checkbox" checked><span>البقاء متصلاً</span></label>
-  <button class="btn" id="loginBtn" style="margin-top:10px">دخول</button>
+  <button class="btn primary" id="loginBtn" style="margin-top:10px">دخول</button>
   <div class="foot">Tamara Delivery · مندوبين</div>
 </div>
 
@@ -296,7 +302,7 @@ html[data-theme="dark"] .sw{background:#2A2A2A}
       <div id="supCall" style="margin-bottom:12px"></div>
       <div id="chatWrap">
         <div class="chat" id="chatBox"></div>
-        <div class="chatIn"><input id="chatMsg" placeholder="اكتب رسالتك للإدارة…"><button class="btn" style="padding:12px 18px" id="chatSend">إرسال</button></div>
+        <div class="chatIn"><input id="chatMsg" placeholder="اكتب رسالتك للإدارة…"><button class="btn primary" style="padding:12px 18px" id="chatSend">إرسال</button></div>
       </div>
     </div>
   </main>
@@ -349,7 +355,7 @@ html[data-theme="dark"] .sw{background:#2A2A2A}
     </div>
     <div class="gt" id="gateTitle">لازم الموقع والنت</div>
     <div class="gd" id="gateDesc">لاستلام الطلبات وإرسال موقعك إلى الإدارة، يجب تشغيل الـ GPS والإنترنت.</div>
-    <button class="btn" id="gateLoc">فتح إعدادات الموقع</button>
+    <button class="btn blue" id="gateLoc">فتح إعدادات الموقع</button>
     <button class="btn ghost" id="gateNet" style="margin-top:10px">فتح إعدادات الإنترنت</button>
   </div>
 </div>
@@ -754,7 +760,7 @@ function renderShiftBar(){
       h += '<div>ورديتك جاهزة — المعاد ' + timeOf(s.startAt) + exTag + '.</div>';
     }
     if(s.canStart){
-      h += '<div style="margin-top:9px"><button class="btn sm" data-shiftstart="1">بدء الوردية</button></div>';
+      h += '<div style="margin-top:9px"><button class="btn sm blue" data-shiftstart="1">بدء الوردية</button></div>';
     } else {
       h += '<div style="margin-top:9px;color:#A15C00;font-weight:700">لازم تكون داخل نطاق العمل عشان تبدأ الوردية.</div>';
     }
@@ -762,7 +768,7 @@ function renderShiftBar(){
     h += '<div>ما بدأتش ورديتك النهاردة — المعاد كان ' + timeOf(s.startAt) + '. كلّم الإدارة' + exTag + '.</div>';
   } else if(s.state === 'break'){
     h += '<div>أنت في استراحة حتى ' + timeOf(s.breakUntil) + ' — مش هيوصلك طلبات جديدة.' + exTag + '</div>';
-    h += '<div style="margin-top:9px"><button class="btn sm" data-shiftact="endbreak">إنهاء الاستراحة</button></div>';
+    h += '<div style="margin-top:9px"><button class="btn sm blue" data-shiftact="endbreak">إنهاء الاستراحة</button></div>';
   } else if(s.state === 'ended'){
     h += '<div>انتهى شفت اليوم' + (s.endsAt ? ' (كان بينتهي ' + timeOf(s.endsAt) + ')' : '') + exTag + '.</div>';
     h += '<div class="note" style="margin-top:6px">الشفت بيتقفل في معاده أو لما الإدارة تقفله — مفيش إغلاق من عندك.</div>';
@@ -777,7 +783,7 @@ function renderShiftBar(){
        + '<button class="btn sm ghost" data-shiftact="menu-break">طلب استراحة</button>'
        + '</div>';
     const chips = (kind, opts) => '<div style="margin-top:9px;display:flex;gap:8px;flex-wrap:wrap">'
-       + opts.map(o => '<button class="btn sm" data-shiftreq="'+kind+':'+o[0]+'">'+o[1]+'</button>').join('') + '</div>';
+       + opts.map(o => '<button class="btn sm blue" data-shiftreq="'+kind+':'+o[0]+'">'+o[1]+'</button>').join('') + '</div>';
     if(S.shiftMenu === 'ext') h += chips('ext', [[30,'+30 دقيقة'],[60,'+60 دقيقة'],[90,'+90 دقيقة'],[120,'+120 دقيقة']]);
     if(S.shiftMenu === 'break') h += chips('break', [[10,'10 دقائق'],[15,'15 دقيقة'],[30,'30 دقيقة'],[60,'60 دقيقة']]);
   }
@@ -888,11 +894,11 @@ function openDetail(id){
   const show = revealed(d);
   let actions = '';
   if(d.status === 'new') actions = `
-    <button class="btn" data-act="accepted" ${outsideZone()?'disabled style="opacity:.55"':''}>قبول الطلب</button>
+    <button class="btn blue" data-act="accepted" ${outsideZone()?'disabled style="opacity:.55"':''}>قبول الطلب</button>
     ${outsideZone()?'<div class="hint2">أنت خارج نطاق العمل المحدد — لازم تكون داخل النطاق علشان تقبل الطلبات.</div>':''}
     <button class="btn red" data-act="rejected">رفض</button>`;
   else if(d.status === 'accepted') actions = `
-    <button class="btn" data-act="picked" ${d.hasPhoto?'':'disabled style="opacity:.55"'}>تم الاستلام</button>
+    <button class="btn blue" data-act="picked" ${d.hasPhoto?'':'disabled style="opacity:.55"'}>تم الاستلام</button>
     <button class="btn red" data-act="rejected">رفض</button>`;
   else if(d.status === 'picked') actions = `
     <div class="hint2" style="margin:0 0 8px">الخطوة الجاية: تسليم الطلب للعميل.</div>
@@ -926,8 +932,8 @@ function openDetail(id){
         ${d.hasPhoto
           ? '<div class="okTag">تم رفع صورة الأوردر ✓</div><div id="photoThumb"></div><div class="hint2">دوس على الصورة تشوفها بحجم أكبر قبل ما تأكّد الاستلام.</div>'
           : '<div class="hint2">صوّر الأوردر عند الاستلام من المطعم — الصورة مطلوبة لتفعيل زر «تم الاستلام» وتظهر للإدارة.</div>'}
-        <button class="btn ghost" id="photoBtn">${d.hasPhoto?'إعادة التصوير':'تصوير الأوردر'}</button>
-        <button class="btn ghost" id="photoGal" style="margin-top:8px">اختيار صورة من المعرض</button>
+        <button class="btn primary" id="photoBtn">${d.hasPhoto?'إعادة التصوير':'تصوير الأوردر'}</button>
+        <button class="btn outline" id="photoGal" style="margin-top:8px">اختيار صورة من المعرض</button>
         <input type="file" accept="image/*" capture="environment" id="photoIn" class="hide">
         <input type="file" accept="image/*" id="photoIn2" class="hide">
       </div>` : ''}
@@ -949,6 +955,7 @@ function openDetail(id){
 
 async function act(status){
   const id = S.cur; if(!id) return;
+  if(status === 'rejected' && !confirm('متأكد إنك عايز ترفض الطلب؟ مش هتقدر ترجّعه بعد كده.')) return;
   if(status === 'accepted' && outsideZone()){
     alert('أنت خارج نطاق العمل — لا يمكن استلام الطلبات من موقعك الحالي. اقترب من منطقة العمل أولًا.');
     return;
@@ -1530,7 +1537,7 @@ document.getElementById('chatMsg').addEventListener('keydown', e => { if(e.key =
     </div>
     <div class="gt" id="gateTitle">لازم الموقع والنت</div>
     <div class="gd" id="gateDesc">لاستلام الطلبات وإرسال موقعك إلى الإدارة، يجب تشغيل الـ GPS والإنترنت.</div>
-    <button class="btn" id="gateLoc">فتح إعدادات الموقع</button>
+    <button class="btn blue" id="gateLoc">فتح إعدادات الموقع</button>
     <button class="btn ghost" id="gateNet" style="margin-top:10px">فتح إعدادات الإنترنت</button>
   </div>
 </div>
