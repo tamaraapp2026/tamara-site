@@ -151,6 +151,8 @@ select.sel{font-size:11.5px;font-weight:600;padding:6px 8px;border:1.5px solid v
     <div class="tag">لوحة التحكم</div>
     <div class="sp"></div>
     <div class="live"><i></i><span id="liveTxt">متصل</span></div>
+    <button class="btn ghost sm" id="langBtn" title="Switch to English">English</button>
+    <button class="btn ghost sm" id="sndBtn" title="صوت التنبيهات">🔔 الصوت مفعّل</button>
     <div id="whoTxt" style="font-size:12px;color:#8A8A8A;font-weight:600;margin-inline-end:10px"></div>
     <button class="btn ghost sm" id="logoutBtn">خروج</button>
   </header>
@@ -161,6 +163,7 @@ select.sel{font-size:11.5px;font-weight:600;padding:6px 8px;border:1.5px solid v
       <button class="tb adminOnly" data-pg="staff">الموظفين</button>
       <button class="tb" data-pg="support">الدعم <span class="badge hide" id="bSupport">0</span></button>
       <button class="tb" data-pg="shifts">الشفتات</button>
+      <button class="tb" data-pg="ann">الإعلانات</button>
       <button class="tb" data-pg="areas">المناطق</button>
       <button class="tb" data-pg="log">السجل</button>
       <button class="tb" data-pg="settings">الإعدادات</button>
@@ -244,6 +247,15 @@ select.sel{font-size:11.5px;font-weight:600;padding:6px 8px;border:1.5px solid v
         <div id="extPanel"></div>
         <div id="shiftTable"></div>
         <div class="hint" style="margin-top:10px">اضغط على أي خلية لتحديد بداية ونهاية الشفت. التعديل من لوحة التحكم فقط، والمندوب يرى شفتاته في التطبيق للقراءة فقط.</div>
+      </div>
+    </div>
+
+    <div id="pgAnn" class="hide">
+      <div class="panel">
+        <div class="ph"><h3>الإعلانات والتعليمات والعروض</h3><div class="sp"></div><span class="hint" id="annHint"></span>
+          <button class="btn sm" id="newAnnBtn">+ إعلان جديد</button></div>
+        <div id="annList"></div>
+        <div class="hint" style="margin-top:10px">الإعلان المنشور بيظهر في تطبيق المندوبين، وبيوصلهم إشعار وصوت أول ما ينشر. المنتهي تاريخه بيختفي تلقائيًا.</div>
       </div>
     </div>
 
@@ -337,9 +349,116 @@ select.sel{font-size:11.5px;font-weight:600;padding:6px 8px;border:1.5px solid v
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
+
+/* ===== الترجمة عربي / إنجليزي ===== */
+const LANG_KEY = 'tamara_lang';
+const DASH_EN = {
+ "إيقاف الحساب": "Disable account",
+ "إضافة": "Add",
+ "الرقم القومي": "National ID",
+ "غير متصل": "Offline",
+ "تم إيقاف الحساب": "Account disabled",
+ "صورة الأوردر": "Order photo",
+ "توزيع أوتوماتيك": "Auto-assign",
+ "البروفايل": "Profile",
+ "صوت التنبيهات": "Alert sound","(متوقع": "(expected", "(معه أوردر، بيقفل بعد التسليم)": "(has an order, closes after delivery)", "+ إعلان جديد": "+ New announcement", "+ حساب موظف": "+ Staff account", "+ طلب جديد": "+ New order", "+ مندوب جديد": "+ New driver", "6 كم": "6 km", "GPS مقفول": "GPS off", "TAMARA · لوحة التحكم": "TAMARA · Dashboard", "· أدمن": "· Admin", "· توصيل": "· Delivery", "· على الشفت": "· On shift", "· قرأه": "· Read", "· موظف": "· Staff", "· وردية استثنائية": "· One-off shift", "· ينتهي": "· ends", "آخر ظهور": "Last seen", "آخر موقع": "Last location", "أخطاء": "Errors", "أدمن": "Admin", "أصغر ١ كم": "Under 1 km", "أقرب مندوب:": "Nearest driver:", "أكبر ١ كم": "Over 1 km", "أكبر ٥ كم": "Over 5 km", "إجمالي رسوم التوصيل": "Total delivery fees", "إرسال": "Send", "إشعار انقطاع": "Outage alert", "إشعارات": "Notifications", "إضافة إعداد": "Add setting", "إضافة طلب": "Add order", "إضافة مستخدم": "Add user", "إضافة مندوب": "Add driver", "إضافة منطقة": "Add area", "إعدادات": "Settings", "إعلان ·": "Announcement ·", "إعلان جديد": "New announcement", "إغلاق": "Close", "إغلاق الـ GPS": "GPS turned off", "إلغاء": "Cancel", "إلغاء الجاهزية": "Cancel readiness", "إلغاء النشر": "Unpublish", "إلى": "To", "إلى تاريخ": "To date", "إنهاء وردية المندوب الآن؟": "End the driver's shift now?", "إيقاف": "Disable", "ابحث باسم المكان": "Search by place name", "ابحث بالاسم أو اضغط على الخريطة لتحديد المركز، وحرّك الشريط لتغيير نصف القطر. الدائرة الخضراء معاينة قبل الحفظ. المندوب خارج النطاق لا يستطيع استلام طلبات.": "Search by name or tap the map to set the center, then move the slider to change the radius. The green circle is a preview before saving. A driver outside the zone can't take orders.", "اختر محادثة من القائمة": "Pick a conversation from the list", "اختر مندوب أولًا.": "Pick a driver first.", "اختر مندوبًا": "Choose a driver", "استراحة": "Break", "استراحة حتى": "On break until", "استلام طلب": "Pick up order", "استلام:": "Pickup:", "اسكوتر": "Scooter", "اسم أو رقم": "Name or number", "اسم العميل": "Customer name", "اسم المنطقة أو الشارع": "Area or street name", "اضغط على أي خلية لتحديد بداية ونهاية الشفت. التعديل من لوحة التحكم فقط، والمندوب يرى شفتاته في التطبيق للقراءة فقط.": "Tap any cell to set the shift start and end. Only the dashboard can change it; the driver sees their shifts in the app read-only.", "اضغط على أي مندوب لعرض بروفايله الكامل: البيانات، المستندات، المحفظة، سجل الطلبات، كلمة السر، الإيقاف والحذف.": "Tap any driver for the full profile: details, documents, wallet, order history, password, disable and delete.", "اضغط على الخريطة أو اكتب الإحداثيات": "Tap the map or type the coordinates", "اضغط على الخريطة لالتقاط الإحداثيات": "Tap the map to capture coordinates", "اكتب اسم المنطقة": "Type the area name", "اكتب الاسم.": "Enter the name.", "اكتب الرسالة الأول.": "Write the message first.", "اكتب ردك للمندوب…": "Write your reply to the driver…", "اكتب رقم الموبايل وكلمة السر": "Enter the mobile number and password", "اكتب نوع المركبة": "Type the vehicle type", "اكتب ٣ حروف على الأقل.": "Type at least 3 letters.", "الأحد": "Sunday", "الأدمن: رقم الإدارة وكلمة السر": "Admin: management number and password", "الأربعاء": "Wednesday", "الإجمالي": "Total", "الإدارة": "Management", "الإعدادات": "Settings", "الإعلان المنشور بيظهر في تطبيق المندوبين، وبيوصلهم إشعار وصوت أول ما ينشر. المنتهي تاريخه بيختفي تلقائيًا.": "A published announcement shows in the drivers' app and reaches them with a notification and sound as soon as it's published. Expired ones disappear automatically.", "الإعلان لازم يكون له عنوان ونص، وتاريخ الانتهاء لازم يكون في المستقبل.": "An announcement needs a title and text, and the expiry date must be in the future.", "الإعلانات": "Announcements", "الإعلانات والتعليمات والعروض": "Announcements, instructions and offers", "الإيقاف يخفي زر الاتصال أو الرسائل من تطبيق المندوب فورًا.": "Disabling hides the call or message button from the driver's app immediately.", "الاثنين": "Monday", "الاسم": "Name", "الاسم بالكامل": "Full name", "الاسم والرقم وكلمة السر مطلوبين": "Name, number and password are required", "الاسم والعنوان مطلوبين": "Name and address are required", "الاسم ورقم الموبايل وكلمة السر مطلوبين": "Name, mobile number and password are required", "البقاء متصلاً": "Stay signed in", "البيانات": "Details", "التسوية اتأكدت — مينفعش تتعدّل أو تتشال. لو فيه تصحيح، سجّل تسوية جديدة.": "The settlement is confirmed — it can't be edited or removed. If there's a correction, record a new settlement.", "التسوية النقدية": "Cash settlement", "التسوية بتتسجل باسمك ووقتها، ومينفعش تتعدّل أو تتشال بعد التأكيد. لو فيه تصحيح، سجّل تسوية جديدة.": "The settlement is recorded under your name with its time, and can't be edited or removed after confirming. If there's a correction, record a new settlement.", "التفاصيل": "Details", "الثلاثاء": "Tuesday", "الجمعة": "Friday", "الحالة": "Status", "الحالة اتغيّرت من مكان تاني — اعمل تحديث.": "The status changed elsewhere — refresh.", "الخميس": "Thursday", "الدعم": "Support", "الدعم بالرسائل داخل التطبيق": "In-app message support", "الدور": "Role", "الرقم القومي (14 رقمًا)": "National ID (14 digits)", "الرقم القومي مطلوب": "National ID is required", "الرقم القومي يجب أن يكون 14 رقمًا": "National ID must be 14 digits", "السبت": "Saturday", "السجل": "Log", "السجل متاح للأدمن فقط": "The log is admin-only", "السيرفر اتحدّث — حدّث الصفحة.": "The server was updated — reload the page.", "السيرفر بطيء دلوقتي — جرّب تاني.": "The server is slow right now — try again.", "الشفتات": "Shifts", "الشفتات الأسبوعية": "Weekly shifts", "الشهر ده": "This month", "الصورة كبيرة — جرّب صورة أصغر.": "The image is too large — try a smaller one.", "الطلب جاهز الآن": "The order is ready now", "الطلب ملوش مكان استلام على الخريطة": "This order has no pickup location on the map", "الطلبات": "Orders", "الطلبات والخريطة": "Orders & map", "العملية": "Action", "العملية دي مش من صلاحياتك.": "You don't have permission for this action.", "العنصر مش موجود — اعمل تحديث.": "Item not found — refresh.", "العنوان": "Address", "الكل": "All", "المبلغ أكبر من المستحق على المندوب — قلّل المبلغ أو سجّل المستحق بالظبط.": "The amount is more than the driver owes — reduce it or record the exact due.", "المبلغ غير صحيح — لازم يكون أكبر من صفر وبحد أقصى قرشين عشريين.": "Invalid amount — it must be above zero with at most two decimals.", "المحصّل": "Collected", "المحفظة": "Wallet", "المركبة": "Vehicle", "المركز:": "Center:", "المستحق": "Due", "المستخدم": "User", "المستندات": "Documents", "المسلَّم": "Handed over", "الملف مش صورة مقروءة.": "The file isn't a readable image.", "المناطق": "Areas", "المناطق والشوارع": "Areas & streets", "المندوب": "Driver", "المندوب خارج نطاق العمل.": "The driver is outside the work zone.", "المندوب عنده طلب في انتظار الموافقة.": "The driver has a request awaiting approval.", "المندوب في استراحة — مش ممكن تسندله طلب دلوقتي.": "The driver is on a break — can't assign an order now.", "المندوب في استراحة.": "The driver is on a break.", "المندوب لا يرسل موقعه": "The driver isn't sharing location", "المندوب مالوش شفت محدد اليوم.": "The driver has no shift set for today.", "المندوب مش عليه أي مبلغ مستحق دلوقتي.": "The driver owes nothing right now.", "المندوب معه أوردر شغّال — اقفل الأوردر الأول أو استنى لحد التسليم.": "The driver has an active order — close it first or wait for delivery.", "المندوب يرى هذا الشفت في تطبيقه (قراءة فقط).": "The driver sees this shift in the app (read-only).", "المندوبين": "Drivers", "الموبايل": "Mobile", "الموظف: الرقم وكلمة السر التي أنشأها الأدمن": "Staff: the number and password set by the admin", "الموظفين": "Staff", "النص": "Text", "النطاق غير صحيح — تأكد من المركز (مش 0,0) وأن نصف القطر بين ٠٫٢ و٥٠ كم.": "Invalid zone — check the center (not 0,0) and keep the radius between 0.2 and 50 km.", "الهدف": "Target", "الهدف:": "Target:", "الوردية اتقفلت — مش ممكن تبدأ دلوقتي.": "The shift is closed — it can't start now.", "الوردية تبدأ": "Shift starts", "الوقت": "Time", "اليوم": "Today", "اليوم غير صحيح.": "Invalid day.", "انتهاء انقطاع": "Outage ended", "انتهت الجلسة — سجّل الدخول مرة أخرى.": "Session expired — sign in again.", "انتهت الجلسة — سجّل دخول تاني.": "Session expired — sign in again.", "انتهى الشفت": "Shift ended", "انقطاع الإنترنت": "Internet outage", "انقطاع مؤقت": "Temporary outage", "انقطاع نت": "Network outage", "باقٍ": "Left", "بحث": "Search", "بدون": "None", "بدون توزيع — يمكن لأي مندوب قبولها": "Unassigned — any driver can accept", "بيتحفظ…": "Saving…", "تأكيد استلام": "Confirm receipt", "تبدأ": "Starts", "تحصيل": "Collect", "تسليم طلب": "Deliver order", "تشغيل": "Enable", "تصدير CSV": "Export CSV", "تعديل إعلان": "Edit announcement", "تعديل بيانات طلب": "Edit order details", "تعديل طلب": "Edit order", "تعديل مستخدم": "Edit user", "تعديل مندوب": "Edit driver", "تعذّر البحث دلوقتي — اكتب الإحداثيات أو اضغط على الخريطة.": "Search is unavailable right now — type the coordinates or tap the map.", "تعذّر رفع الصورة": "Couldn't upload the image", "تعذّر قراءة الصورة": "Couldn't read the image", "تغيير إعدادات": "Change settings", "تغيير كلمة السر": "Change password", "تليفون": "Phone", "تم إيقاف حساب هذا المندوب — لا يستطيع تسجيل الدخول.": "This driver's account is disabled — they can't sign in.", "تم إيقاف حسابك — كلّم الأدمن.": "Your account is disabled — contact the admin.", "تم اختيار:": "Selected:", "تم الاستلام": "Picked up", "تم التجهيز": "Prepared", "تم التسليم": "Delivered", "تم التغيير": "Changed", "تم الحفظ": "Saved", "تم حفظ النطاق — نصف القطر": "Zone saved — radius", "تم فتح الوردية:": "Shift opened:", "تمت إضافة المنطقة": "Area added", "تنبيهات (": "Alerts (", "تنبيهات انقطاع المندوبين": "Driver outage alerts", "تنتهي": "Ends", "توزيع أوتوماتيك على أقرب مندوب لمكان الاستلام": "Auto-assign to the nearest driver to the pickup", "توزيع طلب": "Assign order", "توزيع على مندوب (اختياري)": "Assign to a driver (optional)", "توزيع على…": "Assign to…", "تُجلب إحداثيات العنوان تلقائيًا ليظهر على الخريطة.": "The address coordinates are fetched automatically so it shows on the map.", "ج.م": "EGP", "ج.م من": "EGP from", "جاري التحميل…": "Loading…", "جارٍ البحث…": "Searching…", "جارٍ تحميل الصورة…": "Loading the image…", "جاهز للاستلام": "Ready for pickup", "جاهز يبدأ": "Ready to start", "جاهز يبدأ الوردية (المعاد": "Ready to start the shift (due", "جاهزية طلب": "Order readiness", "حالة الحساب": "Account status", "حالة غير معروفة.": "Unknown status.", "حدد المركز الأول: ابحث بالاسم أو اضغط على الخريطة.": "Set the center first: search by name or tap the map.", "حدّد وقت البداية والنهاية": "Set the start and end time", "حذف": "Delete", "حذف الإعلان نهائيًا؟": "Delete this announcement permanently?", "حذف الشفت": "Delete shift", "حذف الطلبات من صلاحيات الأدمن فقط": "Deleting orders is admin-only", "حذف المندوب": "Delete driver", "حذف طلب": "Delete order", "حذف مستخدم": "Delete user", "حذف مندوب": "Delete driver", "حذف هذه المنطقة؟": "Delete this area?", "حساب المندوب معلق — لا يستطيع استلام طلبات جديدة.": "The driver's account is suspended — they can't take new orders.", "حساب موظف جديد": "New staff account", "حصل خطأ غير متوقع (الكود:": "Unexpected error (code:", "حفظ": "Save", "حفظ الشفت": "Save shift", "حفظ الطلب": "Save order", "حفظ النطاق": "Save zone", "خروج": "Sign out", "خريطة المندوبين": "Driver map", "خريطة النطاق": "Zone map", "خط الطول": "Longitude", "خط الطول (lng)": "Longitude (lng)", "خط العرض": "Latitude", "خط العرض (lat)": "Latitude (lat)", "خطأ": "Error", "دخول": "Sign in", "دراجة نارية": "Motorcycle", "دراجة هوائية": "Bicycle", "دقيقة": "min", "رخصة القيادة": "Driving licence", "رخصة القيادة (للمركبات)": "Driving licence (for vehicles)", "رخصة القيادة مطلوبة لنوع المركبة المختار": "A driving licence is required for the selected vehicle type", "رد غير متوقع من السيرفر — حاول تاني.": "Unexpected server response — try again.", "رسائل المندوبين": "Driver messages", "رسائل دعم": "Support messages", "رسالة دعم": "Support message", "رسوم التوصيل": "Delivery fee", "رسوم التوصيل (اليوم)": "Delivery fees (today)", "رسوم التوصيل (ج.م)": "Delivery fee (EGP)", "رفض طلب": "Reject order", "رقم الدعم للاتصال": "Support number to call", "رقم الموبايل": "Mobile number", "رقم الموبايل (الذي يدخل به)": "Mobile number (used to sign in)", "رقم الموبايل (اللي يدخل بيه)": "Mobile number (used to sign in)", "رقم الموبايل أو كلمة السر غلط.": "Wrong mobile number or password.", "رقم الموبايل غير صحيح": "Invalid mobile number", "رقم موبايل آخر": "Second mobile number", "زر الاتصال": "Call button", "ساعة": "hr", "سجل الطلبات المسلَّمة": "Delivered orders log", "سجل العمليات": "Activity log", "سعر الأوردر": "Order amount", "سيارة": "Car", "شغّالين الآن": "On duty now", "شفت": "Shift", "شفت المندوب انتهى — مش ممكن تسندله طلب دلوقتي.": "The driver's shift has ended — can't assign an order now.", "شفت المندوب انتهى.": "The driver's shift has ended.", "صفر": "Zero", "صورة الأوردر #": "Order photo #", "صورة شخصية 4×6": "Personal photo 4×6", "صورة طلب": "Order photo", "صورة ظهر البطاقة": "ID back photo", "صورة وجه البطاقة": "ID front photo", "طلب جديد": "New order", "طلب مد": "Extend request", "طلب مسلَّم ·": "delivered orders ·", "طلبات": "orders", "طلبات اليوم": "Today's orders", "طلبات في انتظار الموافقة (": "Requests awaiting approval (", "ظهر البطاقة": "ID back", "عرض السجل": "View log", "على الشفت — بينتهي": "On shift — ends", "غير ذلك": "Other", "غير منشور": "Unpublished", "غير موزَّع": "Unassigned", "فتح الوردية": "Open shift", "فتح وردية الآن": "Open a shift now", "فتح وردية الآن ·": "Open a shift now ·", "فيه تعارض في البيانات — حاول تاني.": "Data conflict — try again.", "قبول طلب": "Accept order", "قيد الانتظار": "Pending", "قيد التجهيز": "Preparing", "قيد التجهيز ·": "Preparing ·", "كاش محصّل (إجمالي)": "Cash collected (total)", "كلمة السر": "Password", "كلمة السر قصيرة جدًا": "Password is too short", "كلمة سر": "Password", "كلمة سر جديدة": "New password", "كلمة في العملية أو التفاصيل": "Search actions or details", "كم": "km", "كم) توزّع الطلب عليه؟": "km) assign the order to them?", "لا توجد إعلانات — اضغط «+ إعلان جديد»": "No announcements — tap «+ New announcement»", "لا توجد بيانات وردية.": "No shift data.", "لا توجد تنبيهات مفتوحة": "No open alerts", "لا توجد حسابات موظفين": "No staff accounts", "لا توجد حسابات موظفين — اضغط «+ حساب موظف»": "No staff accounts — tap «+ Staff account»", "لا توجد رسائل": "No messages", "لا توجد رسائل دعم بعد": "No support messages yet", "لا توجد صورة": "No image", "لا توجد صورة محفوظة": "No saved image", "لا توجد طلبات مد شفت أو استراحة في انتظار الموافقة.": "No shift-extend or break requests awaiting approval.", "لا توجد طلبات مسلَّمة بعد": "No delivered orders yet", "لا توجد طلبات — اضغط «+ طلب جديد»": "No orders — tap «+ New order»", "لا توجد عمليات مسجلة": "No recorded activity", "لا توجد مناطق — أضف أول منطقة": "No areas — add the first one", "لا توجد وردية اليوم — المندوب غير مجدول.": "No shift today — the driver isn't scheduled.", "لا يوجد اتصال بالإنترنت — حاول مرة أخرى.": "No internet connection — try again.", "لا يوجد مندوبون": "No drivers", "لا يوجد مندوبون — اضغط «+ مندوب جديد»": "No drivers — tap «+ New driver»", "لا يوجد مندوبون — اضغط «+ مندوب»": "No drivers — tap «+ Driver»", "لازم صورة الأوردر الأول.": "The order photo is required first.", "لسه بدري — المندوب يقدر يبدأ قبل معاد الوردية بربع ساعة بس.": "Too early — a driver can start at most 15 minutes before the shift time.", "لم يبدأ (": "Not started (", "لم يُحدَّد نطاق بعد": "No zone set yet", "لو «منشور»، المندوبين هيشوفوه فورًا ويوصلهم إشعار وصوت.": "If «Published», drivers see it right away and get a notification with sound.", "لو النهاية أصغر من البداية تُحسب آخر الليل. الوردية الاستثنائية تسبق الشفت الأسبوعي في نفس اليوم.": "If the end is before the start it's counted as past midnight. A one-off shift takes priority over the weekly shift on the same day.", "لوحة التحكم": "Dashboard", "م": "m", "ما بدأش": "Didn't start", "ما بدأش الوردية — المعاد كان": "Didn't start the shift — it was due", "مبلغ التحصيل (ج.م)": "Amount to collect (EGP)", "متأخر": "Late", "متصل": "Online", "متصل الآن": "Online now", "متصل: يعمل بشكل طبيعي. معلق: يدخل التطبيق لكن لا يستلم طلبات. موقوف: لا يستطيع تسجيل الدخول.": "Active: works normally. Suspended: can open the app but can't take orders. Blocked: can't sign in.", "مثال: المحلة الكبرى": "e.g. El Mahalla El Kubra", "مثال: شارع البحر": "e.g. El Bahr Street", "مثال: تعليمات جديدة للتحصيل": "e.g. new collection instructions", "محادثات الدعم": "Support chats", "محفظة": "Wallet", "محفظة · اليوم": "Wallet · today", "مد شفت": "Extend shift", "مدة الاستراحة من ١٠ دقائق إلى ساعة.": "Break length is 10 minutes to 1 hour.", "مدة مد الشفت من ٣٠ دقيقة إلى ساعتين.": "Shift extension is 30 minutes to 2 hours.", "مرفوض": "Rejected", "مستند": "Document", "مش مسموح بالعملية دي.": "This action isn't allowed.", "معلق": "Suspended", "مفعّل": "Enabled", "مفيش تسويات مسجّلة بعد.": "No settlements recorded yet.", "مفيش مندوب بيرسل موقعه الآن": "No driver is sharing location right now", "مفيش نتائج — جرّب اسم تاني أو اضغط على الخريطة.": "No results — try another name or tap the map.", "مفيش وردية استثنائية مفتوحة للمندوب النهاردة.": "No one-off shift is open for the driver today.", "مقبول": "Accepted", "مكان الاستلام (المطعم/المحل)": "Pickup place (restaurant/shop)", "ملاحظات": "Notes", "من": "From", "من تاريخ": "From date", "منتهي": "Expired", "مندوب ·": "Driver ·", "مندوب جديد": "New driver", "مندوب له شفتات محددة": "Driver with set shifts", "مندوبين": "Drivers", "منشور": "Published", "موافق": "OK", "موظف": "Staff", "موظفين": "Staff", "موقوف": "Blocked", "نشر": "Publish", "نشط": "Active", "نصف القطر (متر)": "Radius (metres)", "نصف القطر:": "Radius:", "نطاق العمل الرئيسي": "Main work zone", "نوع العملية": "Action type", "نوع المركبة": "Vehicle type", "هذا الحساب ليس حساب إدارة": "This is not a management account", "هذا الرقم مسجَّل لمندوب آخر": "This number is registered to another driver", "هذا الرقم مسجَّل لموظف آخر": "This number is registered to another staff member", "هذه العملية من صلاحيات الأدمن فقط": "This action is admin-only", "هل تريد حذف الطلب؟": "Delete this order?", "هل تريد حذف المندوب؟": "Delete this driver?", "هل تريد حذف حساب الموظف؟": "Delete this staff account?", "و": "and", "وتنتهي": "and ends", "وجه البطاقة": "ID front", "وردية استثنائية تبدأ": "One-off shift starts", "وردية اليوم": "Today's shift", "وردية لهذا اليوم فقط: تشتغل فورًا، وتنتهي في الوقت المحدد، ولو معه أوردر بتقفل بعد التسليم. الشفت الأسبوعي ما بيتغيّرش.": "For this day only: starts immediately, ends at the set time, and if the driver has an order it closes after delivery. The weekly shift isn't changed.", "وردية ليوم واحد، تشتغل فورًا، ولا تغيّر الشفت الأسبوعي": "A one-day shift that starts immediately and doesn't change the weekly shift", "وقت التجهيز المتوقع (بالدقائق)": "Expected prep time (minutes)", "وقت الشفت غير صحيح — النهاية لازم تكون بعد البداية.": "Invalid shift time — the end must be after the start.", "يتم التحديث كل ٥ ثوانٍ": "Refreshes every 5 seconds", "يدخل المندوب بهذه البيانات في التطبيق.": "The driver signs in to the app with these details.", "يستطيع الموظف عرض الطلبات والمندوبين والخريطة، وإضافة الطلبات وتوزيعها. إدارة المندوبين وحسابات الموظفين من صلاحيات الأدمن فقط.": "Staff can view orders, drivers and the map, and add and assign orders. Managing drivers and staff accounts is admin-only.", "ينتهي في (اختياري)": "Expires on (optional)", "— اضبط نصف القطر ثم اضغط «حفظ النطاق».": "— adjust the radius then tap «Save zone».", "— المندوب يقدر يبدأ قبلها بربع ساعة": "— the driver can start 15 minutes early", "— بره نطاق العمل": "— outside the work zone", "— كان بينتهي": "— it was ending", "— معاد البداية": "— start time", "🔔 الصوت مفعّل": "🔔 Sound on", "🔕 الصوت مكتوم": "🔕 Sound muted", "اللغة": "Language", "عربي أو إنجليزي، ويفضل محفوظ": "Arabic or English, remembered"};
+const FRAG = [
+ ["إغلاق الـ GPS", "GPS off"],
+ ["قيد التجهيز · ", "Preparing · "],
+ ["— معاد البداية ", "— start time "],
+ ["(متوقع ", "(expected "],
+ ["الاستلام: ", "Pickup: "],
+ ["المركز: ", "Center: "],
+ ["المندوب: ", "Driver: "],
+ [" مندوب له شفتات محددة", " drivers with set shifts"],
+ [" متصل الآن", " online now"],
+ [" مندوب", " drivers"],
+ [" إعلان", " announcements"],
+ [" منشور", " published"],
+ [" موظف", " staff"],
+ [" أدمن", " admin"],
+ [" دراجة نارية", " motorcycle"],
+ [" دراجة هوائية", " bicycle"],
+ [" اسكوتر", " scooter"],
+ [" سيارة", " car"],
+
+ ["طلبات في انتظار الموافقة (", "Requests awaiting approval ("],
+ ["آخر ظهور: ", "Last seen: "], ["آخر ظهور ", "Last seen "],
+ ["محفظة · اليوم ", "Wallet · today "],
+ ["تنبيهات (", "Alerts ("],
+ ["طلب مسلَّم · ", "delivered orders · "], ["طلب مسلَّم", "delivered orders"],
+ ["باقٍ ", "Left "], ["متأخر ", "Late "],
+ [" كم", " km"], ["كم", "km"],
+ ["ج.م", "EGP"], ["دقيقة", "min"], ["ساعة", "hr"],
+ ["طلبات", "orders"], ["طلب ", "order "]
+];
+function lang(){ try{ return localStorage.getItem(LANG_KEY)==='en'?'en':'ar'; }catch(e){ return 'ar'; } }
+function LOC(){ return lang()==='en' ? 'en-GB' : 'ar-EG'; }
+const REGS = [
+ [/(\d)\s*و(\d)/g, '$1 $2'],
+ [/(\d) م(?!\S)/g, '$1 m'],
+ [/(\s)و(\d)/g, '$1$2']
+];
+function tr(s){
+  if(s===null||s===undefined) return s;
+  const str=String(s), t=str.trim();
+  if(!t) return str;
+  if(DASH_EN[t]) return str.replace(t, DASH_EN[t]);
+  let out=str;
+  FRAG.forEach(function(p){ if(out.indexOf(p[0])>=0) out=out.split(p[0]).join(p[1]); });
+  REGS.forEach(function(p){ out=out.replace(p[0], p[1]); });
+  return out;
+}
+function translateDom(){
+  const skip={SCRIPT:1,STYLE:1};
+  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  const nodes=[]; let n;
+  while(n=w.nextNode()){ if(n.parentNode&&skip[n.parentNode.tagName]) continue; if(/[\u0600-\u06FF]/.test(n.nodeValue)) nodes.push(n); }
+  nodes.forEach(function(nd){
+    const raw=nd.nodeValue; if(!raw||!raw.trim()) return;
+    const out=tr(raw); if(out!==raw) nd.nodeValue=out;
+  });
+  document.querySelectorAll('[placeholder],[title]').forEach(function(el){
+    ['placeholder','title'].forEach(function(a){
+      const v=(el.getAttribute(a)||'').trim();
+      if(v && DASH_EN[v]) el.setAttribute(a, DASH_EN[v]);
+    });
+  });
+}
+function applyLang(){
+  const en=lang()==='en';
+  document.documentElement.setAttribute('dir', en?'ltr':'rtl');
+  document.documentElement.setAttribute('lang', en?'en':'ar');
+  try{ document.title = en ? 'TAMARA · Dashboard' : 'TAMARA · لوحة التحكم'; }catch(e){}
+  const b=document.getElementById('langBtn');
+  if(b){ b.textContent = en ? 'عربي' : 'English'; b.title = en ? 'Switch to Arabic' : 'Switch to English'; }
+  if(en) translateDom();
+}
+function setLang(l){
+  try{ localStorage.setItem(LANG_KEY, l==='en'?'en':'ar'); }catch(e){}
+  location.reload();
+}
+/* نافذة التنبيه والتأكيد بالإنجليزي */
+(function(){
+  const _a=window.alert, _c=window.confirm, _p=window.prompt;
+  window.alert=function(m){ return _a(tr(m)); };
+  window.confirm=function(m){ return _c(tr(m)); };
+  window.prompt=function(m,d){ return _p(tr(m), d); };
+})();
+(function(){
+  try{
+    const obs=new MutationObserver(function(muts){
+      if(lang()!=='en') return;
+      for(const m of muts){ if(m.type==='childList'&&m.addedNodes&&m.addedNodes.length){ translateDom(); return; } }
+    });
+    document.addEventListener('DOMContentLoaded',function(){ obs.observe(document.body,{childList:true,subtree:true}); });
+  }catch(e){}
+})();
+
 const STATUS = {new:'قيد الانتظار',accepted:'مقبول',picked:'تم الاستلام',delivered:'تم التسليم',rejected:'مرفوض'};
 const S = {orders:{}, drivers:{}, staff:{}, filter:'all', map:null, markers:{}, orderMarkers:{}, pickMarkers:{}, admin:false, user:null, timer:null,
-  alerts:[], threads:[], zone:null, audit:[], meta:{}, page:'main', chatDriver:null, chatMsgs:[], areaMap:null, zoneLayer:null};
+  alerts:[], threads:[], zone:null, audit:[], meta:{}, page:'main', chatDriver:null, chatMsgs:[], areaMap:null, zoneLayer:null,
+  sndMuted:false, seenInit:false, seenOrders:{}, seenUnread:0, seenExt:0, seenLate:{}, seenShift:{}};
 const nrm = x => String(x||'').replace(/\D/g,'').slice(-10);
 const isAdmin = () => !!(S.user && S.user.role==='admin');
 const $ = s => document.querySelector(s);
@@ -350,6 +469,85 @@ const dayKey = ts => new Date(ts).toLocaleDateString('en-CA');
 const todayKey = () => dayKey(now());
 const initials = n => (n||'?').trim().charAt(0);
 const DOC_LABEL = {idFront:'وجه البطاقة', idBack:'ظهر البطاقة', license:'رخصة القيادة', photo:'صورة شخصية 4×6'};
+
+/* ---------- أصوات التنبيهات ---------- */
+const SND_KEY = 'tamara_snd_muted', SND_UNLOCK = 'tamara_snd_unlocked';
+const Snd = (function(){
+  let ctx = null;
+  function C(){
+    if(ctx) return ctx;
+    try{ ctx = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ ctx = null; }
+    return ctx;
+  }
+  function tone(at, dur, f, g){
+    const c = C(); if(!c) return;
+    const o = c.createOscillator(), v = c.createGain();
+    o.type = 'sine'; o.frequency.value = f;
+    v.gain.setValueAtTime(0.0001, at);
+    v.gain.linearRampToValueAtTime(g || 0.4, at + 0.02);
+    v.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    o.connect(v); v.connect(c.destination); o.start(at); o.stop(at + dur + 0.06);
+  }
+  function unlock(){
+    const c = C(); if(!c) return;
+    if(c.state !== 'running'){ try{ c.resume(); }catch(e){} }
+    try{ localStorage.setItem(SND_UNLOCK, '1'); }catch(e){}
+  }
+  function play(kind){
+    if(S.sndMuted) return;
+    const c = C(); if(!c) return;
+    if(c.state !== 'running'){ try{ c.resume(); }catch(e){} }
+    const t = c.currentTime + 0.02;
+    if(kind === 'order'){ tone(t,0.15,880,0.45); tone(t+0.2,0.15,1180,0.45); tone(t+0.4,0.26,880,0.45); }
+    else if(kind === 'msg'){ tone(t,0.12,660,0.32); tone(t+0.17,0.16,990,0.32); }
+    else if(kind === 'soon'){ tone(t,0.12,760,0.4); tone(t+0.18,0.12,760,0.4); tone(t+0.36,0.24,1050,0.4); }
+    else if(kind === 'late'){ tone(t,0.22,420,0.5); tone(t+0.28,0.22,420,0.5); tone(t+0.56,0.4,300,0.5); }
+    else { tone(t,0.16,520,0.4); tone(t+0.2,0.16,440,0.4); tone(t+0.4,0.3,380,0.4); }
+  }
+  return {unlock:unlock, play:play};
+})();
+['pointerdown','touchstart','keydown'].forEach(function(ev){
+  document.addEventListener(ev, function(){ Snd.unlock(); }, {passive:true});
+});
+document.addEventListener('visibilitychange', function(){ if(!document.hidden) Snd.unlock(); });
+try{ S.sndMuted = localStorage.getItem(SND_KEY) === '1'; }catch(e){}
+function sndBtnRender(){
+  const b = document.getElementById('sndBtn');
+  if(b) b.textContent = S.sndMuted ? '🔕 الصوت مكتوم' : '🔔 الصوت مفعّل';
+}
+function durTxt(m){ m = Math.max(0, Math.round(+m || 0)); if(m < 60) return m + ' دقيقة'; const h = Math.floor(m/60), r = m%60; return h + ' ساعة' + (r ? ' و' + r + ' دقيقة' : ''); }
+function shiftChip(sh){
+  if(!sh) return '';
+  if(sh.state === 'break') return ' · <b>استراحة</b>';
+  if(sh.state === 'ended') return ' · <b>انتهى الشفت</b>';
+  if(sh.state === 'on') return ' · على الشفت';
+  if(sh.state === 'late') return ' · <span style="color:#C0392B;font-weight:700">متأخر ' + durTxt(+sh.lateMin || 0) + '</span>';
+  if(sh.state === 'ready') return ' · <span style="color:#A15C00;font-weight:700">جاهز يبدأ</span>';
+  if(sh.state === 'early') return ' · <span style="color:#8A8A8A">لم يبدأ (' + tOf(sh.startAt) + ')</span>';
+  if(sh.state === 'missed') return ' · <span style="color:#C0392B;font-weight:700">ما بدأش</span>';
+  return '';
+}
+function lateDrivers(){ return driversArr().filter(function(d){ return d.shift && d.shift.state === 'late'; }); }
+function notifyDiff(){
+  const ords = ordersArr();
+  const newSet = {};
+  ords.forEach(function(o){ if(o.status === 'new') newSet[o.id] = 1; });
+  const unread = (S.threads||[]).reduce(function(s,t){ return s + (t.unread||0); }, 0);
+  const ext = driversArr().filter(function(d){ return !!d.extPending; }).length;
+  const late = lateDrivers();
+  const soon = driversArr().filter(function(d){ return d.shift && d.shift.state === 'ready'; });
+  if(S.seenInit){
+    if(Object.keys(newSet).some(function(id){ return !S.seenOrders[id]; })) Snd.play('order');
+    if(unread > S.seenUnread) Snd.play('msg');
+    if(ext > S.seenExt) Snd.play('notify');
+    if(late.some(function(d){ return !S.seenLate[d.id]; })) Snd.play('late');
+    if(soon.some(function(d){ return S.seenShift[d.id] !== 'ready'; })) Snd.play('soon');
+  }
+  S.seenOrders = newSet; S.seenUnread = unread; S.seenExt = ext;
+  S.seenLate = {}; late.forEach(function(d){ S.seenLate[d.id] = 1; });
+  S.seenShift = {}; driversArr().forEach(function(d){ S.seenShift[d.id] = d.shift ? d.shift.state : ''; });
+  S.seenInit = true;
+}
 
 const SB_URL = 'https://zstdrnxubdkxgcsufltp.supabase.co';
 const SB_KEY = 'sb_publishable_UiYOWL0tfua8hckIQqOF0A_RFoDVkf6';
@@ -387,6 +585,13 @@ const ERR_MSG = {
   DRIVER_SHIFT_ENDED: 'شفت المندوب انتهى — مش ممكن تسندله طلب دلوقتي.',
   HAS_ACTIVE_ORDER: 'المندوب معه أوردر شغّال — اقفل الأوردر الأول أو استنى لحد التسليم.',
   NO_ONCE: 'مفيش وردية استثنائية مفتوحة للمندوب النهاردة.',
+  BADANN: 'الإعلان لازم يكون له عنوان ونص، وتاريخ الانتهاء لازم يكون في المستقبل.',
+  BADAMOUNT: 'المبلغ غير صحيح — لازم يكون أكبر من صفر وبحد أقصى قرشين عشريين.',
+  OVER_SETTLE: 'المبلغ أكبر من المستحق على المندوب — قلّل المبلغ أو سجّل المستحق بالظبط.',
+  NOTHING_DUE: 'المندوب مش عليه أي مبلغ مستحق دلوقتي.',
+  IMMUTABLE: 'التسوية اتأكدت — مينفعش تتعدّل أو تتشال. لو فيه تصحيح، سجّل تسوية جديدة.',
+  TOO_EARLY: 'لسه بدري — المندوب يقدر يبدأ قبل معاد الوردية بربع ساعة بس.',
+  SHIFT_CLOSED: 'الوردية اتقفلت — مش ممكن تبدأ دلوقتي.',
   BADDAY: 'اليوم غير صحيح.',
   BADLOGIN: 'رقم الموبايل أو كلمة السر غلط.',
   FORBIDDEN: 'العملية دي مش من صلاحياتك.',
@@ -430,6 +635,7 @@ async function get(p){
   if(p === '/meta') return await rpc('staff_settings', {p_token: S.token});
   if(p === '/settings') return await rpc('staff_settings', {p_token: S.token});
   if(p === '/alerts') return await rpc('staff_alerts', {p_token: S.token});
+  if(p === '/announcements') return await rpc('staff_announcements', {p_token: S.token});
   if(p === '/threads') return await rpc('staff_threads', {p_token: S.token});
   if(p === '/shifts') return await rpc('staff_shifts', {p_token: S.token}) || {};
   if(p === '/extensions') return await rpc('staff_extensions', {p_token: S.token}) || [];
@@ -530,6 +736,7 @@ document.addEventListener('click', function(e){
   if(e.target.id === 'newStaffBtn'){ const b = document.getElementById('addStaffBtn'); if(b) b.click(); return; }
 });
 $('#logoutBtn').addEventListener('click', () => { clearK(); location.reload(); });
+sndBtnRender();
 document.addEventListener('input', function(e){
   if(e.target && (e.target.id === 'zRadKm' || e.target.id === 'zLat' || e.target.id === 'zLng')) zonePreview();
 });
@@ -547,7 +754,7 @@ async function refresh(){
     }
     if(!S.backupChecked){ S.backupChecked = true; rpc('staff_backup_if_due', {p_token:S.token}).catch(function(){}); }
     $('#liveTxt').textContent = 'متصل';
-    render(); renderMap(); renderAlerts();
+    render(); renderMap(); renderAlerts(); notifyDiff();
     if(S.page==='drivers'){ renderDrvTable(); }
     if(S.page==='staff'){ renderStaffTable(); }
     if(S.page==='support'){ renderThreads(); if(S.chatDriver) refreshChat(); }
@@ -567,7 +774,7 @@ function prepTxt(o){
   const e = prepEta(o);
   if(!e) return 'قيد التجهيز';
   const m = Math.round((e - now())/60000);
-  return 'قيد التجهيز · ' + (m>0 ? ('باقٍ '+m+' دقيقة') : ('متأخر '+Math.abs(m)+' دقيقة')) + ' (متوقع ' + new Date(e).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}) + ')';
+  return 'قيد التجهيز · ' + (m>0 ? ('باقٍ '+m+' دقيقة') : ('متأخر '+Math.abs(m)+' دقيقة')) + ' (متوقع ' + new Date(e).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'}) + ')';
 }
 function fileToImg(file, maxW, q){
   return new Promise(function(res, rej){
@@ -647,7 +854,7 @@ function render(){
       <div class="av">${esc(initials(d.name))}</div>
       <div class="main" data-profile="${d.id}" style="cursor:pointer">
         <div class="nm">${esc(d.name)} ${d.active===false?'<span class="chip rejected">موقوف</span>':''}</div>
-        <div class="st"><span class="dot ${on?'on':''}"></span>${on?'متصل الآن':'آخر ظهور: '+(d.lastSeen?new Date(d.lastSeen).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}):'—')} · ${esc(d.phone||d.username||'')}${d.vehicle?' · '+esc(d.vehicle):''}</div>
+        <div class="st"><span class="dot ${on?'on':''}"></span>${on?'متصل الآن':'آخر ظهور: '+(d.lastSeen?new Date(d.lastSeen).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'}):'—')} · ${esc(d.phone||d.username||'')}${d.vehicle?' · '+esc(d.vehicle):''}${shiftChip(d.shift)}</div>
       </div>
       <div class="w">${money(wallet)} ج.م<small>محفظة · اليوم ${money(walletToday)}</small></div>
       <button class="btn ghost sm" data-locate="${d.id}">📍</button>
@@ -690,7 +897,7 @@ function renderMap(){
     const on = online(d);
     const html = `<div class="pin-driver ${on?'':'off'}">${esc(initials(d.name))}</div>`;
     const icon = L.divIcon({html, className:'', iconSize:[30,30], iconAnchor:[15,15]});
-    const popup = `<b>${esc(d.name)}</b><br>${on?'متصل':'آخر ظهور '+new Date(d.lastSeen||0).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}`;
+    const popup = `<b>${esc(d.name)}</b><br>${on?'متصل':'آخر ظهور '+new Date(d.lastSeen||0).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'})}`;
     if(S.markers[d.id]){ S.markers[d.id].setLatLng([d.lat,d.lng]).setIcon(icon).setPopupContent(popup); }
     else { S.markers[d.id] = L.marker([d.lat,d.lng],{icon}).addTo(S.map).bindPopup(popup); }
   });
@@ -730,12 +937,13 @@ function dist(a,b){
 function goPage(pg){
   S.page = pg;
   document.querySelectorAll('.tb').forEach(b => b.classList.toggle('on', b.dataset.pg === pg));
-  const map = {main:'pgMain', drivers:'pgDrivers', staff:'pgStaff', support:'pgSupport', shifts:'pgShifts', areas:'pgAreas', log:'pgLog', settings:'pgSettings'};
+  const map = {main:'pgMain', drivers:'pgDrivers', staff:'pgStaff', support:'pgSupport', shifts:'pgShifts', ann:'pgAnn', areas:'pgAreas', log:'pgLog', settings:'pgSettings'};
   Object.keys(map).forEach(k => { const el = document.getElementById(map[k]); if(el) el.classList.toggle('hide', k !== pg); });
   if(pg==='drivers'){ renderDrvTable(); }
   if(pg==='staff'){ renderStaffTable(); }
   if(pg==='support'){ renderThreads(); if(!S.chatDriver && (S.threads||[]).length) openThread(S.threads[0].driverId); }
   if(pg==='shifts'){ loadShifts().then(renderShifts); loadExtensions().then(renderExtensions); }
+  if(pg==='ann'){ loadAnn(); }
   if(pg==='areas'){ initAreaMap(); renderAreas(); loadZone(); }
   if(pg==='log'){ loadAudit(); }
   if(pg==='settings'){ loadSettings(); loadAlertLog(); }
@@ -756,7 +964,7 @@ function renderExtensions(){
   el.innerHTML = '<div style="border:1px solid #FDE3C0;background:#FFF7ED;border-radius:14px;padding:12px 14px;margin-bottom:14px">'
     + '<div style="font-size:12.5px;font-weight:700;color:#92400E;margin-bottom:8px">طلبات في انتظار الموافقة (' + arr.length + ')</div>'
     + arr.map(function(x){
-        const t = new Date(x.requestedAt).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});
+        const t = new Date(x.requestedAt).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'});
         const kind = x.kind === 'break' ? ('استراحة ' + x.minutes + ' دقيقة') : ('مد شفت ' + x.minutes + ' دقيقة');
         return '<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #FBE3C2">'
           + '<div style="flex:1;font-size:12.5px"><b>' + esc(x.name) + '</b> — ' + kind + ' <span style="color:#9A7B4F">(' + t + ')</span></div>'
@@ -814,7 +1022,7 @@ function renderDrvTable(){
   const arr = driversArr();
   const cnt = document.getElementById('drvCount');
   if(cnt) cnt.textContent = arr.length + ' مندوب · ' + arr.filter(online).length + ' متصل الآن';
-  el.innerHTML = arr.length ? '<table class="tbl"><thead><tr><th>الاسم</th><th>الموبايل</th><th>المركبة</th><th>الحالة</th><th>المحفظة</th><th>آخر موقع</th><th></th></tr></thead><tbody>' +
+  el.innerHTML = arr.length ? '<table class="tbl"><thead><tr><th>الاسم</th><th>الموبايل</th><th>المركبة</th><th>الحالة</th><th>المحفظة</th><th>المستحق</th><th>آخر موقع</th><th></th></tr></thead><tbody>' +
     arr.map(function(d){
       const on = online(d);
       const del = ordersArr().filter(function(o){ return o.driverId===d.id && o.status==='delivered'; });
@@ -826,10 +1034,11 @@ function renderDrvTable(){
         '<td><b>'+esc(d.name)+'</b>'+(d.status==='blocked'?' <span class="chip rejected">موقوف</span>':(d.status==='suspended'?' <span class="chip">معلق</span>':''))+'</td>' +
         '<td dir="ltr" style="text-align:right">'+esc(d.phone||'')+'</td>' +
         '<td>'+esc(d.vehicle || '—')+'</td>' +
-        '<td><span class="dot '+(on?'on':'')+'"></span>' + (on?'متصل':'آخر ظهور '+(d.lastSeen?new Date(d.lastSeen).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}):'—'))
-          + (function(){ const sh = d.shift || {}; if(sh.state==='break') return ' · <b>استراحة</b>'; if(sh.state==='ended') return ' · <b>انتهى الشفت</b>'; if(sh.state==='on') return ' · على الشفت'; return ''; })()
+        '<td><span class="dot '+(on?'on':'')+'"></span>' + (on?'متصل':'آخر ظهور '+(d.lastSeen?new Date(d.lastSeen).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'}):'—'))
+          + shiftChip(d.shift)
           + (d.extPending ? ' · <span style="color:#A15C00">طلب مد</span>' : '') + '</td>' +
         '<td><b>'+money(w)+'</b> ج.م</td>' +
+        (function(){ const o = (d.balance && +d.balance.outstanding) || 0; return '<td>' + (o > 0 ? '<b style="color:#C0392B">'+money(o)+'</b> ج.م' : '<span style="color:#0E9F6E">صفر</span>') + '</td>'; })() +
         '<td style="font-size:11.5px">'+loc+'</td>' +
         '<td><button class="btn ghost sm" data-profile="'+d.id+'">البروفايل</button></td></tr>';
     }).join('') + '</tbody></table>'
@@ -854,11 +1063,15 @@ function renderStaffTable(){
 }
 function renderAlerts(){
   const bar = document.getElementById('alertBar'); if(!bar) return;
-  const n = S.alerts.length;
+  const parts = [];
+  lateDrivers().forEach(function(d){
+    parts.push('<b style="color:#C0392B">' + esc(d.name) + ' متأخر ' + durTxt(+d.shift.lateMin || 0) + '</b> — معاد البداية ' + tOf(d.shift.startAt));
+  });
+  (S.alerts||[]).forEach(function(a){ parts.push(esc((a.kind==='net'?'انقطاع نت':'GPS مقفول') + ': ' + a.driverName)); });
+  const n = parts.length;
   if(n){
     bar.className = 'alertbar';
-    bar.innerHTML = '<b>تنبيهات (' + n + ')</b><span class="alist">' +
-      S.alerts.slice(0,6).map(a => esc((a.kind==='net'?'انقطاع نت':'GPS مقفول') + ': ' + a.driverName)).join(' · ') + '</span>';
+    bar.innerHTML = '<b>تنبيهات (' + n + ')</b><span class="alist">' + parts.slice(0,6).join(' · ') + '</span>';
   } else bar.className = 'alertbar hide';
   const unread = (S.threads||[]).reduce((s,t)=>s+(t.unread||0),0);
   const b = document.getElementById('bSupport');
@@ -871,7 +1084,7 @@ function renderThreads(){
       '<div class="av">' + esc(initials(t.name)) + '</div>' +
       '<div class="main"><div class="nm">' + esc(t.name) + (t.unread ? ' <span class="badge">' + t.unread + '</span>' : '') + '</div>' +
         '<div class="st">' + esc(String(t.last||'').slice(0,60)) + '</div></div>' +
-      '<div class="w">' + new Date(t.lastAt).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}) + '</div>' +
+      '<div class="w">' + new Date(t.lastAt).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'}) + '</div>' +
     '</div>').join('') : '<div class="empty">لا توجد رسائل دعم بعد</div>';
 }
 async function openThread(id){
@@ -891,7 +1104,7 @@ function renderChat(){
   const box = document.getElementById('chatBox'); if(!box) return;
   if(!S.chatMsgs.length){ box.innerHTML = '<div class="empty">لا توجد رسائل</div>'; return; }
   box.innerHTML = S.chatMsgs.map(m => '<div class="bub ' + (m.sender==='staff'?'me':'them') + '">' + esc(m.body) +
-    '<div class="t">' + esc(m.name||'') + ' · ' + new Date(m.at).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}) + '</div></div>').join('');
+    '<div class="t">' + esc(m.name||'') + ' · ' + new Date(m.at).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'}) + '</div></div>').join('');
   box.scrollTop = box.scrollHeight;
 }
 async function sendChat(){
@@ -1065,7 +1278,7 @@ function renderAudit(){
     }).join(' · ');
     return '<div class="orow"><div class="main">' +
         '<div class="r1"><span class="code">' + esc(actTxt(r)) + '</span>' +
-          '<span style="font-size:11px;color:#8A8A8A">' + new Date(r.at).toLocaleString('ar-EG') + '</span></div>' +
+          '<span style="font-size:11px;color:#8A8A8A">' + new Date(r.at).toLocaleString(LOC()) + '</span></div>' +
         '<div class="nm">' + esc(r.actorName||'—') + (r.actorRole ? ' · ' + esc(r.actorRole) : '') + '</div>' +
         '<div class="ad">' + (r.target ? 'الهدف: ' + esc(r.target) : '') + (det ? ' · ' + esc(det) : '') + '</div>' +
       '</div></div>';
@@ -1105,7 +1318,7 @@ function loadAlertLog(){
   el.innerHTML = arr.length ? arr.map(function(a){
     return '<div class="drow"><div class="av">!</div>' +
       '<div class="main"><div class="nm">' + esc(a.driverName) + '</div>' +
-        '<div class="st">' + (a.kind==='net'?'انقطاع الإنترنت':'إغلاق الـ GPS') + ' · ' + new Date(a.at).toLocaleString('ar-EG') + ' · ' + esc(a.driverPhone||'') + '</div></div></div>';
+        '<div class="st">' + (a.kind==='net'?'انقطاع الإنترنت':'إغلاق الـ GPS') + ' · ' + new Date(a.at).toLocaleString(LOC()) + ' · ' + esc(a.driverPhone||'') + '</div></div></div>';
   }).join('') : '<div class="empty">لا توجد تنبيهات مفتوحة</div>';
 }
 
@@ -1145,7 +1358,7 @@ document.addEventListener('change', async (e) => {
 
 
 /* ---------- وردية استثنائية ---------- */
-function tOf(ts){ try{ return new Date(ts).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return ''; } }
+function tOf(ts){ try{ return new Date(ts).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'}); }catch(e){ return ''; } }
 function toMin(v){ if(!v || v.indexOf(':') < 0) return null; const p = v.split(':'); const h = +p[0], m = +p[1]; if(isNaN(h)||isNaN(m)) return null; return h*60+m; }
 function shiftLine(sh){
   if(!sh) return 'لا توجد بيانات وردية.';
@@ -1153,6 +1366,10 @@ function shiftLine(sh){
   if(sh.state === 'on') return 'على الشفت — بينتهي ' + tOf(sh.endsAt) + (sh.overrun ? ' (معه أوردر، بيقفل بعد التسليم)' : '') + ex;
   if(sh.state === 'break') return 'استراحة حتى ' + tOf(sh.breakUntil) + ex;
   if(sh.state === 'ended') return 'انتهى الشفت' + (sh.endsAt ? ' — كان بينتهي ' + tOf(sh.endsAt) : '') + ex;
+  if(sh.state === 'early') return 'الوردية تبدأ ' + tOf(sh.startAt) + ' — المندوب يقدر يبدأ قبلها بربع ساعة' + ex;
+  if(sh.state === 'ready') return 'جاهز يبدأ الوردية (المعاد ' + tOf(sh.startAt) + ')' + (sh.inZone ? '' : ' — بره نطاق العمل') + ex;
+  if(sh.state === 'late') return 'متأخر ' + durTxt(+sh.lateMin || 0) + ' — معاد البداية ' + tOf(sh.startAt) + ex;
+  if(sh.state === 'missed') return 'ما بدأش الوردية — المعاد كان ' + tOf(sh.startAt) + ex;
   if(sh.oncePending) return 'وردية استثنائية تبدأ ' + tOf(sh.startAt) + ' وتنتهي ' + tOf(sh.endsAt);
   return 'لا توجد وردية اليوم — المندوب غير مجدول.';
 }
@@ -1195,6 +1412,86 @@ async function endOnce(id){
   }catch(err){ alert(errText(err)); }
 }
 
+/* ---------- الإعلانات ---------- */
+function annArr(){ return S.anns || []; }
+async function loadAnn(){
+  try{
+    S.anns = await get('/announcements') || [];
+    renderAnn();
+  }catch(err){ const el = document.getElementById('annList'); if(el) el.innerHTML = '<div class="empty">' + errText(err) + '</div>'; }
+}
+function annDate(ms){ try{ return new Date(ms).toLocaleDateString(LOC(),{day:'numeric',month:'short',year:'numeric'}); }catch(e){ return ''; } }
+function renderAnn(){
+  const el = document.getElementById('annList'); if(!el) return;
+  const arr = annArr();
+  const h = document.getElementById('annHint');
+  if(h) h.textContent = arr.length + ' إعلان · ' + arr.filter(function(a){ return a.published; }).length + ' منشور';
+  el.innerHTML = arr.length ? arr.map(function(a){
+    const expired = a.expiresAt && new Date(a.expiresAt).getTime() <= Date.now();
+    const state = !a.published ? '<span class="chip rejected">غير منشور</span>' : (expired ? '<span class="chip">منتهي</span>' : '<span class="chip accepted">منشور</span>');
+    return '<div style="border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:10px">'
+      + '<div style="display:flex;gap:8px;align-items:center"><b style="font-size:14px;flex:1">' + esc(a.title) + '</b>' + state + '</div>'
+      + '<div style="margin-top:8px;white-space:pre-wrap;font-size:12.5px;line-height:1.7;color:#333">' + esc(a.body) + '</div>'
+      + '<div style="margin-top:8px;font-size:11px;color:#8A8A8A">' + esc(a.by || '') + ' · ' + annDate(a.createdAt)
+      + (a.expiresAt ? ' · ينتهي ' + annDate(a.expiresAt) : '') + ' · قرأه ' + (a.readCount || 0) + '</div>'
+      + '<div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">'
+      + '<button class="btn ghost sm" data-annedit="' + a.id + '">تعديل</button>'
+      + '<button class="btn ghost sm" data-annpub="' + a.id + '|' + (a.published ? '0' : '1') + '">' + (a.published ? 'إلغاء النشر' : 'نشر') + '</button>'
+      + '<button class="btn danger sm" data-anndel="' + a.id + '">حذف</button>'
+      + '</div></div>';
+  }).join('') : '<div class="empty">لا توجد إعلانات — اضغط «+ إعلان جديد»</div>';
+}
+function annEditor(id){
+  const a = annArr().filter(function(x){ return String(x.id) === String(id); })[0] || {title:'', body:'', published:true, expiresAt:null};
+  const d = a.expiresAt ? new Date(a.expiresAt) : null;
+  const dv = d ? (d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0')) : '';
+  openModal('<div class="sh"><h3>' + (id ? 'تعديل إعلان' : 'إعلان جديد') + '</h3><button class="btn ghost sm" onclick="closeModal()">إغلاق</button></div>'
+    + '<div class="sb">'
+    + '<div class="f"><label>العنوان</label><input id="annTitle" value="' + esc(a.title) + '" placeholder="مثال: تعليمات جديدة للتحصيل"></div>'
+    + '<div class="f"><label>النص</label><textarea id="annBody" rows="6" style="width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:11px;background:#FAFAFA;font-family:inherit">' + esc(a.body) + '</textarea></div>'
+    + '<div class="f2"><div class="f"><label>ينتهي في (اختياري)</label><input type="date" id="annExp" value="' + dv + '"></div>'
+    + '<div class="f"><label>الحالة</label><select id="annPub"><option value="1"' + (a.published ? ' selected' : '') + '>منشور</option><option value="0"' + (a.published ? '' : ' selected') + '>غير منشور</option></select></div></div>'
+    + '<div class="row-btns"><button class="btn" data-annsave="' + (id || '') + '">حفظ</button></div>'
+    + '<div class="hint" style="margin-top:10px">لو «منشور»، المندوبين هيشوفوه فورًا ويوصلهم إشعار وصوت.</div>'
+    + '</div>');
+}
+async function saveAnn(id){
+  const t = ((document.getElementById('annTitle')||{}).value || '').trim();
+  const b = ((document.getElementById('annBody')||{}).value || '').trim();
+  const ex = ((document.getElementById('annExp')||{}).value || '').trim();
+  const pub = ((document.getElementById('annPub')||{}).value || '1') === '1';
+  if(!t || !b){ alert(ERR_MSG.BADANN); return; }
+  const body = {id: id || null, title: t, body: b, published: pub};
+  if(ex) body.expiresAt = ex + 'T23:59:59';
+  const btn = document.querySelector('[data-annsave]'); if(btn) btn.disabled = true;
+  try{
+    S.anns = await rpc('staff_announcement_save', {p_token:S.token, p: body});
+    closeModal(); renderAnn(); refresh();
+  }catch(err){ alert(errText(err)); }
+  finally{ const b2 = document.querySelector('[data-annsave]'); if(b2) b2.disabled = false; }
+}
+
+/* ---------- التسوية النقدية ---------- */
+async function loadSettle(id){
+  const box = document.getElementById('settleBody_' + id); if(!box) return;
+  try{
+    const b = await rpc('staff_driver_balance', {p_token: S.token, p_driver: id});
+    const out = +b.outstanding || 0;
+    box.innerHTML = '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center">'
+      + '<div><div style="font-size:10.5px;color:#8A8A8A;font-weight:700">المستحق</div><div style="font-size:16px;font-weight:700;color:'+(out>0?'#C0392B':'#0E9F6E')+'">'+money(out)+'</div></div>'
+      + '<div><div style="font-size:10.5px;color:#8A8A8A;font-weight:700">المحصّل</div><div style="font-size:16px;font-weight:700">'+money(b.collected)+'</div></div>'
+      + '<div><div style="font-size:10.5px;color:#8A8A8A;font-weight:700">المسلَّم</div><div style="font-size:16px;font-weight:700">'+money(b.settled)+'</div></div>'
+      + '</div>'
+      + ((b.entries||[]).length ? '<div style="margin-top:10px;max-height:150px;overflow-y:auto;border-top:1px solid #F2F2F3">'
+          + b.entries.map(function(x){ return '<div style="display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #F7F7F8;font-size:11.5px">'
+            + '<span>' + new Date(x.at).toLocaleDateString(LOC(),{day:'numeric',month:'short'}) + ' · ' + esc(x.by||'') + (x.note?' · '+esc(x.note):'') + '</span>'
+            + '<b>' + money(x.amount) + ' ج.م</b></div>'; }).join('') + '</div>'
+        : '<div style="margin-top:8px;font-size:11.5px;color:#8A8A8A">مفيش تسويات مسجّلة بعد.</div>');
+    const inp = document.getElementById('setAmt_' + id);
+    if(inp && out > 0 && !inp.value) inp.value = out;
+  }catch(err){ box.textContent = errText(err); }
+}
+
 /* ---------- driver profile + wallet ---------- */
 function monthKeyOf(ts){ const d=new Date(ts); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
 
@@ -1226,7 +1523,7 @@ function driverProfile(id){
     <div style="max-height:260px;overflow-y:auto;border:1px solid var(--line);border-radius:14px">
       ${delivered.length ? delivered.map(o=>`<div style="padding:11px 13px;border-bottom:1px solid #F2F2F3;display:flex;justify-content:space-between;gap:8px">
         <div><div style="font-size:12.5px;font-weight:700">#${esc(o.code||'')} · ${esc(o.customer||'')}</div>
-        <div style="font-size:11px;color:var(--muted);margin-top:2px">${o.deliveredAt?new Date(o.deliveredAt).toLocaleDateString('ar-EG',{day:'numeric',month:'short'})+' · '+new Date(o.deliveredAt).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}):''}</div></div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px">${o.deliveredAt?new Date(o.deliveredAt).toLocaleDateString(LOC(),{day:'numeric',month:'short'})+' · '+new Date(o.deliveredAt).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'}):''}</div></div>
         <div style="font-size:12.5px;font-weight:700;white-space:nowrap">+${money(o.fee)} ج.م</div>
       </div>`).join('') : '<div class="empty">لا توجد طلبات مسلَّمة بعد</div>'}
     </div>
@@ -1242,6 +1539,16 @@ function driverProfile(id){
         <button class="btn sm" data-openonce="${id}">فتح وردية الآن</button>
         ${(d.shift && (d.shift.state==='on'||d.shift.state==='break'))?`<button class="btn ghost sm" data-endonce="${id}">إنهاء الوردية</button>`:''}
       </div>
+    </div>
+    <div class="sect" style="margin:16px 4px 6px;font-size:12px;font-weight:700;color:#8A8A8A">التسوية النقدية</div>
+    <div style="border:1px solid var(--line);border-radius:14px;padding:12px 13px">
+      <div id="settleBody_${id}" style="font-size:12.5px;color:var(--muted)">جاري التحميل…</div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <input id="setAmt_${id}" type="number" step="0.01" min="0" inputmode="decimal" placeholder="المبلغ المستلم" style="flex:1;padding:10px 12px;border:1.5px solid var(--line);border-radius:11px;background:#FAFAFA">
+        <button class="btn sm" data-settle="${id}">موافق</button>
+      </div>
+      <input id="setNote_${id}" placeholder="ملاحظة (اختياري)" style="width:100%;margin-top:8px;padding:10px 12px;border:1.5px solid var(--line);border-radius:11px;background:#FAFAFA;box-sizing:border-box">
+      <div class="hint" style="margin-top:8px">التسوية بتتسجل باسمك ووقتها، ومينفعش تتعدّل أو تتشال بعد التأكيد. لو فيه تصحيح، سجّل تسوية جديدة.</div>
     </div>
     <div class="sect" style="margin:16px 4px 6px;font-size:12px;font-weight:700;color:#8A8A8A">البيانات</div>
     <div style="border:1px solid var(--line);border-radius:14px;overflow:hidden">
@@ -1267,9 +1574,52 @@ function driverProfile(id){
       <button class="btn danger" data-del-driver="${id}">حذف المندوب</button>
     </div>
   </div>`);
+  loadSettle(id);
 }
 
 document.addEventListener('click', async (e) => {
+  if(e.target.id === 'newAnnBtn'){ annEditor(''); return; }
+  const ane = e.target.closest('[data-annedit]'); if(ane){ annEditor(ane.dataset.annedit); return; }
+  const ans = e.target.closest('[data-annsave]'); if(ans){ saveAnn(ans.dataset.annsave); return; }
+  const anp = e.target.closest('[data-annpub]');
+  if(anp){
+    const parts = anp.dataset.annpub.split('|');
+    anp.disabled = true;
+    try{ S.anns = await rpc('staff_announcement_publish', {p_token:S.token, p_id:+parts[0], p_published: parts[1]==='1'}); renderAnn(); }
+    catch(err){ alert(errText(err)); }
+    finally{ anp.disabled = false; }
+    return;
+  }
+  const and = e.target.closest('[data-anndel]');
+  if(and){
+    if(!confirm('حذف الإعلان نهائيًا؟')) return;
+    and.disabled = true;
+    try{ S.anns = await rpc('staff_announcement_delete', {p_token:S.token, p_id:+and.dataset.anndel}); renderAnn(); }
+    catch(err){ alert(errText(err)); }
+    finally{ and.disabled = false; }
+    return;
+  }
+  if(e.target.id === 'sndBtn'){ S.sndMuted = !S.sndMuted; try{ localStorage.setItem(SND_KEY, S.sndMuted ? '1' : '0'); }catch(err){} sndBtnRender(); if(!S.sndMuted) Snd.play('notify'); return; }
+  const sl = e.target.closest('[data-settle]');
+  if(sl){
+    const id = sl.dataset.settle;
+    const raw = String((document.getElementById('setAmt_' + id) || {}).value || '').trim();
+    const amt = Number(raw);
+    if(!raw || !isFinite(amt) || amt <= 0){ alert(ERR_MSG.BADAMOUNT); return; }
+    const nm = (S.drivers[id] || {}).name || '';
+    if(!confirm('تأكيد استلام ' + money(amt) + ' ج.م من ' + nm + '؟\nالتسوية بتتسجل باسمك ومينفعش تتعدّل بعد كده.')) return;
+    sl.disabled = true;
+    try{
+      await rpc('staff_settle', {p_token: S.token, p_driver: id, p_amount: amt,
+        p_note: String((document.getElementById('setNote_' + id) || {}).value || '').trim()});
+      const inp = document.getElementById('setAmt_' + id); if(inp) inp.value = '';
+      const nt = document.getElementById('setNote_' + id); if(nt) nt.value = '';
+      await loadSettle(id);
+      await refresh();
+    }catch(err){ alert(errText(err)); }
+    finally{ sl.disabled = false; }
+    return;
+  }
   const pr = e.target.closest('[data-profile]'); if(pr){ driverProfile(pr.dataset.profile); return; }
   const oo = e.target.closest('[data-openonce]'); if(oo){ openOnce(oo.dataset.openonce); return; }
   const ee = e.target.closest('[data-endonce]'); if(ee){ endOnce(ee.dataset.endonce); return; }
@@ -1523,6 +1873,9 @@ try{
   const tk = readK('tamara_token');
   if(saved && saved.role && tk){ S.user = saved; S.token = tk; S.admin = saved.role==='admin'; start(); }
 }catch(e){}
+
+applyLang();
+document.getElementById('langBtn').addEventListener('click', function(){ setLang(lang()==='en'?'ar':'en'); });
 </script>
 </body>
 </html>
