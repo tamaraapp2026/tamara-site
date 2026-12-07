@@ -1172,7 +1172,7 @@ function renderAlerts(){
   lateDrivers().forEach(function(d){
     parts.push('<b style="color:#C0392B">' + esc(d.name) + ' متأخر ' + durTxt(+d.shift.lateMin || 0) + '</b> — معاد البداية ' + tOf(d.shift.startAt));
   });
-  (S.alerts||[]).forEach(function(a){ parts.push(esc((a.kind==='net'?'انقطاع نت':'GPS مقفول') + ': ' + a.driverName)); });
+  (S.alerts||[]).filter(function(a){ return a.driverName !== 'مندوب محذوف'; }).forEach(function(a){ parts.push(esc((a.kind==='net'?'انقطاع نت':'GPS مقفول') + ': ' + a.driverName)); });
   const n = parts.length;
   if(n){
     bar.className = 'alertbar';
@@ -2010,7 +2010,7 @@ try{
 
 /* ===== ساعة القاهرة + تحديث اللوحة ===== */
 const TZ_CAIRO = 'Africa/Cairo';
-const DASH_BUILD = '2026-12-07.17';
+const DASH_BUILD = '2026-12-07.18';
 const VER_URL = 'https://tamaraapp2026.github.io/tamara-site/version.json';
 function cairoNow(){
   const now = new Date(), en = (lang() === 'en'), loc = en ? 'en-GB' : 'ar-EG';
