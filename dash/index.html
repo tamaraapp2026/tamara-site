@@ -711,31 +711,49 @@ async function del(p){
 
 function deleteDriver(id){
   const d = S.drivers[id] || {};
-  const nm = esc(d.name || id);
+  const nm = String(d.name || '');
   openModal(`<div class="sh"><h3>حذف المندوب نهائيًا</h3><button class="btn ghost sm" onclick="closeModal()">إغلاق</button></div>
   <div class="sb">
     <div style="border:1.5px solid #F3C6C6;background:#FEF3F2;border-radius:14px;padding:14px">
       <div style="font-size:11px;font-weight:700;color:#B42318;letter-spacing:.3px">المندوب</div>
-      <div style="font-weight:700;font-size:16px;color:#7A271A;margin-top:2px">${nm}</div>
-      <div style="margin-top:8px;font-size:12.5px;color:#7A271A;line-height:1.75">الحذف نهائي ومش بيرجع: الحساب وبياناته الأساسية بتتشال خالص، والمندوب مش هيقدر يدخل تاني، ومش هيظهر في أي قايمة.</div>
+      <div style="font-weight:700;font-size:16px;color:#7A271A;margin-top:2px">${esc(nm)}</div>
+      <div id="delInfo" style="margin-top:10px;font-size:12.5px;color:#7A271A;line-height:1.8">جارٍ حساب اللي هيتحذف…</div>
     </div>
-    <div id="delBody"></div>
-    <div class="row-btns" id="delBtns">
-      <button class="btn danger" id="delYes">حذف نهائي</button>
+    <div style="margin-top:12px;font-size:12.5px;color:#B42318;font-weight:700">الحذف نهائي — مفيش رجوع ولا استرجاع.</div>
+    <div class="f" style="margin-top:10px"><label>اكتب اسم المندوب للتأكيد</label>
+      <input id="delName" autocomplete="off" placeholder="${esc(nm)}">
+    </div>
+    <div style="margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:11px 13px;font-size:12.5px;color:#444;line-height:1.8">الحساب والدخول بس اللي بيتشالوا. كل سجلاته — طلباته وتسوياته ووردياته ورسائله وتنبيهاته — تفضل متسجلة باسم «مندوب محذوف».</div>
+    <div class="row-btns">
+      <button class="btn danger" id="delYes" disabled>حذف نهائي</button>
       <button class="btn ghost" onclick="closeModal()">إلغاء</button>
     </div>
   </div>`);
   const yes = document.getElementById('delYes');
+  const inp = document.getElementById('delName');
+  rpc('admin_driver_delete_info', {p_token:S.token, p_driver:id}).then(function(j){
+    document.getElementById('delInfo').innerHTML =
+      'طلبات: <b>'+money(j.orders||0)+'</b> (منها مسلَّم: <b>'+money(j.delivered||0)+'</b>)<br>'
+      + 'تسويات مستحقات: <b>'+money(j.settlements||0)+'</b><br>'
+      + 'ورديات: <b>'+money(j.shifts||0)+'</b> · طلبات وردية: <b>'+money(j.requests||0)+'</b><br>'
+      + 'رسائل دعم: <b>'+money(j.messages||0)+'</b> · تنبيهات: <b>'+money(j.alerts||0)+'</b>';
+  }).catch(function(e){
+    document.getElementById('delInfo').textContent = 'تعذّر جلب الأعداد: ' + errText(e);
+  });
+  inp.addEventListener('input', function(){
+    yes.disabled = inp.value.trim() !== nm.trim();
+  });
   yes.onclick = async () => {
+    if(inp.value.trim() !== nm.trim()) return;
     yes.disabled = true; yes.textContent = 'بيتحذف…';
     try{
-      await rpc('admin_delete_driver', {p_token:S.token, p_driver:id});
-      closeModal(); alert('تم حذف المندوب «'+nm+'» نهائيًا.'); refresh();
+      await rpc('admin_delete_driver', {p_token:S.token, p_driver:id, p_purge:false});
+      closeModal();
+      alert('تم حذف المندوب «'+nm+'» نهائيًا.\nوسجلاته فضلت متسجلة باسم «مندوب محذوف».');
+      refresh();
     }catch(err){
-      const raw = String((err && err.message) || '');
       yes.disabled = false; yes.textContent = 'حذف نهائي';
-      if(raw.indexOf('HAS_HISTORY') >= 0){ delBlocked(id, nm); return; }
-      document.getElementById('delBody').innerHTML = '<div style="margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:12px;color:#B42318;font-size:12.5px">'+esc(errText(err))+'</div>';
+      alert(errText(err));
     }
   };
 }
@@ -884,7 +902,7 @@ function chipPrep(o){
   const bg = ready ? '#E7F7EE' : '#FFF4E5', fg = ready ? '#0E7A3D' : '#A15C00';
   return '<span style="display:inline-block;margin-top:7px;padding:4px 10px;border-radius:8px;font-size:11px;font-weight:700;background:'+bg+';color:'+fg+'">'+prepTxt(o)+'</span>';
 }
-function driversArr(){ return Object.entries(S.drivers).map(([id,d])=>({id,...d})); }
+function driversArr(){ return Object.entries(S.drivers).map(([id,d])=>({id,...d})).filter(function(d){ return d.name !== 'مندوب محذوف' && !d.deletedAt && !d.deleted_at; }); }
 function online(d){ return d.lastSeen && (now() - d.lastSeen) < 3*60*1000; }
 
 function render(){
@@ -1992,7 +2010,7 @@ try{
 
 /* ===== ساعة القاهرة + تحديث اللوحة ===== */
 const TZ_CAIRO = 'Africa/Cairo';
-const DASH_BUILD = '2026-12-07.16';
+const DASH_BUILD = '2026-12-07.17';
 const VER_URL = 'https://tamaraapp2026.github.io/tamara-site/version.json';
 function cairoNow(){
   const now = new Date(), en = (lang() === 'en'), loc = en ? 'en-GB' : 'ar-EG';
