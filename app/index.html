@@ -62,6 +62,7 @@ header .wm{font-weight:700;font-size:19px;letter-spacing:4px}
 header .who{font-size:12px;color:var(--muted);font-weight:600;margin-top:2px}
 .icon-btn{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;border:1px solid var(--line)}
 .icon-btn:active{opacity:.65}
+.btn.dim{opacity:.6}
 .hdr-btns{display:flex;align-items:center;gap:8px}
 .icon-btn.spin svg{animation:tmspin .85s linear infinite}
 @keyframes tmspin{to{transform:rotate(360deg)}}
@@ -73,6 +74,7 @@ main{flex:1;padding:14px 14px calc(84px + var(--safe))}
 .summary .cell+.cell{border-right:1px solid rgba(255,255,255,.14)}
 .summary .k{font-size:11.5px;color:rgba(255,255,255,.62);font-weight:600;margin-bottom:6px}
 .summary .v{font-size:21px;font-weight:700;letter-spacing:.3px}
+.summary .sub{font-size:10px;opacity:.72;margin-top:2px;line-height:1.4}
 .summary .v small{font-size:11px;font-weight:600;opacity:.7;margin-inline-start:2px}
 .tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:12px;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
@@ -254,7 +256,7 @@ html[data-theme="dark"] .sw{background:#2A2A2A}
   <main>
     <div id="view-orders">
       <div class="summary">
-        <div class="cell"><div class="k">طلبات اليوم</div><div class="v" id="sumCount">0</div></div>
+        <div class="cell"><div class="k">طلبات اليوم</div><div class="v" id="sumCount">0</div><div class="sub" id="sumActive"></div></div>
         <div class="cell"><div class="k">رسوم التوصيل</div><div class="v" id="sumFees">0<small>ج.م</small></div></div>
         <div class="cell"><div class="k">محصّل (أوردر + توصيل)</div><div class="v" id="sumCash">0<small>ج.م</small></div></div>
       </div>
@@ -760,6 +762,7 @@ async function login(){
 }
 
 function mine(o){ return o && o.driverId === S.driver.id; }
+function allOrders(){ return Object.entries(S.orders).map(function(e){ return Object.assign({id:e[0]}, e[1]); }); }
 function revealed(o){ return o && (o.status === 'picked' || o.status === 'delivered'); }
 function prepEta(o){ return (o && o.createdAt && o.prepMins) ? (o.createdAt + Number(o.prepMins)*60000) : null; }
 function leftTxt(o){ const e = prepEta(o); if(!e) return ''; const m = Math.round((e - now())/60000);
@@ -869,7 +872,18 @@ function render(){
   const today = todayKey();
   const mineAll = Object.values(S.orders).filter(o => mine(o));
   const deliveredToday = mineAll.filter(o => o.status==='delivered' && o.deliveredAt && dayKey(o.deliveredAt)===today);
-  $('#sumCount').textContent = arNum(mineAll.filter(o => o.status!=='rejected' && dayKey(o.createdAt||0)===today).length);
+  const activeNow = allOrders().filter(o => (o.status==='new' || o.status==='accepted' || o.status==='picked')
+      && (mine(o) || (o.status==='new' && !o.driverId)));
+  const createdToday = mineAll.filter(o => o.status!=='rejected' && dayKey(o.createdAt||0)===today);
+  const todaySet = {};
+  createdToday.forEach(function(o){ todaySet[o.id] = 1; });
+  activeNow.forEach(function(o){ todaySet[o.id] = 1; });
+  $('#sumCount').textContent = arNum(Object.keys(todaySet).length);
+  const sa = document.getElementById('sumActive');
+  if(sa){
+    const nAct = activeNow.filter(mine).length;
+    sa.textContent = nAct ? ('منها ' + arNum(nAct) + ' شغال دلوقتي') : 'مفيش شغل شغال دلوقتي';
+  }
   $('#sumFees').innerHTML = money(deliveredToday.reduce((s,o)=>s+(Number(o.fee)||0),0)) + '<small>ج.م</small>';
   $('#sumCash').innerHTML = money(deliveredToday.reduce((s,o)=>s+(Number(o.amount)||0)+(Number(o.fee)||0),0)) + '<small>ج.م</small>';
 
@@ -945,11 +959,12 @@ function openDetail(id){
   const show = revealed(d);
   let actions = '';
   if(d.status === 'new') actions = `
-    <button class="btn blue" data-act="accepted" ${outsideZone()?'disabled style="opacity:.55"':''}>قبول الطلب</button>
-    ${outsideZone()?'<div class="hint2">أنت خارج نطاق العمل المحدد — لازم تكون داخل النطاق علشان تقبل الطلبات.</div>':''}
+    <button class="btn blue${outsideZone()?' dim':''}" data-act="accepted">قبول الطلب</button>
+    ${outsideZone()?'<div class="hint2">'+zoneReason()+'</div>':''}
     <button class="btn red" data-act="rejected">رفض</button>`;
   else if(d.status === 'accepted') actions = `
-    <button class="btn blue" data-act="picked" ${d.hasPhoto?'':'disabled style="opacity:.55"'}>تم الاستلام</button>
+    <button class="btn blue${d.hasPhoto?'':' dim'}" data-act="picked">تم الاستلام</button>
+    ${d.hasPhoto?'':'<div class="hint2">صوّر الأوردر الأول علشان «تم الاستلام» يشتغل.</div>'}
     <button class="btn red" data-act="rejected">رفض</button>`;
   else if(d.status === 'picked') actions = `
     <div class="hint2" style="margin:0 0 8px">الخطوة الجاية: تسليم الطلب للعميل.</div>
@@ -1004,16 +1019,35 @@ function openDetail(id){
   [pi, pi2].forEach(function(el){ if(el) el.addEventListener('cancel', function(){ clearTimeout(window.__pw); }); });
 }
 
+function zoneReason(){
+  const z = S.zone || {};
+  let msg = 'أنت خارج نطاق العمل';
+  if(z.name) msg += ' (' + z.name + ')';
+  if(S.loc && z.lat && z.lng){
+    const km = distM({lat:S.loc.lat,lng:S.loc.lng},{lat:+z.lat,lng:+z.lng}) / 1000;
+    msg += ' — المسافة بينك وبين مركز النطاق ' + arNum(km.toFixed(km < 10 ? 1 : 0)) + ' كم';
+  }
+  return msg + '.';
+}
+function actionErrText(e, status){
+  const code = String((e && e.code) || '');
+  const base = errText(e);
+  if(code === 'OUTZONE') return zoneReason() + ' مش مسموح تستلم الطلبات من موقعك الحالي.';
+  if(code === 'BADTRANSITION') return 'الطلب اتغيّر من مكان تاني (' + (status==='accepted'?'مش في انتظار':status==='picked'?'مش مقبول':'مش مستلم') + ') — عملت تحديث للقائمة، شوف الطلب تاني.';
+  if(code === 'NOTFOUND') return 'الطلب مش موجود — يمكن الإدارة شالته. عملت تحديث للقائمة.';
+  if(code === 'PHOTO') return ERR_MSG.PHOTO + ' صوّر الأوردر الأول.';
+  return base;
+}
 async function act(status){
   const id = S.cur; if(!id) return;
   if(status === 'rejected' && !confirm('متأكد إنك عايز ترفض الطلب؟ مش هتقدر ترجّعه بعد كده.')) return;
   if(status === 'accepted' && outsideZone()){
-    alert('أنت خارج نطاق العمل — لا يمكن استلام الطلبات من موقعك الحالي. اقترب من منطقة العمل أولًا.');
+    alert(zoneReason() + ' اقترب من منطقة العمل الأول، وبعدها اضغط «قبول الطلب» تاني.');
     return;
   }
   if(status === 'picked'){
     const cur = S.orders[id] || {};
-    if(!cur.hasPhoto){ alert('لازم تصوّر الأوردر الأول لتفعيل زر «تم الاستلام».'); return; }
+    if(!cur.hasPhoto){ alert(ERR_MSG.PHOTO + ' صوّر الأوردر من صفحة الطلب، وبعدها اضغط «تم الاستلام».'); return; }
   }
   if(status === 'delivered' && S.locState !== 'ok'){
     alert('يجب تشغيل الموقع لتسليم الطلب. شغّل الـ GPS والإنترنت وانتظر لحظة.');
@@ -1027,10 +1061,14 @@ async function act(status){
     S.orders[id] = {...o, ...patch};
     if(status==='picked'||status==='delivered'){ S.orders[id].hasPhoto=false; S.orders[id].photoLocked=true; }
     $('#detail').classList.remove('on');
+    if(status==='delivered') toast('تم تسليم الطلب ✓ — اتحوّل لسجل التسليم');
+    if(status==='accepted') toast('تم قبول الطلب ✓');
+    if(status==='rejected') toast('تم رفض الطلب');
     render();
   }catch(e){
     logErr('order.' + status, e);
-    alert(errText(e));
+    alert(actionErrText(e, status));
+    loadOrders();
   }
 }
 
