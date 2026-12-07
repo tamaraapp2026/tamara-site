@@ -231,6 +231,10 @@ nav svg{width:22px;height:22px}
           <div class="tx"><div class="k">نطاق العمل</div><div class="v" id="accZone">—</div></div>
           <a class="go" id="accZoneMap" href="#" target="_blank" rel="noopener">الخريطة</a></div>
       </div>
+      <div class="sect">الفقاعة العائمة</div>
+      <div class="rows"><div class="row">
+        <div class="tx"><div class="k">فقاعة فوق التطبيقات</div><div class="v">تظهر عدد الطلبات والرسائل المستنية لما تخرج من التطبيق</div></div>
+        <a class="go" href="#" id="bubbleGo">تشغيل</a></div></div>
       <div class="sect">حالة الحساب</div>
       <div class="rows"><div class="row">
         <div class="tx"><div class="k">الحالة الحالية</div><div class="v" id="accStatus">—</div></div></div></div>
@@ -371,6 +375,7 @@ function notifyOrders(){
   }
   const m = {}; ids.forEach(function(id){ m[id] = 1; });
   S.seenOrders = m; S.seenInit = true;
+  pushBadge();
 }
 async function loadAnn(){
   if(!S.driver) return;
@@ -383,6 +388,19 @@ async function loadAnn(){
         S.annUnread = 0; updateAnnBadge(); renderAnn();
       }).catch(function(){});
     }
+  }catch(e){}
+}
+function pendingCount(){
+  const orders = Object.values(S.orders || {}).filter(function(o){
+    return o.status === 'new' && (!o.driverId || (S.driver && o.driverId === S.driver.id));
+  }).length;
+  const msgs = S.supUnread || 0;
+  const anns = S.annUnread || 0;
+  return orders + msgs + anns;
+}
+function pushBadge(){
+  try{
+    if(window.TamaraNative && window.TamaraNative.setBadge) window.TamaraNative.setBadge(pendingCount());
   }catch(e){}
 }
 function updateAnnBadge(){
@@ -946,6 +964,7 @@ async function loadConfig(){
     const prevUnread = S.annUnread || 0;
     S.annUnread = c.annUnread || 0;
     updateAnnBadge();
+    pushBadge();
     if(S.annInit && S.annUnread > prevUnread) beep('notify');
     S.annInit = true;
     notifyShift();
@@ -974,7 +993,7 @@ async function loadSupport(){
     if(arr && arr.length){
       let fromStaff = 0;
       arr.forEach(function(m){ S.supMsgs.push(m); S.supLast = Math.max(S.supLast||0, m.id); if(m.sender === 'staff') fromStaff++; });
-      if(fromStaff) beep('msg');
+      if(fromStaff){ S.supUnread = (S.supUnread || 0) + fromStaff; beep('msg'); pushBadge(); }
       renderSupport();
     } else if(!S.supMsgs.length && S.view === 'support'){
       renderSupport();
@@ -1071,6 +1090,7 @@ function startApp(){
   checkGate();
   setInterval(checkGate, 4000);
   setInterval(loadOrders, 7000);
+  setTimeout(function(){ try{ if(window.TamaraNative && window.TamaraNative.askBubble) window.TamaraNative.askBubble(); }catch(e){} }, 5000);
   document.addEventListener('visibilitychange', () => { if(!document.hidden) loadOrders(); });
 }
 
@@ -1132,7 +1152,7 @@ document.addEventListener('click', (e) => {
     $('#view-support').classList.toggle('hide', S.view !== 'support');
     const va = document.getElementById('view-ann'); if(va) va.classList.toggle('hide', S.view !== 'ann');
     if(S.view === 'ann'){ loadAnn(); }
-    if(S.view === 'support'){ renderSupportCall(); loadSupport(); renderSupport(); }
+    if(S.view === 'support'){ S.supUnread = 0; pushBadge(); renderSupportCall(); loadSupport(); renderSupport(); }
     render(); return;
   }
 });
@@ -1142,6 +1162,13 @@ $('#u').addEventListener('keydown', e => { if(e.key === 'Enter') $('#p').focus()
 $('#logoutBtn').addEventListener('click', logout);
 $('#logout2').addEventListener('click', logout);
 $('#closeDetail').addEventListener('click', () => $('#detail').classList.remove('on'));
+document.getElementById('bubbleGo').addEventListener('click', function(e){
+  e.preventDefault();
+  try{
+    if(window.TamaraNative && window.TamaraNative.openBubbleSettings) window.TamaraNative.openBubbleSettings();
+    else alert('الفقاعة متاحة في تطبيق الأندرويد بس.');
+  }catch(err){ alert('الفقاعة متاحة في تطبيق الأندرويد بس.'); }
+});
 document.getElementById('chatSend').addEventListener('click', sendSupport);
 document.getElementById('chatMsg').addEventListener('keydown', e => { if(e.key === 'Enter') sendSupport(); });
 
