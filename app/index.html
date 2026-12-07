@@ -186,6 +186,15 @@ html[data-theme="dark"] .sw{background:#2A2A2A}
 #clockbar .tz{opacity:.75}
 #updBar{position:sticky;top:0;z-index:60;background:#0B0B0B;color:#fff;display:flex;align-items:center;gap:10px;padding:10px 14px;font-size:12.5px;font-weight:700}
 #updBar button{margin-inline-start:auto;background:#fff;color:#0B0B0B;border-radius:10px;padding:7px 14px;font-weight:800;font-size:12.5px;border:0}
+#dlSheet{position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;padding:22px}
+#dlSheet .dlc{background:var(--card);color:var(--ink);border-radius:18px;padding:20px 18px;max-width:340px;width:100%;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+#dlSheet .dlt{font-size:16px;font-weight:800;margin-bottom:12px}
+#dlSheet .dlbar{height:10px;border-radius:99px;background:#E5E7EB;overflow:hidden;margin:6px 0 10px}
+#dlSheet .dlbar i{display:block;height:100%;width:0%;background:var(--brand);border-radius:99px;transition:width .2s linear}
+#dlSheet .dlbar.ind i{width:35%;animation:dlSlide 1.1s linear infinite}
+@keyframes dlSlide{0%{margin-left:-35%}100%{margin-left:100%}}
+#dlSheet .dlp{display:flex;justify-content:space-between;font-size:12.5px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums}
+#dlSheet .dln{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.7}
 #updSheet{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:22px}
 #updSheet .card{background:var(--card);color:var(--ink);border-radius:18px;padding:22px;max-width:380px;width:100%;text-align:center}
 #updSheet h3{margin:0 0 8px;font-size:17px}
@@ -222,6 +231,14 @@ html[data-theme="dark"] .sw{background:#2A2A2A}
     </button>
   </header>
   <div id="clockbar"><span id="clock"></span></div>
+  <div id="dlSheet" class="hide">
+    <div class="dlc">
+      <div class="dlt" id="dlTitle">جاري تنزيل التحديث</div>
+      <div class="dlbar" id="dlTrack"><i id="dlFill"></i></div>
+      <div class="dlp"><span id="dlPct">0%</span><span id="dlSize"></span></div>
+      <div class="dln" id="dlNote">متسيبش التطبيق مفتوح لحد ما التنزيل يخلص.</div>
+    </div>
+  </div>
   <div id="updBar" class="hide"><span id="updTxt"></span><button id="updGo">تحديث الآن</button></div>
   <main>
     <div id="view-orders">
@@ -1453,6 +1470,46 @@ function showUpdSheet(){
   sh.classList.remove('hide');
   try{ Snd.play('order'); }catch(e){}
 }
+/* ===== شريط تنزيل التحديث (نسبة حقيقية من Content-Length) ===== */
+function dlShow(){
+  const sh = document.getElementById('dlSheet'); if(!sh) return;
+  const f = document.getElementById('dlFill');
+  f.style.width = '0%'; document.getElementById('dlTrack').classList.remove('ind');
+  document.getElementById('dlPct').textContent = '0%';
+  document.getElementById('dlSize').textContent = '';
+  document.getElementById('dlTitle').textContent = (lang()==='en' ? 'Downloading update' : 'جاري تنزيل التحديث');
+  document.getElementById('dlNote').textContent = (lang()==='en' ? 'Keep the app open until the download finishes.' : 'متسيبش التطبيق مفتوح لحد ما التنزيل يخلص.');
+  sh.classList.remove('hide');
+}
+function dlMB(b){ return (b / 1048576).toFixed(1); }
+window.__apkProgress = function(done, total){
+  const f = document.getElementById('dlFill'); if(!f) return;
+  const tr = document.getElementById('dlTrack');
+  if(!total || total <= 0){
+    tr.classList.add('ind'); f.style.width = '35%';
+    document.getElementById('dlPct').textContent = '';
+    document.getElementById('dlSize').textContent = (lang()==='en' ? 'Downloading…' : 'جاري التحميل…');
+    return;
+  }
+  tr.classList.remove('ind');
+  const p = Math.max(0, Math.min(100, done / total * 100));
+  f.style.width = p + '%';
+  document.getElementById('dlPct').textContent = Math.floor(p) + '%';
+  document.getElementById('dlSize').textContent = dlMB(done) + (lang()==='en' ? ' of ' : ' من ') + dlMB(total) + (lang()==='en' ? ' MB' : ' ميجا');
+};
+window.__apkDone = function(){
+  const f = document.getElementById('dlFill'); if(!f) return;
+  document.getElementById('dlTrack').classList.remove('ind');
+  f.style.width = '100%'; document.getElementById('dlPct').textContent = '100%';
+  document.getElementById('dlTitle').textContent = (lang()==='en' ? 'Installing…' : 'جاري التثبيت…');
+  document.getElementById('dlNote').textContent = (lang()==='en' ? 'The install window will appear — tap Install.' : 'هيظهر مربع التثبيت — اضغط «تثبيت».');
+};
+window.__apkFail = function(){
+  const f = document.getElementById('dlFill'); if(!f) return;
+  document.getElementById('dlTrack').classList.remove('ind');
+  document.getElementById('dlTitle').textContent = (lang()==='en' ? 'Download stopped' : 'التنزيل وقف');
+  document.getElementById('dlNote').textContent = (lang()==='en' ? 'Check the connection and tap Update now again.' : 'اتأكد من النت واضغط «تحديث الآن» تاني.');
+};
 function doUpdate(){
   const en = (lang() === 'en');
   const url = (UPD && UPD.url) || 'https://tamaraapp2026.github.io/tamara-site/Tamara-Driver.apk';
@@ -1465,6 +1522,7 @@ function doUpdate(){
     if(msg) msg.textContent = en ? 'Allow "install unknown apps" for TAMARA, then tap Update again.' : 'اسمح لتمارا بـ«تثبيت تطبيقات غير معروفة»، وبعدين اضغط تحديث تاني.';
     return;
   }
+  dlShow();
   try{
     TamaraNative.installUpdate(url);
     if(msg) msg.textContent = en ? 'Downloading… the install window will appear.' : 'بيتحمّل… هيظهر مربع التثبيت.';
