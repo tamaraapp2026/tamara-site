@@ -37,6 +37,10 @@ header .live i{width:7px;height:7px;background:var(--ok);border-radius:50%;displ
 .wrap{padding:18px 22px 30px;max-width:1500px;margin:0 auto}
 .foot{text-align:center;color:#9A9A9A;font-size:11.5px;margin:26px 0 4px;letter-spacing:.3px}
 .foot span{unicode-bidi:isolate;display:inline-block}
+.btn.spin svg{animation:tmspin .85s linear infinite}
+@keyframes tmspin{to{transform:rotate(360deg)}}
+#dtoast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(8px);background:#0B0B0B;color:#fff;font-size:12.5px;font-weight:700;padding:9px 18px;border-radius:20px;opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;z-index:9000}
+#dtoast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
 .stat{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:15px 17px}
 .stat .k{font-size:11.5px;color:var(--muted);font-weight:600;margin-bottom:7px}
@@ -176,6 +180,9 @@ select.sel{font-size:11.5px;font-weight:600;padding:6px 8px;border:1.5px solid v
     <div id="clockTop" style="font-size:11.5px;color:#8A8A8A;font-weight:600;display:flex;gap:6px;align-items:center;white-space:nowrap"></div>
     <span id="verTag" style="font-size:10.5px;color:#9A9A9A;font-weight:700;white-space:nowrap" title="نسخة اللوحة الحالية"></span>
     <button class="btn ghost sm hide" id="updBtn" style="background:#0B0B0B;color:#fff">تحديث متاح</button>
+    <button class="btn ghost sm" id="refBtn" title="تحديث البيانات" style="padding:5px 9px">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3.5v5.5h-5.5"/></svg>
+    </button>
     <button class="btn ghost sm" id="reloadBtn" title="إعادة تحميل اللوحة على أحدث نسخة">تحديث</button>
     <div class="live"><i></i><span id="liveTxt">متصل</span></div>
     <button class="btn ghost sm" id="langBtn" title="Switch to English">English</button>
@@ -381,6 +388,7 @@ select.sel{font-size:11.5px;font-weight:600;padding:6px 8px;border:1.5px solid v
 /* ===== الترجمة عربي / إنجليزي ===== */
 const LANG_KEY = 'tamara_lang';
 const DASH_EN = {
+ "مفيش اتصال": "No connection", "تم التحديث": "Updated", "تحديث البيانات": "Refresh data",
  "تحديث متاح": "Update available",
  "إيقاف الحساب": "Disable account",
  "إضافة": "Add",
@@ -2013,7 +2021,7 @@ try{
 
 /* ===== ساعة القاهرة + تحديث اللوحة ===== */
 const TZ_CAIRO = 'Africa/Cairo';
-const DASH_BUILD = '2026-12-07.19';
+const DASH_BUILD = '2026-12-07.20';
 const VER_URL = 'https://tamaraapp2026.github.io/tamara-site/version.json';
 function cairoNow(){
   const now = new Date(), en = (lang() === 'en'), loc = en ? 'en-GB' : 'ar-EG';
@@ -2121,6 +2129,34 @@ function hardReload(){
     })
     .catch(function(){ fetchDashBuild(DASH_BUILD); });
 }
+/* ===== تحديث البيانات بدون إعادة تحميل الصفحة ===== */
+let dtoastTimer = null;
+function dtoast(msg){
+  let el = document.getElementById('dtoast');
+  if(!el){ el = document.createElement('div'); el.id = 'dtoast'; document.body.appendChild(el); }
+  el.textContent = msg; el.classList.add('on');
+  clearTimeout(dtoastTimer);
+  dtoastTimer = setTimeout(function(){ el.classList.remove('on'); }, 2000);
+}
+function dashRefresh(b){
+  if(!b || b.classList.contains('spin')) return;
+  if(navigator.onLine === false){ dtoast('مفيش اتصال'); return; }
+  b.classList.add('spin');
+  const stop = function(){ b.classList.remove('spin'); };
+  const extra = [];
+  if(S.page==='log') extra.push(Promise.resolve(loadAudit()).catch(function(){}));
+  if(S.page==='areas') extra.push(Promise.resolve(loadZone()).catch(function(){}));
+  if(S.page==='ann') extra.push(Promise.resolve(loadAnn()).catch(function(){}));
+  if(S.page==='support' && S.chatDriver) extra.push(Promise.resolve(refreshChat()).catch(function(){}));
+  Promise.resolve(refresh()).then(function(){ return Promise.all(extra); }).then(function(){
+    stop();
+    const lt = document.getElementById('liveTxt');
+    if(navigator.onLine === false || (lt && lt.textContent.indexOf('انقطاع') >= 0)) dtoast('مفيش اتصال');
+    else dtoast('تم التحديث');
+  }, function(){ stop(); dtoast('مفيش اتصال'); });
+  setTimeout(stop, 9000);
+}
+document.getElementById('refBtn').addEventListener('click', function(){ dashRefresh(this); });
 document.getElementById('updBtn').addEventListener('click', hardReload);
 document.getElementById('reloadBtn').addEventListener('click', hardReload);
 document.getElementById('verTag').textContent = 'v' + DASH_BUILD;

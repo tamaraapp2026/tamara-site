@@ -61,6 +61,11 @@ header{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px
 header .wm{font-weight:700;font-size:19px;letter-spacing:4px}
 header .who{font-size:12px;color:var(--muted);font-weight:600;margin-top:2px}
 .icon-btn{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;border:1px solid var(--line)}
+.icon-btn:active{opacity:.65}
+.icon-btn.spin svg{animation:tmspin .85s linear infinite}
+@keyframes tmspin{to{transform:rotate(360deg)}}
+#toast{position:fixed;left:50%;bottom:calc(96px + var(--safe));transform:translateX(-50%) translateY(8px);background:#111;color:#fff;font-size:12.5px;font-weight:700;padding:9px 16px;border-radius:20px;opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;z-index:9999;max-width:86vw;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 main{flex:1;padding:14px 14px calc(84px + var(--safe))}
 .summary{background:var(--btn);color:var(--btnInk);border-radius:22px;padding:18px;display:flex;gap:10px;margin-bottom:16px}
 .summary .cell{flex:1;text-align:center}
@@ -226,6 +231,9 @@ html[data-theme="dark"] .sw{background:#2A2A2A}
       <div class="wm">TAMARA</div>
       <div class="who" id="who"></div>
     </div>
+    <button class="icon-btn" id="refBtn" title="تحديث" aria-label="تحديث">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3.5v5.5h-5.5"/></svg>
+    </button>
     <button class="icon-btn" id="logoutBtn" title="خروج">
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
     </button>
@@ -495,7 +503,7 @@ async function loadAnn(){
 }
 /* ===== الترجمة ===== */
 const LANG_KEY='tamara_lang';
-const EN={"نسخة جديدة متاحة": "New version available","لاحقًا": "Later","تحديث الآن": "Update now","تحديث": "Update","إصدار التطبيق": "App version","رقم الموبايل": "Mobile number", "كلمة السر": "Password", "البقاء متصلاً": "Stay signed in", "دخول": "Sign in", "Tamara Delivery · مندوبين": "Tamara Delivery · Drivers", "هذا الحساب ليس حساب مندوب": "This is not a driver account", "اكتب رقم الموبايل وكلمة السر": "Enter your mobile number and password", "كلمة السر غلط.": "Wrong password.", "الطلبات": "Orders", "المحفظة": "Wallet", "الدعم": "Support", "الإعلانات": "Announcements", "حسابي": "Account", "الخريطة": "Map", "تفاصيل الطلب": "Order details", "قيد الانتظار": "Pending", "مقبول": "Accepted", "تم الاستلام": "Picked up", "تم التسليم": "Delivered", "مرفوض": "Rejected", "جديد": "New", "قيد التجهيز": "Preparing", "جاهز للاستلام": "Ready for pickup", "طلبات اليوم": "Today's orders", "رسوم التوصيل": "Delivery fees", "محصّل (أوردر + توصيل)": "Collected (order + delivery)", "سعر الأوردر": "Order amount", "الإجمالي": "Total", "من: مطعم النور": "From: Al-Nour Restaurant", "بيانات العميل تظهر بعد تسجيل الاستلام": "Customer details appear after pickup", "إجمالي رسوم التوصيل": "Total delivery fees", "لا توجد طلبات": "No orders", "لا توجد طلبات في هذا التاب": "No orders in this tab", "0 طلب مسلَّم": "0 orders delivered", "اليوم": "Today", "الشهر ده": "This month", "التسوية مع الإدارة": "Settlement with management", "المستحق تسليمه للإدارة": "Due to management", "المسلَّم للإدارة": "Handed to management", "المستحق = كاش الطلبات المسلَّمة ناقص اللي سلّمته للإدارة.": "Due = cash from delivered orders minus what you handed to management.", "آخر الطلبات المسلَّمة": "Latest delivered orders", "لا توجد طلبات مسلَّمة بعد": "No delivered orders yet", "الاسم": "Name", "حالة الموقع": "Location status", "مغلق — يجب السماح بالموقع": "Off — location permission required", "نطاق العمل": "Work zone", "جارٍ تحديد موقعك...": "Locating you...", "الشكل والأصوات": "Appearance & sounds", "الوضع الليلي": "Dark mode", "فاتح أو غامق، ويفضل محفوظ": "Light or dark, remembered", "فاتح": "Light", "غامق": "Dark", "صوت التنبيه داخل التطبيق": "In-app alert sound", "اختار من رنات الموبايل": "Pick from your phone's ringtones", "الافتراضي": "Default", "الافتراضي (نغمة تمارا)": "Default (Tamara tone)", "صوت الإشعار والتطبيق مقفول": "Notification sound when the app is closed", "النظام هو اللي بيشغّله — من إعدادات قناة الإشعارات": "The system plays it — from the notification channel settings", "افتح": "Open", "إغلاق": "Close", "الفقاعة العائمة": "Floating bubble", "فقاعة فوق التطبيقات": "Bubble over other apps", "تظهر عدد الطلبات والرسائل المستنية لما تخرج من التطبيق": "Shows pending orders and messages when you leave the app", "تشغيل": "Turn on", "حالة الحساب": "Account status", "الحالة الحالية": "Current status", "متصل": "Online", "غير متصل": "Offline", "شفتاتي الأسبوعية": "My weekly shifts", "تُحدَّد الشفتات من الإدارة فقط.": "Shifts are set by management only.", "تسجيل الخروج": "Sign out", "اللغة": "Language",
+const EN={"مفيش اتصال": "No connection", "تم التحديث": "Updated", "نسخة جديدة متاحة": "New version available","لاحقًا": "Later","تحديث الآن": "Update now","تحديث": "Update","إصدار التطبيق": "App version","رقم الموبايل": "Mobile number", "كلمة السر": "Password", "البقاء متصلاً": "Stay signed in", "دخول": "Sign in", "Tamara Delivery · مندوبين": "Tamara Delivery · Drivers", "هذا الحساب ليس حساب مندوب": "This is not a driver account", "اكتب رقم الموبايل وكلمة السر": "Enter your mobile number and password", "كلمة السر غلط.": "Wrong password.", "الطلبات": "Orders", "المحفظة": "Wallet", "الدعم": "Support", "الإعلانات": "Announcements", "حسابي": "Account", "الخريطة": "Map", "تفاصيل الطلب": "Order details", "قيد الانتظار": "Pending", "مقبول": "Accepted", "تم الاستلام": "Picked up", "تم التسليم": "Delivered", "مرفوض": "Rejected", "جديد": "New", "قيد التجهيز": "Preparing", "جاهز للاستلام": "Ready for pickup", "طلبات اليوم": "Today's orders", "رسوم التوصيل": "Delivery fees", "محصّل (أوردر + توصيل)": "Collected (order + delivery)", "سعر الأوردر": "Order amount", "الإجمالي": "Total", "من: مطعم النور": "From: Al-Nour Restaurant", "بيانات العميل تظهر بعد تسجيل الاستلام": "Customer details appear after pickup", "إجمالي رسوم التوصيل": "Total delivery fees", "لا توجد طلبات": "No orders", "لا توجد طلبات في هذا التاب": "No orders in this tab", "0 طلب مسلَّم": "0 orders delivered", "اليوم": "Today", "الشهر ده": "This month", "التسوية مع الإدارة": "Settlement with management", "المستحق تسليمه للإدارة": "Due to management", "المسلَّم للإدارة": "Handed to management", "المستحق = كاش الطلبات المسلَّمة ناقص اللي سلّمته للإدارة.": "Due = cash from delivered orders minus what you handed to management.", "آخر الطلبات المسلَّمة": "Latest delivered orders", "لا توجد طلبات مسلَّمة بعد": "No delivered orders yet", "الاسم": "Name", "حالة الموقع": "Location status", "مغلق — يجب السماح بالموقع": "Off — location permission required", "نطاق العمل": "Work zone", "جارٍ تحديد موقعك...": "Locating you...", "الشكل والأصوات": "Appearance & sounds", "الوضع الليلي": "Dark mode", "فاتح أو غامق، ويفضل محفوظ": "Light or dark, remembered", "فاتح": "Light", "غامق": "Dark", "صوت التنبيه داخل التطبيق": "In-app alert sound", "اختار من رنات الموبايل": "Pick from your phone's ringtones", "الافتراضي": "Default", "الافتراضي (نغمة تمارا)": "Default (Tamara tone)", "صوت الإشعار والتطبيق مقفول": "Notification sound when the app is closed", "النظام هو اللي بيشغّله — من إعدادات قناة الإشعارات": "The system plays it — from the notification channel settings", "افتح": "Open", "إغلاق": "Close", "الفقاعة العائمة": "Floating bubble", "فقاعة فوق التطبيقات": "Bubble over other apps", "تظهر عدد الطلبات والرسائل المستنية لما تخرج من التطبيق": "Shows pending orders and messages when you leave the app", "تشغيل": "Turn on", "حالة الحساب": "Account status", "الحالة الحالية": "Current status", "متصل": "Online", "غير متصل": "Offline", "شفتاتي الأسبوعية": "My weekly shifts", "تُحدَّد الشفتات من الإدارة فقط.": "Shifts are set by management only.", "تسجيل الخروج": "Sign out", "اللغة": "Language",
  "عربي أو إنجليزي، ويفضل محفوظ": "Arabic or English, remembered",
  "اللغة الحالية": "Current language", "العربية": "Arabic", "الإنجليزية": "English", "إعلانات وتعليمات": "Announcements & instructions", "الدعم والمساعدة": "Help & support", "اتصال بالإدارة": "Call management", "تحت أمرك": "At your service", "إرسال": "Send", "لا توجد رسائل — اكتب رسالتك وسيتم الرد من الإدارة": "No messages yet — write and management will reply", "لا توجد إعلانات حاليًا": "No announcements right now", "إذن الموقع مقفول": "Location permission is off", "إذن الموقع مغلق. افتح إعدادات الهاتف واسمح للتطبيق بالموقع لتظهر للإدارة على الخريطة.": "Location is off. Allow location for this app so management can see you on the map.", "شغّل الـ GPS واسمح للتطبيق بالموقع لاستلام الطلبات وإرسال موقعك إلى الإدارة.": "Turn on GPS and allow location to receive orders and share your location with management.", "فتح إعدادات الموقع": "Open location settings", "فتح إعدادات الإنترنت": "Open network settings", "بدء الوردية": "Start shift", "إنهاء الاستراحة": "End break", "طلب استراحة": "Request a break", "مد الشيفت": "Extend shift", "أنت في استراحة حتى": "On break until", "أنت خارج نطاق العمل": "You are outside the work zone", "أنت داخل النطاق": "You are inside the zone", "ورديتك جاهزة — المعاد": "Your shift is ready — start time", "ورديتك تبدأ": "Your shift starts", "انتهى شفت اليوم": "Today's shift ended", "على الشفت — بينتهي": "On shift — ends", "ما بدأتش ورديتك النهاردة — المعاد كان": "You didn't start your shift today — it was due", "لازم تكون داخل نطاق العمل عشان تبدأ الوردية.": "You must be inside the work zone to start the shift.", "طلبك في انتظار موافقة الإدارة.": "Your request is waiting for management approval.", "أنت متأخر": "You are late", "معاد ورديتك كان": "Your shift start was", "قبول": "Accept", "رفض": "Reject", "تم الاستلام من المطعم": "Picked up from restaurant", "تم التسليم للعميل": "Delivered to customer", "اتصال بالعميل": "Call customer", "ملاحظات": "Notes", "صوّر الأوردر عند الاستلام من المطعم — الصورة مطلوبة لتفعيل زر «تم الاستلام» وتظهر للإدارة.": "Photograph the order at pickup — the photo is required to enable “Picked up” and is shown to management.", "تم رفع صورة الأوردر ✓": "Order photo uploaded ✓", "إعادة التصوير": "Retake photo", "تصوير الأوردر": "Photograph order", "عميل": "Customer", "يظهر بعد تسجيل الاستلام": "Shown after pickup", "قائمة الرنات بتظهر في تطبيق الأندرويد بس.": "The ringtone list appears in the Android app only.", "ده بيفتح إعدادات الإشعارات في تطبيق الأندرويد.": "This opens notification settings in the Android app.", "الفقاعة متاحة في تطبيق الأندرويد بس.": "The bubble is available in the Android app only.", "كلّم الإدارة": "Call management", "بياناتي": "My data", "لتعديل أي بيانات كلّم الإدارة.": "To change any of this, contact management."};
 const FRAG=[["طلب #", "Order #"], ["ج.م", "EGP"], ["دقيقة", "min"], ["ساعة", "hr"], ["من: ", "From: "], ["إلى: ", "To: "], ["طلب مسلَّم", "orders delivered"], ["طلب", "order"]];
@@ -1327,6 +1335,34 @@ function openViewer(src){
   v.classList.add('on');
 }
 
+/* ============ تحديث الشاشة الحالية ============ */
+let toastTimer = null;
+function toast(msg){
+  let el = document.getElementById('toast');
+  if(!el){ el = document.createElement('div'); el.id = 'toast'; document.body.appendChild(el); }
+  el.textContent = msg;
+  el.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove('on'); }, 2200);
+}
+function refreshView(){
+  const b = document.getElementById('refBtn');
+  if(!b || b.classList.contains('spin')) return;
+  if(navigator.onLine === false){ toast('مفيش اتصال'); return; }
+  b.classList.add('spin');
+  const stop = function(){ b.classList.remove('spin'); };
+  const jobs = [Promise.resolve(loadOrders()), Promise.resolve(loadConfig())];
+  if(S.view === 'support') jobs.push(Promise.resolve(loadSupport()));
+  if(S.view === 'account') jobs.push(new Promise(function(res){ loadMyData(true); setTimeout(res, 900); }));
+  if(S.view === 'ann') jobs.push(Promise.resolve(loadAnn()));
+  let failed = false;
+  Promise.all(jobs.map(function(p){ return p.catch(function(){ failed = true; }); })).then(function(){
+    stop();
+    if(failed || navigator.onLine === false) toast('مفيش اتصال');
+    else toast('تم التحديث');
+  });
+  setTimeout(stop, 9000);
+}
 /* ============ boot ============ */
 function startApp(){
   $('#login').style.display = 'none';
@@ -1415,6 +1451,7 @@ document.addEventListener('click', (e) => {
 $('#loginBtn').addEventListener('click', login);
 $('#p').addEventListener('keydown', e => { if(e.key === 'Enter') login(); });
 $('#u').addEventListener('keydown', e => { if(e.key === 'Enter') $('#p').focus(); });
+$('#refBtn').addEventListener('click', refreshView);
 $('#logoutBtn').addEventListener('click', logout);
 $('#logout2').addEventListener('click', logout);
 $('#closeDetail').addEventListener('click', () => $('#detail').classList.remove('on'));

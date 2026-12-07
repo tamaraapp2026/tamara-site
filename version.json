@@ -1,18 +1,18 @@
 {
   "app": {
-    "versionCode": 24,
-    "versionName": "1.23",
+    "versionCode": 25,
+    "versionName": "1.24",
     "url": "https://tamaraapp2026.github.io/tamara-site/Tamara-Driver.apk",
     "minVersionCode": 12,
-    "publishedAt": "2026-12-07T14:25:26+02:00",
-    "md5": "213cbcbe06f638a3f2ce7743c876433f",
-    "bytes": 2485733,
-    "notes": "فوتر حقوق الملكية في التطبيق واللوحة: Developed by Mr. Bassem Reda · COPYRIGHTS RESERVED © 2026"
+    "publishedAt": "2026-12-07T14:27:00+02:00",
+    "md5": "2cac03b88f4a7cac83930d9805b087e9",
+    "bytes": 2486346,
+    "notes": "أيقونة تحديث في الهيدر (سهم دائري بيلف) + فوتر حقوق الملكية"
   },
   "dash": {
-    "build": "2026-12-07.19",
-    "bytes": 165469,
-    "publishedAt": "2026-12-07T14:24:36+02:00",
-    "notes": "فوتر حقوق الملكية أسفل كل تاب: Developed by Mr. Bassem Reda · COPYRIGHTS RESERVED © 2026"
+    "build": "2026-12-07.20",
+    "bytes": 167913,
+    "publishedAt": "2026-12-07T14:26:39+02:00",
+    "notes": "أيقونة تحديث (سهم دائري) في الهيدر: بتلف وتجيب أحدث بيانات للتاب الحالي من غير إعادة تحميل + فوتر حقوق الملكية"
   }
 }
