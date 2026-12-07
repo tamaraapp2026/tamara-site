@@ -100,7 +100,7 @@ select.sel{font-size:11.5px;font-weight:600;padding:6px 8px;border:1.5px solid v
 #modal{position:fixed;inset:0;background:rgba(10,10,10,.45);display:none;place-items:center;z-index:1000;padding:20px}
 #modal.on{display:grid}
 .sheet{background:#fff;border-radius:20px;width:440px;max-width:100%;max-height:90vh;overflow-y:auto}
-.sheet.wide{width:1180px;max-width:96vw;max-height:94vh}
+.sheet.wide{width:1180px;max-width:96vw;max-height:calc(100vh - 14px)}
 .sheet.wide .sb{padding:8px 12px 12px}
 .sheet.wide .sh{padding:12px 16px 0}
 .pc{border:1px solid var(--line);border-radius:12px;overflow:hidden}
@@ -1632,7 +1632,7 @@ function driverProfile(id){
       <button class="btn sm" data-setpass="${id}">حفظ</button></div></div>
     <div class="row-btns">
       <button class="btn ghost" data-toggle="${id}">${d.active===false?'تشغيل الحساب':'إيقاف الحساب'}</button>
-      ${isAdmin()?`<button class="btn ghost" data-kill="${id}">إنهاء كل الجلسات</button>`:''}
+      ${isAdmin()?`<button class="btn ghost" data-kill="${id}">إنهاء الجلسات</button>`:''}
       <button class="btn danger" data-del-driver="${id}">حذف المندوب</button>
     </div>
   </div></div></div>`, true);
@@ -1963,7 +1963,7 @@ try{
 
 /* ===== ساعة القاهرة + تحديث اللوحة ===== */
 const TZ_CAIRO = 'Africa/Cairo';
-const DASH_BUILD = '2026-12-07.12';
+const DASH_BUILD = '2026-12-07.13';
 const VER_URL = 'https://tamaraapp2026.github.io/tamara-site/version.json';
 function cairoNow(){
   const now = new Date(), en = (lang() === 'en'), loc = en ? 'en-GB' : 'ar-EG';
