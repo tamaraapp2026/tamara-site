@@ -1914,7 +1914,7 @@ try{
 
 /* ===== ساعة القاهرة + تحديث اللوحة ===== */
 const TZ_CAIRO = 'Africa/Cairo';
-const DASH_BUILD = '2026-12-07.3';
+const DASH_BUILD = '2026-12-07.4';
 const VER_URL = 'https://tamaraapp2026.github.io/tamara-site/version.json';
 function cairoNow(){
   const now = new Date(), en = (lang() === 'en'), loc = en ? 'en-GB' : 'ar-EG';
@@ -1936,11 +1936,27 @@ function tickClock(){
 function checkDashUpdate(){
   try{
     fetch(VER_URL + '?t=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(v){
-      const b = document.getElementById('updBtn'); if(!b) return;
+      const b = document.getElementById('updBtn');
       const d = v && v.dash;
-      if(d && d.build && d.build !== DASH_BUILD){ b.classList.remove('hide'); }
+      if(!(d && d.build && d.build !== DASH_BUILD)) return;
+      if(b){ b.classList.remove('hide'); b.textContent = 'جاري التحديث…'; }
+      autoReloadDash();
     }).catch(function(){});
   }catch(e){}
+}
+function autoReloadDash(){
+  try{
+    var last = +(sessionStorage.getItem('tamaraUpdAt') || 0);
+    if(Date.now() - last < 60000) return;
+    sessionStorage.setItem('tamaraUpdAt', String(Date.now()));
+  }catch(e){}
+  if(document.getElementById('updBar')) return;
+  var bar = document.createElement('div');
+  bar.id = 'updBar';
+  bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#0B0B0B;color:#fff;padding:13px;text-align:center;font-weight:700;font-size:13.5px';
+  bar.textContent = 'فيه نسخة جديدة من اللوحة — بيتم التحديث تلقائيًا خلال ثوانٍ…';
+  document.body.appendChild(bar);
+  setTimeout(function(){ location.replace(location.pathname + '?v=' + Date.now()); }, 3000);
 }
 document.getElementById('updBtn').addEventListener('click', function(){
   location.href = location.pathname + '?u=' + Date.now();
