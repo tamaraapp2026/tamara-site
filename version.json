@@ -1,11 +1,11 @@
 {
   "app": {
-    "versionCode": 19,
-    "versionName": "1.18",
+    "versionCode": 20,
+    "versionName": "1.19",
     "url": "https://tamaraapp2026.github.io/tamara-site/Tamara-Driver.apk",
     "minVersionCode": 12,
-    "publishedAt": "2026-12-07T13:27:00+02:00",
-    "notes": "إصلاح الفقاعة العائمة: خدمة أمامية + إشعار دائم + رجوع بعد الريستارت + استثناء البطارية والتشغيل التلقائي"
+    "publishedAt": "2026-12-07T13:41:00+02:00",
+    "notes": "أرقام عربية في كل المبالغ والعدادات والمواعيد + فاصلة عشرية عربية"
   },
   "dash": {
     "build": "2026-12-07.13",

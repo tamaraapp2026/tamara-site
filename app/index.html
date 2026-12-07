@@ -398,8 +398,8 @@ const S = {driver:null, token:null, orders:{}, tab:'new', view:'orders', cur:nul
   balance:null, seenOrders:{}, seenInit:false, lastShift:null};
 const $ = s => document.querySelector(s);
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const hm = m => { m = +m || 0; return String(Math.floor(m/60)).padStart(2,'0') + ':' + String(m%60).padStart(2,'0'); };
-const money = n => (Math.round(Number(n)||0)).toLocaleString('en-US');
+const hm = m => { m = +m || 0; return arNum(String(Math.floor(m/60)).padStart(2,'0') + ':' + String(m%60).padStart(2,'0')); };
+const money = n => arNum((Math.round(Number(n)||0)).toLocaleString('en-US'));
 const now = () => Date.now();
 const dayKey = ts => new Date(ts).toLocaleDateString('en-CA');
 const todayKey = () => dayKey(now());
@@ -1571,7 +1571,7 @@ function dlShow(){
   sh.classList.remove('hide');
 }
 function dlMB(b){ return (b / 1048576).toFixed(1); }
-function arNum(v){ var t = String(v); if(lang() === 'en') return t; return t.replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+function arNum(v){ var t = String(v); if(lang() === 'en') return t; return t.replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }).replace(/\./g,'٫').replace(/,/g,'٬'); }
 window.__apkProgress = function(done, total){
   const f = document.getElementById('dlFill'); if(!f) return;
   const tr = document.getElementById('dlTrack');
