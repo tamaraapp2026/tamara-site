@@ -423,6 +423,7 @@ const EN={"رقم الموبايل": "Mobile number", "كلمة السر": "Pass
 const FRAG=[["طلب #", "Order #"], ["ج.م", "EGP"], ["دقيقة", "min"], ["ساعة", "hr"], ["من: ", "From: "], ["إلى: ", "To: "], ["طلب مسلَّم", "orders delivered"], ["طلب", "order"]];
 
 function lang(){ try{ return localStorage.getItem(LANG_KEY)==='en'?'en':'ar'; }catch(e){ return 'ar'; } }
+function LOC(){ return lang()==='en' ? 'en-GB' : 'ar-EG'; }
 function setLang(l){
   try{ localStorage.setItem(LANG_KEY, l==='en'?'en':'ar'); }catch(e){}
   location.reload();
@@ -553,8 +554,8 @@ function renderAnn(){
   const el = document.getElementById('annList'); if(!el) return;
   const arr = S.anns || [];
   el.innerHTML = arr.length ? arr.map(function(a){
-    const d = new Date(a.at).toLocaleDateString('ar-EG',{day:'numeric',month:'short'});
-    const ex = a.expiresAt ? ' · ينتهي ' + new Date(a.expiresAt).toLocaleDateString('ar-EG',{day:'numeric',month:'short'}) : '';
+    const d = new Date(a.at).toLocaleDateString(LOC(),{day:'numeric',month:'short'});
+    const ex = a.expiresAt ? ' · ينتهي ' + new Date(a.expiresAt).toLocaleDateString(LOC(),{day:'numeric',month:'short'}) : '';
     return '<div class="card" style="padding:14px;margin-bottom:10px">'
       + '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b style="font-size:14px">' + esc(a.title) + '</b>'
       + (a.read ? '' : '<span class="chip new">جديد</span>') + '</div>'
@@ -678,7 +679,7 @@ function prepTxt(o){
   if(o.ready) return 'جاهز للاستلام';
   const e = prepEta(o);
   if(!e) return 'قيد التجهيز';
-  return 'قيد التجهيز · ' + leftTxt(o) + ' (متوقع ' + new Date(e).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}) + ')';
+  return 'قيد التجهيز · ' + leftTxt(o) + ' (متوقع ' + new Date(e).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'}) + ')';
 }
 function chipPrep(o){
   const ready = !!o.ready;
@@ -703,7 +704,7 @@ async function loadOrders(){
   }catch(e){ if(!sessionDead(e)){ /* offline: keep last */ } }
 }
 
-function timeOf(ts){ try{ return new Date(ts).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return ''; } }
+function timeOf(ts){ try{ return new Date(ts).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'}); }catch(e){ return ''; } }
 function renderShiftBar(){
   const el = document.getElementById('shiftBar'); if(!el) return;
   const s = S.shift;
@@ -800,7 +801,7 @@ function render(){
   $('#walList').innerHTML = delivered.slice(0,30).map(o => `
     <div class="wcard">
       <div class="l"><div class="t">#${esc(o.code||'')} · ${esc(o.customer||'')}</div>
-      <div class="d">${o.deliveredAt ? new Date(o.deliveredAt).toLocaleDateString('ar-EG',{day:'numeric',month:'short'}) + ' · ' + new Date(o.deliveredAt).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}) : ''}</div></div>
+      <div class="d">${o.deliveredAt ? new Date(o.deliveredAt).toLocaleDateString(LOC(),{day:'numeric',month:'short'}) + ' · ' + new Date(o.deliveredAt).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'}) : ''}</div></div>
       <div class="r">+${money(o.fee)} ج.م</div>
     </div>`).join('') || '<div class="empty">لا توجد طلبات مسلَّمة بعد</div>';
 
@@ -1149,7 +1150,7 @@ function renderSupport(){
   }
   box.innerHTML = S.supMsgs.map(function(m){
     return '<div class="bub '+(m.sender==='driver'?'me':'them')+'">'+esc(m.body)+
-      '<div class="t">'+new Date(m.at).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})+'</div></div>';
+      '<div class="t">'+new Date(m.at).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'})+'</div></div>';
   }).join('');
   box.scrollTop = box.scrollHeight;
 }
