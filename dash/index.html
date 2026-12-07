@@ -492,7 +492,8 @@ const nrm = x => String(x||'').replace(/\D/g,'').slice(-10);
 const isAdmin = () => !!(S.user && (S.user.role==='admin' || S.user.role==='developer'));
 const $ = s => document.querySelector(s);
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const money = n => (Number(n)||0).toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:2});
+function arNum(v){ var t=String(v); if(lang()==='en') return t; return t.replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d];}).replace(/\./g,'٫').replace(/,/g,'٬'); }
+const money = n => arNum((Number(n)||0).toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:2}));
 const now = () => Date.now();
 const dayKey = ts => new Date(ts).toLocaleDateString('en-CA');
 const todayKey = () => dayKey(now());
@@ -1963,7 +1964,7 @@ try{
 
 /* ===== ساعة القاهرة + تحديث اللوحة ===== */
 const TZ_CAIRO = 'Africa/Cairo';
-const DASH_BUILD = '2026-12-07.14';
+const DASH_BUILD = '2026-12-07.15';
 const VER_URL = 'https://tamaraapp2026.github.io/tamara-site/version.json';
 function cairoNow(){
   const now = new Date(), en = (lang() === 'en'), loc = en ? 'en-GB' : 'ar-EG';
