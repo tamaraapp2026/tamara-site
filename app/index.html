@@ -1021,11 +1021,13 @@ function openDetail(id){
 
 function zoneReason(){
   const z = S.zone || {};
+  const where = z.name ? z.name : 'النطاق المحدد';
   let msg = 'أنت خارج نطاق العمل';
-  if(z.name) msg += ' (' + z.name + ')';
   if(S.loc && z.lat && z.lng){
     const km = distM({lat:S.loc.lat,lng:S.loc.lng},{lat:+z.lat,lng:+z.lng}) / 1000;
-    msg += ' — المسافة بينك وبين مركز النطاق ' + arNum(km.toFixed(km < 10 ? 1 : 0)) + ' كم';
+    msg += ' (' + arNum(km.toFixed(km < 10 ? 1 : 0)) + ' كم من ' + where + ')';
+  } else {
+    msg += ' (' + where + ')';
   }
   return msg + '.';
 }
@@ -1042,7 +1044,7 @@ async function act(status){
   const id = S.cur; if(!id) return;
   if(status === 'rejected' && !confirm('متأكد إنك عايز ترفض الطلب؟ مش هتقدر ترجّعه بعد كده.')) return;
   if(status === 'accepted' && outsideZone()){
-    alert(zoneReason() + ' اقترب من منطقة العمل الأول، وبعدها اضغط «قبول الطلب» تاني.');
+    alert(zoneReason() + ' لازم تكون داخل النطاق علشان تقبل الطلبات — اقترب من منطقة العمل وبعدها اضغط «قبول الطلب» تاني.');
     return;
   }
   if(status === 'picked'){
