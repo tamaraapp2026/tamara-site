@@ -242,7 +242,7 @@ nav svg{width:22px;height:22px}
       <div id="accShifts"></div>
       <div class="note" style="margin:8px 0 16px">تُحدَّد الشفتات من الإدارة فقط.</div>
       <button class="btn ghost" id="logout2">تسجيل الخروج</button>
-      <div class="foot">Tamara App · الإصدار 1.2</div>
+      <div class="foot">Tamara App · الإصدار 1.5</div>
     </div>
     <div id="view-ann" class="hide">
       <div class="sect">إعلانات وتعليمات</div>
@@ -390,6 +390,14 @@ async function loadAnn(){
     }
   }catch(e){}
 }
+function registerPush(tok){
+  if(!tok || !S.token || S.pushTok === tok) return;
+  rpc('driver_register_push', {p_token: S.token, p_device: tok, p_platform: 'android'})
+    .then(function(r){ if(r && r.ok) S.pushTok = tok; })
+    .catch(function(){});
+}
+window.__onPushToken = function(t){ try{ registerPush(t); }catch(e){} };
+
 function pendingCount(){
   const orders = Object.values(S.orders || {}).filter(function(o){
     return o.status === 'new' && (!o.driverId || (S.driver && o.driverId === S.driver.id));
@@ -1091,6 +1099,9 @@ function startApp(){
   setInterval(checkGate, 4000);
   setInterval(loadOrders, 7000);
   setTimeout(function(){ try{ if(window.TamaraNative && window.TamaraNative.askBubble) window.TamaraNative.askBubble(); }catch(e){} }, 5000);
+  setTimeout(function(){
+    try{ if(window.TamaraNative && window.TamaraNative.pushToken){ var t = window.TamaraNative.pushToken(); if(t) registerPush(t); } }catch(e){}
+  }, 3000);
   document.addEventListener('visibilitychange', () => { if(!document.hidden) loadOrders(); });
 }
 
