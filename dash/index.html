@@ -100,6 +100,12 @@ select.sel{font-size:11.5px;font-weight:600;padding:6px 8px;border:1.5px solid v
 #modal{position:fixed;inset:0;background:rgba(10,10,10,.45);display:none;place-items:center;z-index:1000;padding:20px}
 #modal.on{display:grid}
 .sheet{background:#fff;border-radius:20px;width:440px;max-width:100%;max-height:90vh;overflow-y:auto}
+.sheet.wide{width:1180px;max-width:96vw}
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+.pgrid .col{display:flex;flex-direction:column;gap:10px;min-width:0}
+.pgrid .col > *{margin-bottom:0!important}
+@media(max-width:1100px){.pgrid{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){.pgrid{grid-template-columns:1fr}}
 .sheet .sh{padding:18px 20px 0;display:flex;align-items:center}
 .sheet .sh h3{margin:0;font-size:16px;flex:1}
 .sheet .sb{padding:16px 20px 20px}
@@ -1545,6 +1551,7 @@ function driverProfile(id){
   const on = online(d);
   openModal(`<div class="sh"><h3>محفظة ${esc(d.name)}</h3><button class="btn ghost sm" onclick="closeModal()">إغلاق</button></div>
   <div class="sb">
+  <div class="pgrid"><div class="col">
     <div style="background:#0B0B0B;color:#fff;border-radius:16px;padding:18px;margin-bottom:12px">
       <div style="font-size:11.5px;opacity:.6;font-weight:600">إجمالي رسوم التوصيل</div>
       <div style="font-size:30px;font-weight:700;margin:4px 0">${money(fees(delivered))} <span style="font-size:13px;opacity:.7">ج.م</span></div>
@@ -1556,6 +1563,7 @@ function driverProfile(id){
       <div style="border:1px solid var(--line);border-radius:14px;padding:13px"><div style="font-size:11px;color:var(--muted);font-weight:600">كاش محصّل (إجمالي)</div><div style="font-size:19px;font-weight:700;margin-top:4px">${money(cash(delivered))} <span style="font-size:11px;color:var(--muted)">ج.م</span></div></div>
       <div style="border:1px solid var(--line);border-radius:14px;padding:13px"><div style="font-size:11px;color:var(--muted);font-weight:600">الحالة</div><div style="font-size:15px;font-weight:700;margin-top:6px"><span class="dot ${on?'on':''}"></span>${on?'متصل':'غير متصل'}</div></div>
     </div>
+  </div><div class="col">
     <div style="font-size:12px;font-weight:700;color:var(--muted);margin:0 4px 8px">سجل الطلبات المسلَّمة</div>
     <div style="max-height:260px;overflow-y:auto;border:1px solid var(--line);border-radius:14px">
       ${delivered.length ? delivered.map(o=>`<div style="padding:11px 13px;border-bottom:1px solid #F2F2F3;display:flex;justify-content:space-between;gap:8px">
@@ -1564,11 +1572,6 @@ function driverProfile(id){
         <div style="font-size:12.5px;font-weight:700;white-space:nowrap">+${money(o.fee)} ج.م</div>
       </div>`).join('') : '<div class="empty">لا توجد طلبات مسلَّمة بعد</div>'}
     </div>
-    <div class="sect" style="margin:16px 4px 6px;font-size:12px;font-weight:700;color:#8A8A8A">حالة الحساب</div>
-    <div style="display:flex;gap:8px">
-      ${[['active','متصل'],['suspended','معلق'],['blocked','موقوف']].map(([k,t])=>`<button class="btn ${((d.status||'active')===k)?'':'ghost'} sm" data-setstatus="${id}|${k}" style="flex:1">${t}</button>`).join('')}
-    </div>
-    <div class="hint" style="margin:8px 2px 0">متصل: يعمل بشكل طبيعي. معلق: يدخل التطبيق لكن لا يستلم طلبات. موقوف: لا يستطيع تسجيل الدخول.</div>
     <div class="sect" style="margin:16px 4px 6px;font-size:12px;font-weight:700;color:#8A8A8A">وردية اليوم</div>
     <div style="border:1px solid var(--line);border-radius:14px;padding:12px 13px">
       <div style="font-size:13px;font-weight:700">${shiftLine(d.shift)}</div>
@@ -1587,6 +1590,12 @@ function driverProfile(id){
       <input id="setNote_${id}" placeholder="ملاحظة (اختياري)" style="width:100%;margin-top:8px;padding:10px 12px;border:1.5px solid var(--line);border-radius:11px;background:#FAFAFA;box-sizing:border-box">
       <div class="hint" style="margin-top:8px">التسوية بتتسجل باسمك ووقتها، ومينفعش تتعدّل أو تتشال بعد التأكيد. لو فيه تصحيح، سجّل تسوية جديدة.</div>
     </div>
+  </div><div class="col">
+    <div class="sect" style="margin:16px 4px 6px;font-size:12px;font-weight:700;color:#8A8A8A">حالة الحساب</div>
+    <div style="display:flex;gap:8px">
+      ${[['active','متصل'],['suspended','معلق'],['blocked','موقوف']].map(([k,t])=>`<button class="btn ${((d.status||'active')===k)?'':'ghost'} sm" data-setstatus="${id}|${k}" style="flex:1">${t}</button>`).join('')}
+    </div>
+    <div class="hint" style="margin:8px 2px 0">متصل: يعمل بشكل طبيعي. معلق: يدخل التطبيق لكن لا يستلم طلبات. موقوف: لا يستطيع تسجيل الدخول.</div>
     <div class="sect" style="margin:16px 4px 6px;font-size:12px;font-weight:700;color:#8A8A8A">البيانات</div>
     <div style="border:1px solid var(--line);border-radius:14px;overflow:hidden">
       ${[['الاسم بالكامل',d.name],['الرقم القومي',d.nationalId],['رقم الموبايل',d.phone],['رقم موبايل آخر',d.phone2],['نوع المركبة', (d.vehicle === 'غير ذلك' ? (d.vehicleOther || 'غير ذلك') : d.vehicle)]].map(([k,v])=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:10px 13px;border-bottom:1px solid #F2F2F3;font-size:12.5px"><span style="color:#8A8A8A;font-weight:600">${k}</span><b>${esc(v||'—')}</b></div>`).join('')}
@@ -1610,7 +1619,7 @@ function driverProfile(id){
       <button class="btn ghost" data-toggle="${id}">${d.active===false?'تشغيل الحساب':'إيقاف الحساب'}</button>
       <button class="btn danger" data-del-driver="${id}">حذف المندوب</button>
     </div>
-  </div>`);
+  </div></div></div>`, true);
   loadSettle(id);
 }
 
@@ -1714,7 +1723,7 @@ document.addEventListener('click', async (e) => {
 });
 
 /* ---------- modals ---------- */
-function openModal(html){ $('#sheet').innerHTML = html; $('#modal').classList.add('on'); }
+function openModal(html, wide){ $('#sheet').className = 'sheet' + (wide ? ' wide' : ''); $('#sheet').innerHTML = html; $('#modal').classList.add('on'); }
 function closeModal(){ $('#modal').classList.remove('on'); }
 $('#modal').addEventListener('click', e => { if(e.target.id === 'modal') closeModal(); });
 
@@ -1914,7 +1923,7 @@ try{
 
 /* ===== ساعة القاهرة + تحديث اللوحة ===== */
 const TZ_CAIRO = 'Africa/Cairo';
-const DASH_BUILD = '2026-12-07.4';
+const DASH_BUILD = '2026-12-07.5';
 const VER_URL = 'https://tamaraapp2026.github.io/tamara-site/version.json';
 function cairoNow(){
   const now = new Date(), en = (lang() === 'en'), loc = en ? 'en-GB' : 'ar-EG';
