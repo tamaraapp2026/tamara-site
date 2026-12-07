@@ -301,9 +301,17 @@ html[data-theme="dark"] .sw{background:#2A2A2A}
           <a class="go" href="#" id="chGo">افتح</a></div>
       </div>
       <div class="sect">الفقاعة العائمة</div>
-      <div class="rows"><div class="row">
-        <div class="tx"><div class="k">فقاعة فوق التطبيقات</div><div class="v">تظهر عدد الطلبات والرسائل المستنية لما تخرج من التطبيق</div></div>
-        <a class="go" href="#" id="bubbleGo">تشغيل</a></div></div>
+      <div class="rows">
+        <div class="row">
+          <div class="tx"><div class="k">فقاعة فوق التطبيقات</div><div class="v" id="bubbleState">—</div></div>
+          <a class="go" href="#" id="bubbleGo">تشغيل</a></div>
+        <div class="row">
+          <div class="tx"><div class="k">تشغيل بدون قيود البطارية</div><div class="v" id="battState">—</div></div>
+          <a class="go" href="#" id="battGo">فتح</a></div>
+        <div class="row">
+          <div class="tx"><div class="k">التشغيل التلقائي بعد الريستارت</div><div class="v">على شاومي وأوبو وفيفو لازم تسمح لتمارا تبدأ لوحدها</div></div>
+          <a class="go" href="#" id="autoGo">فتح</a></div>
+      </div>
       <div class="sect">حالة الحساب</div>
       <div class="rows"><div class="row">
         <div class="tx"><div class="k">الحالة الحالية</div><div class="v" id="accStatus">—</div></div></div></div>
@@ -866,6 +874,7 @@ function render(){
     </div>`).join('') || '<div class="empty">لا توجد طلبات مسلَّمة بعد</div>';
 
   if(document.getElementById('myData')) loadMyData(false);
+  if(document.getElementById('bubbleState')) renderBubbleState();
   $('#accName').textContent = S.driver.name;
   $('#accUser').textContent = S.driver.phone || S.driver.username || '—';
   const ast = document.getElementById('accStatus');
@@ -1652,12 +1661,40 @@ document.getElementById('chGo').addEventListener('click', function(e){
     }
   }catch(err){}
 });
+function renderBubbleState(){
+  const st = document.getElementById('bubbleState'), bt = document.getElementById('battState');
+  const go = document.getElementById('bubbleGo');
+  if(!st) return;
+  const N = window.TamaraNative;
+  if(!N || !N.bubbleAllowed){ st.textContent = 'متاحة في تطبيق الأندرويد بس'; if(bt) bt.textContent = '—'; return; }
+  let on = false, ok = false, bat = true;
+  try{ ok = !!N.bubbleAllowed(); }catch(e){}
+  try{ on = !!(N.bubbleOn && N.bubbleOn()); }catch(e){}
+  try{ if(N.batteryOk) bat = !!N.batteryOk(); }catch(e){}
+  st.textContent = !ok ? 'مقفولة — اسمح لتمارا تظهر فوق التطبيقات التانية' : (on ? 'مفعّلة' : 'مقفولة');
+  st.style.color = (ok && on) ? '#0E7F3D' : '#C0392B';
+  if(go) go.textContent = (ok && on) ? 'إيقاف' : 'تشغيل';
+  if(bt){ bt.textContent = bat ? 'مسموح ✓' : 'مقفول — لازم تسمح'; bt.style.color = bat ? '#0E7F3D' : '#C0392B'; }
+}
 document.getElementById('bubbleGo').addEventListener('click', function(e){
   e.preventDefault();
   try{
-    if(window.TamaraNative && window.TamaraNative.openBubbleSettings) window.TamaraNative.openBubbleSettings();
-    else alert('الفقاعة متاحة في تطبيق الأندرويد بس.');
+    const N = window.TamaraNative;
+    if(!N || !N.bubbleAllowed){ alert('الفقاعة متاحة في تطبيق الأندرويد بس.'); return; }
+    if(!N.bubbleAllowed()){ if(N.openBubbleSettings) N.openBubbleSettings(); return; }
+    let on = false; try{ on = !!(N.bubbleOn && N.bubbleOn()); }catch(err){}
+    if(on){ if(N.stopBubble) N.stopBubble(); }
+    else { if(N.startBubble) N.startBubble(); }
+    setTimeout(renderBubbleState, 600);
   }catch(err){ alert('الفقاعة متاحة في تطبيق الأندرويد بس.'); }
+});
+document.getElementById('battGo').addEventListener('click', function(e){
+  e.preventDefault();
+  try{ if(window.TamaraNative && window.TamaraNative.askBattery) window.TamaraNative.askBattery(); else alert('ده بيشتغل في تطبيق الأندرويد بس.'); }catch(err){}
+});
+document.getElementById('autoGo').addEventListener('click', function(e){
+  e.preventDefault();
+  try{ if(window.TamaraNative && window.TamaraNative.askAutostart) window.TamaraNative.askAutostart(); else alert('ده بيشتغل في تطبيق الأندرويد بس.'); }catch(err){}
 });
 document.getElementById('chatSend').addEventListener('click', sendSupport);
 document.getElementById('chatMsg').addEventListener('keydown', e => { if(e.key === 'Enter') sendSupport(); });
