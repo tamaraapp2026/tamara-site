@@ -1536,11 +1536,14 @@ function refreshView(){
   if(navigator.onLine === false){ toast('مفيش اتصال'); return; }
   b.classList.add('spin');
   const stop = function(){ b.classList.remove('spin'); };
-  const jobs = [Promise.resolve(loadOrders()), Promise.resolve(loadConfig())];
-  if(S.view === 'support') jobs.push(Promise.resolve(loadSupport()));
-  if(S.view === 'account') jobs.push(new Promise(function(res){ loadMyData(true); setTimeout(res, 900); }));
-  if(S.view === 'ann') jobs.push(Promise.resolve(loadAnn()));
-  let failed = false;
+  const jobs = [];
+  let failed0 = false;
+  const safeJob = function(fn){ try{ jobs.push(Promise.resolve(fn())); }catch(e){ bootErr('refresh',e); failed0 = true; } };
+  safeJob(loadOrders); safeJob(loadConfig);
+  if(S.view === 'support') safeJob(loadSupport);
+  if(S.view === 'account') safeJob(function(){ return new Promise(function(res){ loadMyData(true); setTimeout(res, 900); }); });
+  if(S.view === 'ann') safeJob(loadAnn);
+  let failed = failed0;
   Promise.all(jobs.map(function(p){ return p.catch(function(){ failed = true; }); })).then(function(){
     stop();
     if(failed || navigator.onLine === false) toast('مفيش اتصال');
@@ -1549,26 +1552,48 @@ function refreshView(){
   setTimeout(stop, 9000);
 }
 /* ============ boot ============ */
-function startApp(){
+function smOn(){ try{ return localStorage.getItem('tamara_safe')==='1'; }catch(e){ return false; } }
+function smSet(v){ try{ localStorage.setItem('tamara_safe', v?'1':'0'); }catch(e){} }
+function bootErr(where,e){
+  var msg = where + ': ' + ((e && (e.stack || e.message)) || e);
+  window.__bootErrs = (window.__bootErrs||[]).concat([msg]);
+  try{ if(typeof rpc==='function') rpc('log_error',{p_token:S.token||null,p_scope:'boot',p_message:String(msg).slice(0,350)}).catch(function(){}); }catch(x){}
+}
+function showSafe(e){
+  try{
+    var box=document.getElementById('safeBox'); if(!box) return;
+    var t=document.getElementById('safeTxt');
+    var txt = (window.__bootErrs||[]).join('\n') || String((e&&(e.message||e))||'');
+    if(t && txt){ t.textContent = txt.slice(0,900); t.style.display='block'; }
+    box.style.display='block';
+    var l=document.getElementById('login'), a=document.getElementById('app');
+    if(l) l.style.display='none'; if(a) a.style.display='none';
+  }catch(x){}
+}
+function step(name,fn){ try{ fn(); }catch(e){ bootErr(name,e); } }
+function startApp(sm){
   $('#login').style.display = 'none';
   $('#app').style.display = 'flex';
-  $('#who').textContent = S.driver.name;
-  render();
-  loadOrders();
-  startLocation();
-  loadConfig();
-  loadSupport();
-  setInterval(loadSupport, 8000);
-  setInterval(loadConfig, 20000);
-  checkGate();
-  setInterval(checkGate, 4000);
-  setInterval(loadOrders, 7000);
-  setTimeout(function(){ try{ if(window.TamaraNative && window.TamaraNative.askBubble) window.TamaraNative.askBubble(); }catch(e){} }, 5000);
-  applySoundLabel();
-  setTimeout(function(){
+  $('#who').textContent = (S.driver && S.driver.name) || '';
+  step('render', render);
+  step('loadOrders', loadOrders);
+  if(!sm) step('startLocation', startLocation);
+  step('loadConfig', loadConfig);
+  step('loadSupport', loadSupport);
+  step('intervals', function(){
+    setInterval(loadSupport, 8000);
+    setInterval(loadConfig, 20000);
+    setInterval(loadOrders, 7000);
+  });
+  step('gate', checkGate);
+  if(!sm) step('gateTimer', function(){ setInterval(checkGate, 4000); });
+  if(!sm) setTimeout(function(){ try{ if(window.TamaraNative && window.TamaraNative.askBubble) window.TamaraNative.askBubble(); }catch(e){} }, 5000);
+  step('soundLabel', applySoundLabel);
+  if(!sm) setTimeout(function(){
     try{ if(window.TamaraNative && window.TamaraNative.pushToken){ var t = window.TamaraNative.pushToken(); if(t) registerPush(t); } }catch(e){}
   }, 3000);
-  document.addEventListener('visibilitychange', () => { if(!document.hidden) loadOrders(); });
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden){ step('vis.orders', loadOrders); } });
+  if(sm) setTimeout(function(){ try{ toast('وضع آمن — بعض الميزات مقفولة'); }catch(e){} }, 1200);
 }
 
 function logout(){
@@ -1636,7 +1661,7 @@ document.addEventListener('click', (e) => {
 $('#loginBtn').addEventListener('click', login);
 $('#p').addEventListener('keydown', e => { if(e.key === 'Enter') login(); });
 $('#u').addEventListener('keydown', e => { if(e.key === 'Enter') $('#p').focus(); });
-$('#refBtn').addEventListener('click', refreshView);
+$('#refBtn').addEventListener('click', function(){ try{ refreshView(); }catch(e){ bootErr('refBtn', e); } });
 $('#logoutBtn').addEventListener('click', logout);
 $('#logout2').addEventListener('click', logout);
 $('#closeDetail').addEventListener('click', () => $('#detail').classList.remove('on'));
@@ -1954,11 +1979,50 @@ document.getElementById('chatSend').addEventListener('click', sendSupport);
 document.getElementById('chatMsg').addEventListener('keydown', e => { if(e.key === 'Enter') sendSupport(); });
 
 (function boot(){
-  const s = readSession();
-  if(s && s.id && s.token){ S.driver = s; S.token = s.token; startApp(); }
+  var tries = 0;
+  try{ tries = parseInt(localStorage.getItem('tamara_boot') || '0', 10) || 0; }catch(e){}
+  tries++;
+  try{ localStorage.setItem('tamara_boot', String(tries)); }catch(e){}
+  var sm = tries > 2 || smOn();
+  if(sm) smSet(true);
+  try{
+    const s = readSession();
+    if(s && s.id && s.token){ S.driver = s; S.token = s.token; startApp(sm); }
+  }catch(e){ bootErr('boot', e); showSafe(e); }
+  setTimeout(function(){
+    try{
+      var app = document.getElementById('app');
+      if(app && app.style.display !== 'none' && !(window.__bootErrs && window.__bootErrs.length)){
+        localStorage.setItem('tamara_boot','0'); smSet(false);
+      }
+    }catch(e){}
+  }, 6000);
 })();
+document.getElementById('safeRetry').addEventListener('click', function(){ location.reload(); });
+document.getElementById('safeFix').addEventListener('click', function(){
+  try{ clearSession(); }catch(e){}
+  try{ localStorage.removeItem('tamara_boot'); localStorage.removeItem('tamara_safe'); }catch(e){}
+  try{ if(window.TamaraNative && TamaraNative.clearCrash) TamaraNative.clearCrash(); }catch(e){}
+  location.reload();
+});
+document.getElementById('safeSend').addEventListener('click', function(){
+  try{ if(window.TamaraNative && TamaraNative.shareCrash) TamaraNative.shareCrash(); else alert('ده بيشتغل في تطبيق الأندرويد بس.'); }catch(e){}
+});
+window.addEventListener('error', function(ev){ bootErr('window', ev.error || ev.message); });
 </script>
 
+<div id="safeBox" style="display:none;position:fixed;inset:0;z-index:99999;background:#0B0B0B;color:#fff;padding:26px;overflow:auto">
+  <div style="max-width:420px;margin:6vh auto 0;text-align:center">
+    <div style="font-weight:800;font-size:22px;letter-spacing:5px">TAMARA</div>
+    <div style="margin-top:10px;width:44px;height:3px;border-radius:3px;background:#C9A227;margin-inline:auto"></div>
+    <div style="margin-top:22px;font-size:16px;font-weight:800">التطبيق احتاج يتظبط</div>
+    <div style="margin-top:8px;font-size:13px;line-height:1.9;color:#BDB7AA">حصل خطأ وقت التشغيل. جرّب «حاول تاني»، ولو رجع تاني اضغط «إصلاح ومسح البيانات» وبعدها ادخل ببياناتك.</div>
+    <div id="safeTxt" style="margin-top:14px;font-size:11px;line-height:1.7;color:#8E887C;word-break:break-all;text-align:start;background:#151310;border-radius:12px;padding:12px;display:none"></div>
+    <button class="btn blue" id="safeRetry" style="margin-top:18px;width:100%">حاول تاني</button>
+    <button class="btn ghost" id="safeFix" style="margin-top:10px;width:100%">إصلاح ومسح البيانات</button>
+    <button class="btn ghost" id="safeSend" style="margin-top:10px;width:100%">إرسال تفاصيل العطل</button>
+  </div>
+</div>
 <div id="gate">
   <div class="gatebox">
     <div class="gwm">TAMARA</div>
