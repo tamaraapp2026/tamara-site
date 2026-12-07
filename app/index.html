@@ -1228,16 +1228,8 @@ async function onPhoto(e){
   const id = S.cur; if(!id) return;
   try{
     const data = await shrinkImg(f, 900, 0.6);
-    const blob = await (await fetch(data)).blob();
-    const path = id + '/' + Date.now() + '-' + Math.random().toString(36).slice(2,8) + '.jpg';
-    const up = await fetch(SB_URL + '/storage/v1/object/order-photos/' + path, {
-      method:'POST',
-      headers: {'apikey':SB_KEY, 'Authorization':'Bearer '+SB_KEY, 'Content-Type':'image/jpeg', 'x-upsert':'true'},
-      body: blob
-    });
-    if(!up.ok) throw {code:'UPLOAD', message:'storage '+up.status};
-    const url = SB_URL + '/storage/v1/object/public/order-photos/' + path;
-    await rpc('driver_set_photo', {p_token:S.token, p_order:id, p_data:url});
+    /* الصورة بتتحفظ جوه قاعدة البيانات (data URL) — مفيش بكت عام خالص */
+    await rpc('driver_set_photo', {p_token:S.token, p_order:id, p_data:data});
     S.orders[id] = Object.assign({}, S.orders[id], {hasPhoto:true});
     openDetail(id);
   }catch(err){
