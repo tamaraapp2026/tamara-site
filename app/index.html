@@ -312,6 +312,16 @@ html[data-theme="dark"] .sw{background:#2A2A2A}
           <div class="tx"><div class="k">التشغيل التلقائي بعد الريستارت</div><div class="v">على شاومي وأوبو وفيفو لازم تسمح لتمارا تبدأ لوحدها</div></div>
           <a class="go" href="#" id="autoGo">فتح</a></div>
       </div>
+      <div id="crashBox" style="display:none">
+        <div class="sect">آخر خطأ في التطبيق</div>
+        <div class="rows">
+          <div class="row"><div class="tx"><div class="k">تفاصيل</div><div class="v" id="crashTxt" style="font-size:11px;word-break:break-all">—</div></div></div>
+          <div class="row"><div class="tx"><div class="k">إرسال تقرير الخطأ للإدارة</div><div class="v">بيتبعت كنص فيه نوع الموبايل وإصدار أندرويد والخطأ</div></div>
+            <a class="go" href="#" id="crashSend">إرسال</a></div>
+          <div class="row"><div class="tx"><div class="k">مسح السجل</div><div class="v">بعد ما تبعته</div></div>
+            <a class="go" href="#" id="crashClear">مسح</a></div>
+        </div>
+      </div>
       <div class="sect">حالة الحساب</div>
       <div class="rows"><div class="row">
         <div class="tx"><div class="k">الحالة الحالية</div><div class="v" id="accStatus">—</div></div></div></div>
@@ -1675,6 +1685,7 @@ function renderBubbleState(){
   st.style.color = (ok && on) ? '#0E7F3D' : '#C0392B';
   if(go) go.textContent = (ok && on) ? 'إيقاف' : 'تشغيل';
   if(bt){ bt.textContent = bat ? 'مسموح ✓' : 'مقفول — لازم تسمح'; bt.style.color = bat ? '#0E7F3D' : '#C0392B'; }
+  try{ renderCrash(); }catch(e){}
 }
 document.getElementById('bubbleGo').addEventListener('click', function(e){
   e.preventDefault();
@@ -1695,6 +1706,27 @@ document.getElementById('battGo').addEventListener('click', function(e){
 document.getElementById('autoGo').addEventListener('click', function(e){
   e.preventDefault();
   try{ if(window.TamaraNative && window.TamaraNative.askAutostart) window.TamaraNative.askAutostart(); else alert('ده بيشتغل في تطبيق الأندرويد بس.'); }catch(err){}
+});
+function renderCrash(){
+  var box = document.getElementById('crashBox'); if(!box) return;
+  try{
+    var N = window.TamaraNative;
+    var log = (N && N.lastCrash) ? String(N.lastCrash() || '') : '';
+    if(log){
+      box.style.display = '';
+      var first = log.split('\n')[0];
+      document.getElementById('crashTxt').textContent = first;
+    } else { box.style.display = 'none'; }
+  }catch(e){ box.style.display = 'none'; }
+}
+document.getElementById('crashSend').addEventListener('click', function(e){
+  e.preventDefault();
+  try{ if(window.TamaraNative && window.TamaraNative.shareCrash) window.TamaraNative.shareCrash(); }catch(err){}
+});
+document.getElementById('crashClear').addEventListener('click', function(e){
+  e.preventDefault();
+  try{ if(window.TamaraNative && window.TamaraNative.clearCrash) window.TamaraNative.clearCrash(); }catch(err){}
+  document.getElementById('crashBox').style.display = 'none';
 });
 document.getElementById('chatSend').addEventListener('click', sendSupport);
 document.getElementById('chatMsg').addEventListener('keydown', e => { if(e.key === 'Enter') sendSupport(); });
