@@ -2009,16 +2009,21 @@ document.getElementById('chatMsg').addEventListener('keydown', e => { if(e.key =
     }catch(e){}
   }, 6000);
 })();
-document.getElementById('safeRetry').addEventListener('click', function(){ location.reload(); });
-document.getElementById('safeFix').addEventListener('click', function(){
-  try{ clearSession(); }catch(e){}
-  try{ localStorage.removeItem('tamara_boot'); localStorage.removeItem('tamara_safe'); }catch(e){}
-  try{ if(window.TamaraNative && TamaraNative.clearCrash) TamaraNative.clearCrash(); }catch(e){}
-  location.reload();
-});
-document.getElementById('safeSend').addEventListener('click', function(){
-  try{ if(window.TamaraNative && TamaraNative.shareCrash) TamaraNative.shareCrash(); else alert('ده بيشتغل في تطبيق الأندرويد بس.'); }catch(e){}
-});
+function wireSafeBox(){
+  var r = document.getElementById('safeRetry');
+  if(!r) return;
+  r.addEventListener('click', function(){ location.reload(); });
+  document.getElementById('safeFix').addEventListener('click', function(){
+    try{ clearSession(); }catch(e){}
+    try{ localStorage.removeItem('tamara_boot'); localStorage.removeItem('tamara_safe'); }catch(e){}
+    try{ if(window.TamaraNative && TamaraNative.clearCrash) TamaraNative.clearCrash(); }catch(e){}
+    location.reload();
+  });
+  document.getElementById('safeSend').addEventListener('click', function(){
+    try{ if(window.TamaraNative && TamaraNative.shareCrash) TamaraNative.shareCrash(); else alert('ده بيشتغل في تطبيق الأندرويد بس.'); }catch(e){}
+  });
+}
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wireSafeBox); else wireSafeBox();
 window.addEventListener('error', function(ev){ bootErr('window', ev.error || ev.message); });
 </script>
 

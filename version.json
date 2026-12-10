@@ -1,13 +1,13 @@
 {
   "app": {
-    "versionCode": 31,
-    "versionName": "1.30",
+    "versionCode": 32,
+    "versionName": "1.31",
     "url": "https://tamaraapp2026.github.io/tamara-site/Tamara-Driver.apk",
     "minVersionCode": 12,
-    "publishedAt": "2026-12-10T20:30:35+02:00",
-    "md5": "c574fbe429c613e1084f5d24fc58c9c2",
-    "bytes": 2490373,
-    "notes": "تحديث أسرع: فحص نسخة جديدة كل دقيقتين بدل ١٠، والإعلانات تتحدّث وهي مفتوحة، والإعدادات كل ١٠ ثوانٍ"
+    "publishedAt": "2026-12-10T20:32:42+02:00",
+    "md5": "9f11905a5f2f9ca79036df9dc8b8bf24",
+    "bytes": 2490420,
+    "notes": "1.31: تصليح أزرار الوضع الآمن (إعادة المحاولة/الإصلاح/إرسال العطل) + التحديث الأسرع"
   },
   "dash": {
     "build": "2026-12-10.26",
