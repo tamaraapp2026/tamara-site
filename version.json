@@ -2,17 +2,17 @@
   "app": {
     "versionCode": 42,
     "versionName": "1.39",
-    "url": "https://tamaraapp2026.github.io/tamara-site/Tamara-Driver.apk",
+    "url": "https://tamaraapp2026.github.io/tamara-site/Tamara-Driver-1.39-vc42.apk",
     "minVersionCode": 12,
-    "publishedAt": "2026-12-11T00:12:27+02:00",
+    "publishedAt": "2026-12-11T00:12:51+02:00",
     "md5": "83536dbc80cc04570564c96dcb1f3bf8",
     "bytes": 3482427,
-    "notes": "أرقام التابات أكبر وأسود في التطبيق والبورد"
+    "notes": "أرقام التابات بقت أكبر وباللون الأسود في تطبيق المندوب"
   },
   "dash": {
-    "build": "2026-12-11.29",
-    "bytes": 184908,
-    "publishedAt": "2026-12-11T00:03:34+02:00",
-    "notes": "زرار تصوير الأوردر في الإعدادات (مفعّل/موقوف) بيتحكم في تطبيق المندوب"
+    "build": "2026-12-11.30",
+    "bytes": 185063,
+    "publishedAt": "2026-12-11T00:12:51+02:00",
+    "notes": "أرقام التابات في البورد بقت أكبر وباللون الأسود"
   }
 }
