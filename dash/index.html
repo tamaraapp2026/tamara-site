@@ -270,6 +270,17 @@ header .btn.ghost:hover{background:rgba(255,255,255,.16)}
 #login .err{margin-top:12px}
 @media (max-width: 900px){ #login{grid-template-columns:1fr} #login .hero{display:none} #login .box{padding:32px 22px} }
 
+
+/* ===== phone layout: keep everything inside the screen width (must stay last) ===== */
+@media (max-width:760px){
+  header{height:auto!important;min-height:56px!important;flex-wrap:wrap!important;padding:8px 12px!important;gap:6px 8px!important}
+  header .sp{display:none!important}
+  header .tag{display:none!important}
+  #clockTop{display:none!important}
+  #whoTxt{display:none!important}
+  .tabsbar{margin-top:4px}
+  .tabsbar .tb{padding:8px 12px;font-size:12px}
+}
 </style>
 </head>
 <body>
@@ -2174,7 +2185,7 @@ try{
 
 /* ===== ساعة القاهرة + تحديث اللوحة ===== */
 const TZ_CAIRO = 'Africa/Cairo';
-const DASH_BUILD = '2026-12-10.24';
+const DASH_BUILD = '2026-12-10.25';
 const VER_URL = 'https://tamaraapp2026.github.io/tamara-site/version.json';
 function cairoNow(){
   const now = new Date(), en = (lang() === 'en'), loc = en ? 'en-GB' : 'ar-EG';
