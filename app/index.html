@@ -1570,20 +1570,31 @@ function showSafe(e){
     if(l) l.style.display='none'; if(a) a.style.display='none';
   }catch(x){}
 }
+let VER_REPORTED = 0;
+function reportVersion(){
+  if(VER_REPORTED) return; VER_REPORTED = 1;
+  try{
+    if(!nativeApp()) return;
+    var ua = (navigator.userAgent.match(/Android [0-9.]+/) || [''])[0];
+    rpc('log_error',{p_token:S.token||null,p_scope:'app_version',p_message:(APP_VN||'?')+'|'+(APP_VC||0)+'|'+ua}).catch(function(){});
+  }catch(e){}
+}
 function step(name,fn){ try{ fn(); }catch(e){ bootErr(name,e); } }
 function startApp(sm){
   $('#login').style.display = 'none';
   $('#app').style.display = 'flex';
   $('#who').textContent = (S.driver && S.driver.name) || '';
   step('render', render);
+  step('ver', reportVersion);
   step('loadOrders', loadOrders);
   if(!sm) step('startLocation', startLocation);
   step('loadConfig', loadConfig);
   step('loadSupport', loadSupport);
   step('intervals', function(){
     setInterval(loadSupport, 8000);
-    setInterval(loadConfig, 20000);
+    setInterval(loadConfig, 10000);
     setInterval(loadOrders, 7000);
+    setInterval(function(){ if(S.view === 'ann') loadAnn(); }, 15000);
   });
   step('gate', checkGate);
   if(!sm) step('gateTimer', function(){ setInterval(checkGate, 4000); });
@@ -1892,7 +1903,7 @@ tickClock();
 setInterval(tickClock, 15000);
 renderUpdate();
 checkUpdate();
-setInterval(checkUpdate, 600000);
+setInterval(checkUpdate, 120000);
 
 applyLang();
 document.getElementById('langGo').addEventListener('click', function(e){
