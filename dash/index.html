@@ -1242,10 +1242,10 @@ function renderExtensions(){
   const arr = S.exts || [];
   if(!arr.length){ el.innerHTML = '<div class="hint" style="margin-bottom:12px">لا توجد طلبات مد شفت أو استراحة في انتظار الموافقة.</div>'; return; }
   el.innerHTML = '<div style="border:1px solid #FDE3C0;background:#FFF7ED;border-radius:14px;padding:12px 14px;margin-bottom:14px">'
-    + '<div style="font-size:12.5px;font-weight:700;color:#92400E;margin-bottom:8px">طلبات في انتظار الموافقة (' + arr.length + ')</div>'
+    + '<div style="font-size:12.5px;font-weight:700;color:#92400E;margin-bottom:8px">طلبات في انتظار الموافقة (' + arNum(arr.length) + ')</div>'
     + arr.map(function(x){
         const t = new Date(x.requestedAt).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'});
-        const kind = x.kind === 'break' ? ('استراحة ' + x.minutes + ' دقيقة') : ('مد شفت ' + x.minutes + ' دقيقة');
+        const kind = x.kind === 'break' ? ('استراحة ' + arNum(x.minutes) + ' دقيقة') : ('مد شفت ' + arNum(x.minutes) + ' دقيقة');
         return '<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #FBE3C2">'
           + '<div style="flex:1;font-size:12.5px"><b>' + esc(x.name) + '</b> — ' + kind + ' <span style="color:#9A7B4F">(' + t + ')</span></div>'
           + '<button class="btn green sm" data-extok="' + x.id + '">موافق</button>'
@@ -1256,7 +1256,7 @@ function renderExtensions(){
 }
 function stateTxt(st){
   const m = {on:'على الشفت', break:'استراحة', ended:'انتهى', missed:'ما بدأش', ready:'جاهز', late:'متأخر', early:'بدري'};
-  if(!st || st === 'off' || !m[st]) return '<span style="color:#C4C4C4">مفيش شفت</span>';
+  if(!st || st === 'off' || !m[st]) return '<span style="color:#8A8A8A">مفيش شفت</span>';
   return '<b>' + m[st] + '</b>';
 }
 function reqBadge(){
@@ -1282,7 +1282,7 @@ function renderShifts(){
     }
   }
   const hint = document.getElementById('shiftHint');
-  if(hint) hint.textContent = arr.length + ' مندوب · ' + Object.keys(sh).length + ' مندوب له شفتات محددة';
+  if(hint) hint.textContent = arNum(arr.length) + ' مندوب · ' + arNum(Object.keys(sh).length) + ' مندوب له شفتات محددة';
   el.innerHTML = arr.length ? '<table class="tbl"><thead><tr><th>المندوب</th>' + DAYN.map(function(d){ return '<th style="text-align:center">'+d+'</th>'; }).join('') + '<th>الحالة</th></tr></thead><tbody>' +
     arr.map(function(d){
       const mine = sh[d.id] || {};
@@ -2224,7 +2224,7 @@ try{
 
 /* ===== ساعة القاهرة + تحديث اللوحة ===== */
 const TZ_CAIRO = 'Africa/Cairo';
-const DASH_BUILD = '2026-12-10.27';
+const DASH_BUILD = '2026-12-10.28';
 const VER_URL = 'https://tamaraapp2026.github.io/tamara-site/version.json';
 function cairoNow(){
   const now = new Date(), en = (lang() === 'en'), loc = en ? 'en-GB' : 'ar-EG';
