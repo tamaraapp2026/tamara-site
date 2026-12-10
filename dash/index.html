@@ -1953,12 +1953,12 @@ async function delShop(id){
   catch(err){ alert(errText(err)); }
 }
 function itemRow(sid, i){
-  return '<div style="display:flex;gap:6px;align-items:center;border-bottom:1px solid #F7F7F8;padding:8px 0;flex-wrap:wrap">'
-    + '<input data-itemname="' + esc(i.id) + '" value="' + esc(i.name) + '" style="flex:2;min-width:120px;padding:8px 10px;border:1.5px solid var(--line);border-radius:9px">'
-    + '<input data-itemprice="' + esc(i.id) + '" value="' + esc(i.price == null ? 0 : i.price) + '" inputmode="numeric" dir="ltr" style="width:82px;padding:8px 10px;border:1.5px solid var(--line);border-radius:9px">'
-    + '<button class="btn ghost sm" data-itemsave="' + esc(i.id) + '" data-shop="' + esc(sid) + '">حفظ</button>'
-    + '<button class="btn ghost sm" data-itemavail="' + esc(i.id) + '|' + (i.available ? '0' : '1') + '">' + (i.available ? 'متاح' : 'موقوف') + '</button>'
-    + '<button class="btn danger sm" data-itemdel="' + esc(i.id) + '">حذف</button>'
+  return '<div style="display:flex;gap:5px;align-items:center;border-bottom:1px solid #F7F7F8;padding:7px 0;flex-wrap:nowrap">'
+    + '<input data-itemname="' + esc(i.id) + '" value="' + esc(i.name) + '" style="flex:1 1 auto;min-width:0;padding:8px 9px;border:1.5px solid var(--line);border-radius:9px;font-size:12.5px">'
+    + '<input data-itemprice="' + esc(i.id) + '" value="' + esc(i.price == null ? 0 : i.price) + '" inputmode="numeric" dir="ltr" style="flex:0 0 auto;width:62px;padding:8px 6px;text-align:center;border:1.5px solid var(--line);border-radius:9px;font-size:12.5px">'
+    + '<button class="btn ghost sm" data-itemsave="' + esc(i.id) + '" data-shop="' + esc(sid) + '" style="flex:0 0 auto;padding:7px 9px;font-size:11px">حفظ</button>'
+    + '<button class="btn ghost sm" data-itemavail="' + esc(i.id) + '|' + (i.available ? '0' : '1') + '" style="flex:0 0 auto;padding:7px 9px;font-size:11px">' + (i.available ? 'متاح' : 'موقوف') + '</button>'
+    + '<button class="btn danger sm" data-itemdel="' + esc(i.id) + '" style="flex:0 0 auto;padding:7px 9px;font-size:11px">حذف</button>'
     + '</div>';
 }
 function shopMenu(id){
@@ -1977,6 +1977,7 @@ function shopMenu(id){
     + '</div>'
     + '<div class="hint">الصنف الموقوف يظهر في لوحة التحكم فقط، ولا يظهر للعملاء في تطبيق المطاعم.</div>'
     + '</div>');
+  const sh = document.getElementById('sheet'); if(sh) sh.style.width = '560px';
 }
 async function addItem(sid){
   const g = function(k){ const el = document.getElementById(k); return el ? String(el.value || '').trim() : ''; };
@@ -2300,7 +2301,7 @@ function collapseProfile(scope){
   });
 }
 function openModal(html, wide){ $('#sheet').className = 'sheet' + (wide ? ' wide' : ''); $('#sheet').innerHTML = html; $('#modal').classList.add('on'); }
-function closeModal(){ $('#modal').classList.remove('on'); }
+function closeModal(){ $('#modal').classList.remove('on'); const sh = document.getElementById('sheet'); if(sh) sh.style.width = ''; }
 $('#modal').addEventListener('click', e => { if(e.target.id === 'modal') closeModal(); });
 
 async function geocode(addr){
@@ -2529,7 +2530,7 @@ try{
 
 /* ===== ساعة القاهرة + تحديث اللوحة ===== */
 const TZ_CAIRO = 'Africa/Cairo';
-const DASH_BUILD = '2026-12-11.32';
+const DASH_BUILD = '2026-12-11.33';
 const VER_URL = 'https://tamaraapp2026.github.io/tamara-site/version.json';
 function cairoNow(){
   const now = new Date(), en = (lang() === 'en'), loc = en ? 'en-GB' : 'ar-EG';
