@@ -1731,6 +1731,8 @@ async function saveAnn(id){
   try{
     S.anns = await rpc('staff_announcement_save', {p_token:S.token, p: body});
     closeModal(); renderAnn(); refresh();
+    dtoast(pub ? 'تم حفظ الإعلان — ظاهر للمندوبين الآن' : 'تم حفظ الإعلان — غير منشور');
+    const first = document.querySelector('#annList > div'); if(first && first.scrollIntoView) first.scrollIntoView({block:'center'});
   }catch(err){ alert(errText(err)); }
   finally{ const b2 = document.querySelector('[data-annsave]'); if(b2) b2.disabled = false; }
 }
@@ -2104,6 +2106,7 @@ $('#addDriverBtn').addEventListener('click', () => {
     try{
       await put('/drivers/'+id, {name, phone, phone2, nationalId, password, vehicle, vehicleOther, username:phone, active:true, docs:imgs, createdAt:now()});
       closeModal(); refresh();
+      dtoast('تمت إضافة المندوب — يقدر يدخل التطبيق بالرقم وكلمة السر');
     }catch(e){
       if(sbtn){ sbtn.disabled = false; sbtn.textContent = 'حفظ'; }
       alert(errText(e));
@@ -2185,7 +2188,7 @@ try{
 
 /* ===== ساعة القاهرة + تحديث اللوحة ===== */
 const TZ_CAIRO = 'Africa/Cairo';
-const DASH_BUILD = '2026-12-10.25';
+const DASH_BUILD = '2026-12-10.26';
 const VER_URL = 'https://tamaraapp2026.github.io/tamara-site/version.json';
 function cairoNow(){
   const now = new Date(), en = (lang() === 'en'), loc = en ? 'en-GB' : 'ar-EG';
