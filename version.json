@@ -1,13 +1,13 @@
 {
   "app": {
-    "versionCode": 32,
-    "versionName": "1.31",
+    "versionCode": 30,
+    "versionName": "1.29",
     "url": "https://tamaraapp2026.github.io/tamara-site/Tamara-Driver.apk",
     "minVersionCode": 12,
-    "publishedAt": "2026-12-10T20:32:42+02:00",
-    "md5": "9f11905a5f2f9ca79036df9dc8b8bf24",
-    "bytes": 2490420,
-    "notes": "1.31: تصليح أزرار الوضع الآمن (إعادة المحاولة/الإصلاح/إرسال العطل) + التحديث الأسرع"
+    "publishedAt": "2026-12-07T15:00:57+02:00",
+    "md5": "c715a2a6ba6e1e36b9d49cb8737b9585",
+    "bytes": 2490239,
+    "notes": "إصلاح عاجل: حماية الإقلاع — شاشة إصلاح بدل القفل، وضع آمن بعد محاولتين، وزرار الريفريش محصّن"
   },
   "dash": {
     "build": "2026-12-10.26",
