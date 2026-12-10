@@ -1,13 +1,13 @@
 {
   "app": {
-    "versionCode": 30,
-    "versionName": "1.29",
+    "versionCode": 34,
+    "versionName": "1.32",
     "url": "https://tamaraapp2026.github.io/tamara-site/Tamara-Driver.apk",
     "minVersionCode": 12,
-    "publishedAt": "2026-12-07T15:00:57+02:00",
-    "md5": "c715a2a6ba6e1e36b9d49cb8737b9585",
-    "bytes": 2490239,
-    "notes": "إصلاح عاجل: حماية الإقلاع — شاشة إصلاح بدل القفل، وضع آمن بعد محاولتين، وزرار الريفريش محصّن"
+    "publishedAt": "2026-12-10T21:45:00+02:00",
+    "md5": "446f5c4ea44b4f3be638ab5cd482aa06",
+    "bytes": 3472748,
+    "notes": "تسجيل الدخول بالبصمة (اختياري من «بياناتي») + لوجو تمارا على الفقاعة وإغلاق التطبيق بسحبها لأسفل على ×"
   },
   "dash": {
     "build": "2026-12-10.28",
