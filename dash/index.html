@@ -195,7 +195,8 @@ header .btn.ghost:hover{background:rgba(255,255,255,.16)}
 .tabsbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
 .tb{background:var(--card);border:1px solid var(--line);color:var(--ink2);border-radius:var(--r-pill);padding:9px 15px;font-size:12.5px;font-weight:800}
 .tb.on{background:#0B0B0B;color:#fff;border-color:#0B0B0B}
-.tb .badge{background:var(--bad);color:#fff;border-radius:9px;padding:1px 6px;font-size:10px}
+.tb .badge{background:#F1F1F2;color:#0B0B0B;border:1px solid rgba(0,0,0,.16);border-radius:99px;padding:1px 8px;font-size:12.5px;font-weight:800;min-width:22px;text-align:center}
+.tb.on .badge{background:#fff;color:#0B0B0B;border-color:transparent}
 .stats{gap:14px;margin-bottom:16px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--sh-sm);padding:16px}
 .stat .k{color:var(--muted);font-size:11.5px;font-weight:800}
@@ -2245,7 +2246,7 @@ try{
 
 /* ===== ساعة القاهرة + تحديث اللوحة ===== */
 const TZ_CAIRO = 'Africa/Cairo';
-const DASH_BUILD = '2026-12-11.29';
+const DASH_BUILD = '2026-12-11.30';
 const VER_URL = 'https://tamaraapp2026.github.io/tamara-site/version.json';
 function cairoNow(){
   const now = new Date(), en = (lang() === 'en'), loc = en ? 'en-GB' : 'ar-EG';

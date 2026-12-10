@@ -1,13 +1,13 @@
 {
   "app": {
-    "versionCode": 41,
-    "versionName": "1.38",
-    "url": "https://tamaraapp2026.github.io/tamara-site/Tamara-Driver-1.38-vc41.apk",
+    "versionCode": 42,
+    "versionName": "1.39",
+    "url": "https://tamaraapp2026.github.io/tamara-site/Tamara-Driver.apk",
     "minVersionCode": 12,
-    "publishedAt": "2026-12-11T00:03:34+02:00",
-    "md5": "7ee520a55be48c2507f64e536d8b2195",
-    "bytes": 3482412,
-    "notes": "القبول التلقائي بقى بيّن في الطلب، ومنع إلغاء الطلب بعد القبول، وزرار تصوير الأوردر من لوحة التحكم"
+    "publishedAt": "2026-12-11T00:12:27+02:00",
+    "md5": "83536dbc80cc04570564c96dcb1f3bf8",
+    "bytes": 3482427,
+    "notes": "أرقام التابات أكبر وأسود في التطبيق والبورد"
   },
   "dash": {
     "build": "2026-12-11.29",
