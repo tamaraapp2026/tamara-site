@@ -266,7 +266,7 @@ async function login(){
   if(!u || !pw){ e.textContent = 'اكتب رقم الموبايل وكلمة السر'; return; }
   const btn = $('#loginBtn'); btn.disabled = true; btn.textContent = 'جارٍ الدخول…';
   try{
-    const res = await rpc('login', {p_phone:u, p_pass:pw});
+    const res = await rpc('login', {p_phone:u, p_pass:pw, p_remember: keepOn()});
     if(res.role !== 'shop'){ e.textContent = ERR_MSG.FORBIDDEN; return; }
     S.token = res.token;
     S.shop = {id: res.shopId, name: res.name};
@@ -283,8 +283,7 @@ $('#lu').addEventListener('keydown', e => { if(e.key === 'Enter') login(); });
 function start(){
   $('#login').style.display = 'none';
   $('#shell').classList.remove('hide');
-  refresh();
-  loadMenu();
+  refresh().then(loadMenu);
   if(S.timer) clearInterval(S.timer);
   S.timer = setInterval(refresh, 5000);
   setInterval(clock, 1000);
