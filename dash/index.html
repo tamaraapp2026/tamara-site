@@ -765,9 +765,17 @@ function errText(e){
   if(ERR_MSG[code]) return ERR_MSG[code];
   const raw = String((e && e.message) || e || '');
   if(ERR_MSG[raw]) return ERR_MSG[raw];
+  if(/[\u0600-\u06FF]/.test(raw)) return raw;
   if(/Failed to fetch|Load failed|NetworkError|ERR_INTERNET|net::/i.test(raw)) return ERR_MSG.NET;
   const tail = (code || raw || 'UNKNOWN').slice(0,60);
   return 'حصل خطأ غير متوقع (الكود: ' + tail + ')';
+}
+function pwErr(p){
+  const s = String(p||'');
+  if(s.length < 8) return 'كلمة السر لازم ٨ حروف أو أرقام على الأقل.';
+  if(/^[0-9]+$/.test(s)) return 'كلمة السر ما تكونش أرقام بس.';
+  if(['password','12345678','qwertyui','iloveyou','tamara20'].indexOf(s.toLowerCase()) >= 0) return 'كلمة السر دي سهلة — اختار واحدة تانية.';
+  return '';
 }
 const KEEP_KEY = 'tamara_keep';
 function keepOn(){ const el = document.getElementById('keep'); return el ? !!el.checked : (localStorage.getItem(KEEP_KEY) !== '0'); }
@@ -1995,6 +2003,7 @@ async function saveOrder(){
     if(cands.length) driverId = cands[0].d.id;
   }
   const id = 'o' + now();
+  try{
   await put('/orders/'+id, {
     code, customer, phone, address, amount, fee, notes, pickup, prepMins, ready, readyAt: ready?now():null,
     status:'new', driverId: driverId||'', driverName: driverId&&S.drivers[driverId]?S.drivers[driverId].name:'',
@@ -2002,6 +2011,7 @@ async function saveOrder(){
     pickupLat: pick?pick.lat:null, pickupLng: pick?pick.lng:null, createdAt: now()
   });
   closeModal(); refresh();
+  }catch(e){ btn.textContent = 'حفظ الطلب'; alert(errText(e)); }
 }
 
 $('#addDriverBtn').addEventListener('click', () => {
@@ -2014,7 +2024,7 @@ $('#addDriverBtn').addEventListener('click', () => {
       <div class="f"><label>رقم موبايل آخر</label><input id="d_phone2" type="tel" inputmode="tel" placeholder="اختياري"></div>
     </div>
     <div class="f2">
-      <div class="f"><label>كلمة السر</label><input id="d_pass" placeholder="1234"></div>
+      <div class="f"><label>كلمة السر</label><input id="d_pass" placeholder="٨ حروف وأرقام على الأقل"></div>
       <div class="f"><label>نوع المركبة</label><select id="d_vehicle"><option value="">بدون</option><option>سيارة</option><option>دراجة نارية</option><option>اسكوتر</option><option>دراجة هوائية</option><option>غير ذلك</option></select></div>
     </div>
     <div class="f" id="d_vehicleOtherWrap" style="display:none"><label>اكتب نوع المركبة</label><input id="d_vehicleOther" placeholder="مثال: توك توك"></div>
@@ -2058,9 +2068,16 @@ $('#addDriverBtn').addEventListener('click', () => {
     const needsLicense = ['سيارة','دراجة نارية','اسكوتر'].includes(vehicle);
     if(needsLicense && !imgs.license){ alert('رخصة القيادة مطلوبة لنوع المركبة المختار'); return; }
     if(driversArr().some(d=>nrm(d.phone)===nrm(phone))){ alert('هذا الرقم مسجَّل لمندوب آخر'); return; }
+    const pwBad = pwErr(password); if(pwBad){ alert(pwBad); return; }
     const id = 'd' + now();
-    await put('/drivers/'+id, {name, phone, phone2, nationalId, password, vehicle, vehicleOther, username:phone, active:true, docs:imgs, createdAt:now()});
-    closeModal(); refresh();
+    const sbtn = $('#saveDriver'); if(sbtn){ sbtn.disabled = true; sbtn.textContent = 'بيتحفظ…'; }
+    try{
+      await put('/drivers/'+id, {name, phone, phone2, nationalId, password, vehicle, vehicleOther, username:phone, active:true, docs:imgs, createdAt:now()});
+      closeModal(); refresh();
+    }catch(e){
+      if(sbtn){ sbtn.disabled = false; sbtn.textContent = 'حفظ'; }
+      alert(errText(e));
+    }
   });
 });
 
@@ -2070,7 +2087,7 @@ $('#addStaffBtn').addEventListener('click', () => {
   <div class="sb">
     <div class="f"><label>الاسم</label><input id="s_name" placeholder="اسم الموظف"></div>
     <div class="f"><label>رقم الموبايل (اللي يدخل بيه)</label><input id="s_phone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx"></div>
-    <div class="f"><label>كلمة السر</label><input id="s_pass" placeholder="1234"></div>
+    <div class="f"><label>كلمة السر</label><input id="s_pass" placeholder="٨ حروف وأرقام على الأقل"></div>
     <div class="hint">يستطيع الموظف عرض الطلبات والمندوبين والخريطة، وإضافة الطلبات وتوزيعها. إدارة المندوبين وحسابات الموظفين من صلاحيات الأدمن فقط.</div>
     <div class="row-btns"><button class="btn ghost" onclick="closeModal()">إلغاء</button><button class="btn" id="saveStaff">حفظ</button></div>
   </div>`);
@@ -2079,9 +2096,16 @@ $('#addStaffBtn').addEventListener('click', () => {
     if(!name || !phone || !password){ alert('الاسم والرقم وكلمة السر مطلوبين'); return; }
     if(nrm(phone).length < 10){ alert('رقم الموبايل غير صحيح'); return; }
     if(Object.values(S.staff).some(x=>nrm(x.phone)===nrm(phone))){ alert('هذا الرقم مسجَّل لموظف آخر'); return; }
+    const pwBad = pwErr(password); if(pwBad){ alert(pwBad); return; }
     const id = 's' + now();
-    await put('/staff/'+id, {name, phone, password, active:true, createdAt:now()});
-    closeModal(); refresh();
+    const sbtn = $('#saveStaff'); if(sbtn){ sbtn.disabled = true; sbtn.textContent = 'بيتحفظ…'; }
+    try{
+      await put('/staff/'+id, {name, phone, password, active:true, createdAt:now()});
+      closeModal(); refresh();
+    }catch(e){
+      if(sbtn){ sbtn.disabled = false; sbtn.textContent = 'حفظ'; }
+      alert(errText(e));
+    }
   });
 });
 
@@ -2131,7 +2155,7 @@ try{
 
 /* ===== ساعة القاهرة + تحديث اللوحة ===== */
 const TZ_CAIRO = 'Africa/Cairo';
-const DASH_BUILD = '2026-12-07.22';
+const DASH_BUILD = '2026-12-10.23';
 const VER_URL = 'https://tamaraapp2026.github.io/tamara-site/version.json';
 function cairoNow(){
   const now = new Date(), en = (lang() === 'en'), loc = en ? 'en-GB' : 'ar-EG';
