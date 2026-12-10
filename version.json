@@ -1,13 +1,13 @@
 {
   "app": {
-    "versionCode": 40,
-    "versionName": "1.37",
-    "url": "https://tamaraapp2026.github.io/tamara-site/Tamara-Driver-1.37-vc40.apk",
+    "versionCode": 41,
+    "versionName": "1.38",
+    "url": "https://tamaraapp2026.github.io/tamara-site/Tamara-Driver.apk",
     "minVersionCode": 12,
-    "publishedAt": "2026-12-10T23:55:00+02:00",
-    "md5": "968a1f56ab14692768193cc14a49d38a",
-    "bytes": 3482040,
-    "notes": "إصلاح تنوير الشاشة وصوت الإشعارات: قنوات إشعارات جديدة بأهمية عالية وصوت على قناة المنبه + شاشة كاملة فوق القفل + الإشعارات بقت بيانات فقط عشان التطبيق هو اللي يبنيها"
+    "publishedAt": "2026-12-11T00:03:29+02:00",
+    "md5": "7ee520a55be48c2507f64e536d8b2195",
+    "bytes": 3482412,
+    "notes": "قبول تلقائي أوضح + منع إلغاء الطلب بعد القبول + زرار تصوير الأوردر من لوحة التحكم"
   },
   "dash": {
     "build": "2026-12-10.28",
