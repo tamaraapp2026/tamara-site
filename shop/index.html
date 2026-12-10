@@ -80,6 +80,26 @@ header .live.off i{background:var(--bad);animation:none}
 footer{text-align:center;font-size:10.5px;color:#A5A5A5;font-weight:600;padding:22px 10px 30px;line-height:1.9}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;background:#0B0B0B;color:#fff;font-size:12.5px;font-weight:700;padding:11px 17px;border-radius:100px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:200;max-width:88vw;text-align:center}
 #toast.on{opacity:1}
+#sheet{position:fixed;inset:0;background:rgba(10,10,10,.45);display:none;z-index:120;padding:14px;overflow-y:auto}
+#sheet.on{display:block}
+.sheetIn{background:#fff;border-radius:20px;max-width:560px;margin:14px auto 40px;overflow:hidden}
+.sheetIn .sh{display:flex;align-items:center;gap:10px;padding:16px 16px 0}
+.sheetIn .sh h3{margin:0;font-size:15px;flex:1}
+.sheetIn .sb{padding:12px 16px 18px}
+.sheetIn label{display:block;font-size:11.5px;font-weight:700;color:#333;margin:10px 0 5px}
+.sheetIn input,.sheetIn textarea,.sheetIn select{width:100%;padding:12px 13px;border:1.5px solid var(--line);border-radius:11px;background:#FAFAFA;outline:none;font-size:14px}
+.sheetIn input:focus,.sheetIn textarea:focus{border-color:var(--ink);background:#fff}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.itRow{display:flex;gap:6px;align-items:center;margin-bottom:7px}
+.itRow input{padding:10px 11px}
+.itRow .nm{flex:2;min-width:0}
+.itRow .qt{width:52px;text-align:center}
+.itRow .pr{width:70px;text-align:center}
+.itRow .rm{font-size:16px;color:#C81E1E;font-weight:800;padding:0 6px}
+.total{margin-top:12px;font-size:13px;font-weight:700;background:#FAFAFA;border:1px solid #F0F0F1;border-radius:12px;padding:11px 13px;display:flex;justify-content:space-between}
+.total b{font-size:16px}
+.x{border:1.5px solid var(--line);padding:7px 11px;border-radius:10px;font-size:11.5px;font-weight:700;background:#fff}
+header .new{background:var(--ink);color:#fff;padding:8px 12px;border-radius:11px;font-size:12px;font-weight:800}
 </style>
 </head>
 <body>
@@ -104,6 +124,7 @@ footer{text-align:center;font-size:10.5px;color:#A5A5A5;font-weight:600;padding:
     <div class="nm" id="shopName">—</div>
     <div class="sp"></div>
     <div class="live" id="live"><i></i><span id="liveTxt">متصل</span></div>
+    <button class="new" id="newOrderBtn">+ طلب</button>
     <button class="out" id="logoutBtn">خروج</button>
   </header>
   <div class="wrap">
@@ -127,6 +148,32 @@ footer{text-align:center;font-size:10.5px;color:#A5A5A5;font-weight:600;padding:
   </div>
 </div>
 
+<div id="sheet"><div class="sheetIn">
+  <div class="sh"><h3>طلب جديد</h3><button class="x" id="sheetClose">إغلاق</button></div>
+  <div class="sb">
+    <label>اسم العميل</label><input id="oCustomer" placeholder="اسم العميل">
+    <div class="f2">
+      <div><label>هاتف العميل</label><input id="oPhone" inputmode="tel" placeholder="01xxxxxxxxx"></div>
+      <div><label>وقت التجهيز (دقيقة)</label><input id="oPrep" inputmode="numeric" placeholder="20"></div>
+    </div>
+    <label>عنوان التوصيل</label><input id="oAddress" placeholder="الشارع / المنطقة / علامة مميزة">
+    <label>الأصناف</label>
+    <div id="oItems"></div>
+    <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:4px">
+      <button class="btn ghost" id="oAddItem" style="padding:9px 13px;font-size:12px">+ صنف</button>
+      <select id="oPick" style="flex:1;min-width:130px;padding:9px 11px;border:1.5px solid var(--line);border-radius:11px;background:#fff;font-size:12.5px"><option value="">إضافة من قائمة المطعم…</option></select>
+    </div>
+    <div class="f2">
+      <div><label>رسوم التوصيل (ج.م)</label><input id="oFee" inputmode="numeric" placeholder="0"></div>
+      <div><label>إجمالي الطلب (ج.م)</label><input id="oAmount" inputmode="numeric" placeholder="0"></div>
+    </div>
+    <label>ملاحظات</label><textarea id="oNotes" rows="2" placeholder="أي تفاصيل تساعد المندوب (اختياري)"></textarea>
+    <div class="total"><span>الإجمالي المطلوب من العميل</span><b id="oTotal">٠</b></div>
+    <div class="acts"><button class="btn" id="oSave" style="flex:1;justify-content:center">إرسال الطلب للبورد</button></div>
+    <div style="font-size:11px;color:#9A9A9A;margin-top:9px;line-height:1.8">الطلب يوصل للبورد فورًا باسم المطعم، ويتوزّع على مندوب حسب إعدادات التوزيع، ويظهر لك هنا حالته أول ما يتقبل.</div>
+  </div>
+</div></div>
+
 <div id="toast"></div>
 
 <script>
@@ -146,7 +193,9 @@ const ERR_MSG = {
   SHOPOFF: 'حساب المطعم موقوف — راجع الإدارة.',
   FORBIDDEN: 'هذا الحساب ليس حساب مطعم أو محل.',
   NOTFOUND: 'الطلب غير موجود — اعمل تحديث.',
-  BADJSON: 'رد غير متوقع من السيرفر — حاول مرة أخرى.'
+  BADJSON: 'رد غير متوقع من السيرفر — حاول مرة أخرى.',
+  BADORDER: 'اسم العميل والعنوان والمبلغ مطلوبين.',
+  BADTRANSITION: 'لا يمكن إلغاء الطلب بعد قبول المندوب له.'
 };
 function errText(e){
   const code = String((e && e.code) || '');
@@ -235,6 +284,7 @@ function start(){
   $('#login').style.display = 'none';
   $('#shell').classList.remove('hide');
   refresh();
+  loadMenu();
   if(S.timer) clearInterval(S.timer);
   S.timer = setInterval(refresh, 5000);
   setInterval(clock, 1000);
@@ -328,12 +378,119 @@ function card(o){
     + '<div class="row"><span class="lbl">العميل</span><span><b>' + esc(o.customer || '—') + '</b></span></div>'
     + (o.phone ? '<div class="row"><span class="lbl">الهاتف</span><a href="tel:' + esc(o.phone) + '" style="color:#1D4ED8;font-weight:700;text-decoration:none" dir="ltr">' + esc(o.phone) + '</a></div>' : '')
     + (o.address ? '<div class="row"><span class="lbl">العنوان</span><span>' + esc(o.address) + '</span></div>' : '')
+    + itemsHtml(o)
     + (o.notes ? '<div class="note">' + esc(o.notes) + '</div>' : '')
     + '<div class="money"><span>الطلب <b>' + money(o.amount) + '</b> ج.م</span><span>التوصيل <b>' + money(o.fee) + '</b> ج.م</span><span>الإجمالي <b>' + money(total) + '</b> ج.م</span></div>'
     + (b === 'done' ? '' : '<div><span class="prep' + (p.ok ? ' ok' : '') + '">' + esc(p.t) + '</span></div>')
     + '<div class="acts">' + readyBtn
     + (o.phone ? '<a class="btn ghost" href="tel:' + esc(o.phone) + '">اتصال بالعميل</a>' : '')
+    + ((o.status === 'new' && !o.driverId) ? '<button class="btn ghost" data-cancel="' + esc(o.id) + '">إلغاء الطلب</button>' : '')
     + '</div></div>';
+}
+
+function itemsHtml(o){
+  const arr = o && o.items;
+  if(!arr || !arr.length) return '';
+  return '<div class="note" style="background:#FCFCFC">' + arr.map(function(i){
+    const q = Number(i.qty) || 1, pr = Number(i.price) || 0;
+    return '<div style="display:flex;justify-content:space-between;gap:8px"><span>' + arNum(q) + '× ' + esc(i.name || '') + '</span><span>' + money(q * pr) + ' ج.م</span></div>';
+  }).join('') + '</div>';
+}
+
+/* ---------- طلب جديد من المطعم ---------- */
+let MENU = [];
+async function loadMenu(){
+  try{
+    const all = await rpc('public_shops', {}) || [];
+    const mine = (all || []).filter(function(s){ return String(s.id) === String(S.shop && S.shop.id); })[0];
+    MENU = (mine && mine.items) || [];
+  }catch(e){ MENU = []; }
+  const sel = document.getElementById('oPick');
+  if(sel){
+    sel.innerHTML = '<option value="">إضافة من قائمة المطعم…</option>'
+      + MENU.map(function(i, ix){ return '<option value="' + ix + '">' + esc(i.name) + ' — ' + money(i.price) + ' ج.م</option>'; }).join('');
+  }
+}
+function itemRowJs(name, price, qty){
+  const d = document.createElement('div');
+  d.className = 'itRow';
+  d.innerHTML = '<input class="nm" placeholder="اسم الصنف" value="' + esc(name || '') + '">'
+    + '<input class="qt" inputmode="numeric" value="' + (qty || 1) + '">'
+    + '<input class="pr" inputmode="numeric" value="' + (price || '') + '" placeholder="السعر">'
+    + '<button class="rm" type="button">×</button>';
+  d.querySelector('.rm').addEventListener('click', function(){ d.remove(); calcTotal(); });
+  d.querySelectorAll('input').forEach(function(inp){ inp.addEventListener('input', calcTotal); });
+  document.getElementById('oItems').appendChild(d);
+  calcTotal();
+}
+function collectItems(){
+  return Array.from(document.querySelectorAll('#oItems .itRow')).map(function(r){
+    const nm = (r.querySelector('.nm').value || '').trim();
+    const qt = Number(r.querySelector('.qt').value) || 1;
+    const pr = Number(r.querySelector('.pr').value) || 0;
+    return {name:nm, qty:qt, price:pr};
+  }).filter(function(i){ return i.name && i.price >= 0; });
+}
+function calcTotal(){
+  const items = collectItems();
+  const sum = items.reduce(function(a, i){ return a + i.qty * i.price; }, 0);
+  const amtEl = document.getElementById('oAmount');
+  if(amtEl && !amtEl.dataset.touched) amtEl.value = sum ? sum : '';
+  const total = Number((amtEl && amtEl.value) || sum) || 0;
+  const fee = Number((document.getElementById('oFee') || {}).value || 0) || 0;
+  const t = document.getElementById('oTotal');
+  if(t) t.textContent = money(total + fee) + ' ج.م';
+}
+async function openNewOrder(){
+  const sh = S.shop || {};
+  document.getElementById('oCustomer').value = '';
+  document.getElementById('oPhone').value = '';
+  document.getElementById('oAddress').value = '';
+  document.getElementById('oNotes').value = '';
+  document.getElementById('oPrep').value = sh.prepMins || 20;
+  document.getElementById('oFee').value = sh.fee != null ? sh.fee : 0;
+  document.getElementById('oAmount').value = '';
+  document.getElementById('oAmount').dataset.touched = '';
+  document.getElementById('oItems').innerHTML = '';
+  itemRowJs('', '', 1);
+  if(!MENU.length) await loadMenu();
+  document.getElementById('sheet').classList.add('on');
+  calcTotal();
+}
+function closeSheet(){ document.getElementById('sheet').classList.remove('on'); }
+async function saveNewOrder(){
+  const g = function(id){ const el = document.getElementById(id); return el ? String(el.value || '').trim() : ''; };
+  const customer = g('oCustomer'), address = g('oAddress'), phone = g('oPhone');
+  const items = collectItems();
+  const amount = Number(g('oAmount')) || items.reduce(function(a, i){ return a + i.qty * i.price; }, 0);
+  if(!customer || !address){ alert('اسم العميل وعنوان التوصيل مطلوبان'); return; }
+  if(amount <= 0){ alert('أضف صنفًا بسعر أو اكتب إجمالي الطلب'); return; }
+  const btn = document.getElementById('oSave');
+  btn.disabled = true; btn.textContent = 'جارٍ الإرسال…';
+  try{
+    let plat = null, plng = null;
+    const sh = S.shop || {};
+    if(sh.lat && sh.lng){ plat = sh.lat; plng = sh.lng; }
+    else if(sh.area){
+      try{
+        const r = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=eg&q=' + encodeURIComponent(sh.name + ' ' + sh.area), {headers:{'Accept':'application/json'}});
+        const j = await r.json();
+        if(j && j[0]){ plat = +j[0].lat; plng = +j[0].lon; }
+      }catch(e){}
+    }
+    await rpc('shop_create_order', {p_token:S.token, p:{
+      customer: customer, phone: phone, address: address,
+      items: items, amount: amount,
+      fee: Number(g('oFee')) || 0,
+      prepMins: Number(g('oPrep')) || 20,
+      notes: g('oNotes'),
+      pickupLat: plat, pickupLng: plng
+    }});
+    closeSheet();
+    await refresh();
+    toast('تم إرسال الطلب للبورد — سيظهر للمندوبين الآن');
+  }catch(err){ alert(errText(err)); }
+  finally{ btn.disabled = false; btn.textContent = 'إرسال الطلب للبورد'; }
 }
 
 /* ---------- أحداث ---------- */
@@ -343,6 +500,15 @@ document.addEventListener('click', async function(e){
     S.filter = f.dataset.f;
     document.querySelectorAll('[data-f]').forEach(function(b){ b.classList.toggle('on', b.dataset.f === S.filter); });
     render();
+    return;
+  }
+  const cn = e.target.closest('[data-cancel]');
+  if(cn){
+    if(!confirm('إلغاء الطلب؟ لن يظهر للمندوبين بعد ذلك.')) return;
+    cn.disabled = true;
+    try{ await rpc('shop_cancel_order', {p_token:S.token, p_order:cn.dataset.cancel}); await refresh(); toast('تم إلغاء الطلب'); }
+    catch(err){ alert(errText(err)); }
+    finally{ cn.disabled = false; }
     return;
   }
   const rd = e.target.closest('[data-ready]');
@@ -359,6 +525,20 @@ document.addEventListener('click', async function(e){
   }
 });
 $('#logoutBtn').addEventListener('click', function(){ clearK(); location.reload(); });
+$('#newOrderBtn').addEventListener('click', openNewOrder);
+$('#sheetClose').addEventListener('click', closeSheet);
+$('#oAddItem').addEventListener('click', function(){ itemRowJs('', '', 1); });
+document.getElementById('oPick').addEventListener('change', function(e){
+  const ix = e.target.value;
+  e.target.value = '';
+  if(ix === '') return;
+  const it = MENU[Number(ix)];
+  if(it) itemRowJs(it.name, it.price, 1);
+});
+document.getElementById('oAmount').addEventListener('input', function(e){ e.target.dataset.touched = '1'; calcTotal(); });
+document.getElementById('oFee').addEventListener('input', calcTotal);
+document.getElementById('oSave').addEventListener('click', saveNewOrder);
+document.getElementById('sheet').addEventListener('click', function(e){ if(e.target.id === 'sheet') closeSheet(); });
 
 let toastT = null;
 function toast(msg){
