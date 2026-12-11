@@ -331,7 +331,6 @@ header .btn.ghost:hover{background:rgba(255,255,255,.16)}
     <div class="tabsbar">
       <button class="tb on" data-pg="main">الطلبات والخريطة</button>
       <button class="tb" data-pg="drivers">المندوبين</button>
-      <button class="tb" data-pg="shops">المطاعم والمحلات</button>
       <button class="tb adminOnly" data-pg="staff">الموظفين</button>
       <button class="tb" data-pg="support">الدعم <span class="badge hide" id="bSupport">0</span></button>
       <button class="tb" data-pg="shifts">الشفتات</button>
@@ -427,21 +426,6 @@ header .btn.ghost:hover{background:rgba(255,255,255,.16)}
       <div class="panel">
         <div class="ph"><h3>طلبات مد الشفت والاستراحة</h3><div class="sp"></div><span class="hint">تظهر هنا طلبات المندوبين في انتظار قرارك — بموافقة أو رفض، والمندوب يشوف النتيجة في تطبيقه.</span></div>
         <div id="extPanel"></div>
-      </div>
-    </div>
-
-    <div id="pgShops" class="hide">
-      <div class="panel">
-        <div class="ph"><h3>المطاعم والمحلات</h3><div class="sp"></div><span class="hint" id="shopsHint"></span>
-          <button class="btn sm" id="newShopBtn">+ مطعم أو محل جديد</button></div>
-        <div class="filters" id="shopFilters">
-          <input id="shopSearch" placeholder="ابحث بالاسم أو التصنيف" style="flex:1;min-width:170px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff">
-          <button data-shopkind="all" class="on">الكل</button>
-          <button data-shopkind="restaurant">مطاعم</button>
-          <button data-shopkind="shop">محلات</button>
-        </div>
-        <div id="shopList"></div>
-        <div class="hint" style="margin-top:10px">لكل مطعم أو محل حساب دخول خاص به (رقم موبايل وكلمة سر) يدخل به إلى تطبيق المطاعم والمحلات، ولا يرى إلا طلباته هو. <a href="../shop/" target="_blank" style="color:#1D4ED8;font-weight:700">افتح تطبيق المطاعم والمحلات</a></div>
       </div>
     </div>
 
@@ -546,13 +530,6 @@ header .btn.ghost:hover{background:rgba(255,255,255,.16)}
           <div class="hint">في وضع «الأقرب»: الطلب اللي مش موزّع بيتسند لوحده لأقرب مندوب عنده القبول التلقائي مفتوح وموقعه اتحدّث في آخر ١٠ دقايق، وبيتقبل فورًا ويوصله إشعار. لو مفيش مندوب بالمواصفات دي، الطلب بيفضل في القائمة يستلمه أي حد.</div>
         </div>
         <div class="panel">
-          <div class="ph"><h3>طلبات المطاعم والمحلات</h3></div>
-          <div class="f"><label>الطلب اللي المطعم يبعته من تطبيقه</label>
-            <select id="stShopFlow"><option value="auto">ينزل للمناديب على طول زي أي طلب</option><option value="approve">يستنى موافقتك قبل ما ينزل للمناديب</option></select></div>
-          <div class="row-btns"><button class="btn sm primary" id="stShopFlowSave">حفظ</button></div>
-          <div class="hint">في وضع «يستنى موافقتك»: طلب المطعم يوصل للبورد بحالة «بانتظار موافقتك»، ولا يظهر لأي مندوب حتى تضغط «موافقة ونزول للمناديب». وفي الوضع الآخر يظهر للمناديب فورًا مثل أي طلب.</div>
-        </div>
-        <div class="panel">
           <div class="ph"><h3>تنبيهات انقطاع المندوبين</h3></div>
           <div id="alertLog"></div>
         </div>
@@ -580,7 +557,7 @@ const DASH_EN = {
  "صورة الأوردر": "Order photo",
  "توزيع أوتوماتيك": "Auto-assign",
  "البروفايل": "Profile",
- "صوت التنبيهات": "Alert sound","(متوقع": "(expected", "(معه أوردر، بيقفل بعد التسليم)": "(has an order, closes after delivery)", "+ إعلان جديد": "+ New announcement", "+ حساب موظف": "+ Staff account", "+ طلب جديد": "+ New order", "+ مندوب جديد": "+ New driver", "6 كم": "6 km", "GPS مقفول": "GPS off", "TAMARA · لوحة التحكم": "TAMARA · Dashboard", "· أدمن": "· Admin", "· توصيل": "· Delivery", "· على الشفت": "· On shift", "· قرأه": "· Read", "· موظف": "· Staff", "· وردية استثنائية": "· One-off shift", "· ينتهي": "· ends", "آخر ظهور": "Last seen", "آخر موقع": "Last location", "أخطاء": "Errors", "أدمن": "Admin", "أصغر ١ كم": "Under 1 km", "أقرب مندوب:": "Nearest driver:", "أكبر ١ كم": "Over 1 km", "أكبر ٥ كم": "Over 5 km", "إجمالي رسوم التوصيل": "Total delivery fees", "إرسال": "Send", "إشعار انقطاع": "Outage alert", "إشعارات": "Notifications", "إضافة إعداد": "Add setting", "إضافة طلب": "Add order", "إضافة مستخدم": "Add user", "إضافة مندوب": "Add driver", "إضافة منطقة": "Add area", "إعدادات": "Settings", "إعلان ·": "Announcement ·", "إعلان جديد": "New announcement", "إغلاق": "Close", "إغلاق الـ GPS": "GPS turned off", "إلغاء": "Cancel", "إلغاء الجاهزية": "Cancel readiness", "إلغاء النشر": "Unpublish", "إلى": "To", "إلى تاريخ": "To date", "إنهاء وردية المندوب الآن؟": "End the driver's shift now?", "إيقاف": "Disable", "ابحث باسم المكان": "Search by place name", "ابحث بالاسم أو اضغط على الخريطة لتحديد المركز، وحرّك الشريط لتغيير نصف القطر. الدائرة الخضراء معاينة قبل الحفظ. المندوب خارج النطاق لا يستطيع استلام طلبات.": "Search by name or tap the map to set the center, then move the slider to change the radius. The green circle is a preview before saving. A driver outside the zone can't take orders.", "اختر محادثة من القائمة": "Pick a conversation from the list", "اختر مندوب أولًا.": "Pick a driver first.", "اختر مندوبًا": "Choose a driver", "استراحة": "Break", "استراحة حتى": "On break until", "استلام طلب": "Pick up order", "استلام:": "Pickup:", "اسكوتر": "Scooter", "اسم أو رقم": "Name or number", "اسم العميل": "Customer name", "اسم المنطقة أو الشارع": "Area or street name", "اضغط على أي خلية لتحديد بداية ونهاية الشفت. التعديل من لوحة التحكم فقط، والمندوب يرى شفتاته في التطبيق للقراءة فقط.": "Tap any cell to set the shift start and end. Only the dashboard can change it; the driver sees their shifts in the app read-only.", "اضغط على أي مندوب لعرض بروفايله الكامل: البيانات، المستندات، المحفظة، سجل الطلبات، كلمة السر، الإيقاف والحذف.": "Tap any driver for the full profile: details, documents, wallet, order history, password, disable and delete.", "اضغط على الخريطة أو اكتب الإحداثيات": "Tap the map or type the coordinates", "اضغط على الخريطة لالتقاط الإحداثيات": "Tap the map to capture coordinates", "اكتب اسم المنطقة": "Type the area name", "اكتب الاسم.": "Enter the name.", "اكتب الرسالة الأول.": "Write the message first.", "اكتب ردك للمندوب…": "Write your reply to the driver…", "اكتب رقم الموبايل وكلمة السر": "Enter the mobile number and password", "اكتب نوع المركبة": "Type the vehicle type", "اكتب ٣ حروف على الأقل.": "Type at least 3 letters.", "الأحد": "Sunday", "الأدمن: رقم الإدارة وكلمة السر": "Admin: management number and password", "الأربعاء": "Wednesday", "الإجمالي": "Total", "الإدارة": "Management", "الإعدادات": "Settings", "الإعلان المنشور بيظهر في تطبيق المندوبين، وبيوصلهم إشعار وصوت أول ما ينشر. المنتهي تاريخه بيختفي تلقائيًا.": "A published announcement shows in the drivers' app and reaches them with a notification and sound as soon as it's published. Expired ones disappear automatically.", "الإعلان لازم يكون له عنوان ونص، وتاريخ الانتهاء لازم يكون في المستقبل.": "An announcement needs a title and text, and the expiry date must be in the future.", "الإعلانات": "Announcements", "الإعلانات والتعليمات والعروض": "Announcements, instructions and offers", "الإيقاف يخفي زر الاتصال أو الرسائل من تطبيق المندوب فورًا.": "Disabling hides the call or message button from the driver's app immediately.", "الاثنين": "Monday", "الاسم": "Name", "الاسم بالكامل": "Full name", "الاسم والرقم وكلمة السر مطلوبين": "Name, number and password are required", "الاسم والعنوان مطلوبين": "Name and address are required", "الاسم ورقم الموبايل وكلمة السر مطلوبين": "Name, mobile number and password are required", "البقاء متصلاً": "Stay signed in", "البيانات": "Details", "التسوية اتأكدت — مينفعش تتعدّل أو تتشال. لو فيه تصحيح، سجّل تسوية جديدة.": "The settlement is confirmed — it can't be edited or removed. If there's a correction, record a new settlement.", "التسوية النقدية": "Cash settlement", "التسوية بتتسجل باسمك ووقتها، ومينفعش تتعدّل أو تتشال بعد التأكيد. لو فيه تصحيح، سجّل تسوية جديدة.": "The settlement is recorded under your name with its time, and can't be edited or removed after confirming. If there's a correction, record a new settlement.", "التفاصيل": "Details", "الثلاثاء": "Tuesday", "الجمعة": "Friday", "الحالة": "Status", "الحالة اتغيّرت من مكان تاني — اعمل تحديث.": "The status changed elsewhere — refresh.", "الخميس": "Thursday", "الدعم": "Support", "الدعم بالرسائل داخل التطبيق": "In-app message support", "الدور": "Role", "الرقم القومي (14 رقمًا)": "National ID (14 digits)", "الرقم القومي مطلوب": "National ID is required", "الرقم القومي يجب أن يكون 14 رقمًا": "National ID must be 14 digits", "السبت": "Saturday", "السجل": "Log", "السجل متاح للأدمن فقط": "The log is admin-only", "السيرفر اتحدّث — حدّث الصفحة.": "The server was updated — reload the page.", "السيرفر بطيء دلوقتي — جرّب تاني.": "The server is slow right now — try again.", "الشفتات": "Shifts", "الشفتات الأسبوعية": "Weekly shifts", "الشهر ده": "This month", "الصورة كبيرة — جرّب صورة أصغر.": "The image is too large — try a smaller one.", "الطلب جاهز الآن": "The order is ready now", "الطلب ملوش مكان استلام على الخريطة": "This order has no pickup location on the map", "الطلبات": "Orders", "الطلبات والخريطة": "Orders & map", "العملية": "Action", "العملية دي مش من صلاحياتك.": "You don't have permission for this action.", "العنصر مش موجود — اعمل تحديث.": "Item not found — refresh.", "العنوان": "Address", "الكل": "All", "المبلغ أكبر من المستحق على المندوب — قلّل المبلغ أو سجّل المستحق بالظبط.": "The amount is more than the driver owes — reduce it or record the exact due.", "المبلغ غير صحيح — لازم يكون أكبر من صفر وبحد أقصى قرشين عشريين.": "Invalid amount — it must be above zero with at most two decimals.", "المحصّل": "Collected", "المحفظة": "Wallet", "المركبة": "Vehicle", "المركز:": "Center:", "المستحق": "Due", "المستخدم": "User", "المستندات": "Documents", "المسلَّم": "Handed over", "الملف مش صورة مقروءة.": "The file isn't a readable image.", "المناطق": "Areas", "المناطق والشوارع": "Areas & streets", "المندوب": "Driver", "المندوب خارج نطاق العمل.": "The driver is outside the work zone.", "المندوب عنده طلب في انتظار الموافقة.": "The driver has a request awaiting approval.", "المندوب في استراحة — مش ممكن تسندله طلب دلوقتي.": "The driver is on a break — can't assign an order now.", "المندوب في استراحة.": "The driver is on a break.", "المندوب لا يرسل موقعه": "The driver isn't sharing location", "المندوب مالوش شفت محدد اليوم.": "The driver has no shift set for today.", "المندوب مش عليه أي مبلغ مستحق دلوقتي.": "The driver owes nothing right now.", "المندوب معه أوردر شغّال — اقفل الأوردر الأول أو استنى لحد التسليم.": "The driver has an active order — close it first or wait for delivery.", "المندوب يرى هذا الشفت في تطبيقه (قراءة فقط).": "The driver sees this shift in the app (read-only).", "المندوبين": "Drivers", "الموبايل": "Mobile", "الموظف: الرقم وكلمة السر التي أنشأها الأدمن": "Staff: the number and password set by the admin", "الموظفين": "Staff", "النص": "Text", "النطاق غير صحيح — تأكد من المركز (مش 0,0) وأن نصف القطر بين ٠٫٢ و٥٠ كم.": "Invalid zone — check the center (not 0,0) and keep the radius between 0.2 and 50 km.", "الهدف": "Target", "الهدف:": "Target:", "الوردية اتقفلت — مش ممكن تبدأ دلوقتي.": "The shift is closed — it can't start now.", "الوردية تبدأ": "Shift starts", "الوقت": "Time", "اليوم": "Today", "اليوم غير صحيح.": "Invalid day.", "انتهاء انقطاع": "Outage ended", "انتهت الجلسة — سجّل الدخول مرة أخرى.": "Session expired — sign in again.", "انتهت الجلسة — سجّل دخول تاني.": "Session expired — sign in again.", "انتهى الشفت": "Shift ended", "انقطاع الإنترنت": "Internet outage", "انقطاع مؤقت": "Temporary outage", "انقطاع نت": "Network outage", "باقٍ": "Left", "بحث": "Search", "بدون": "None", "بدون توزيع — يمكن لأي مندوب قبولها": "Unassigned — any driver can accept", "بيتحفظ…": "Saving…", "تأكيد استلام": "Confirm receipt", "تبدأ": "Starts", "تحصيل": "Collect", "تسليم طلب": "Deliver order", "تشغيل": "Enable", "تصدير CSV": "Export CSV", "تعديل إعلان": "Edit announcement", "تعديل بيانات طلب": "Edit order details", "تعديل طلب": "Edit order", "تعديل مستخدم": "Edit user", "تعديل مندوب": "Edit driver", "تعذّر البحث دلوقتي — اكتب الإحداثيات أو اضغط على الخريطة.": "Search is unavailable right now — type the coordinates or tap the map.", "تعذّر رفع الصورة": "Couldn't upload the image", "تعذّر قراءة الصورة": "Couldn't read the image", "تغيير إعدادات": "Change settings", "تغيير كلمة السر": "Change password", "تليفون": "Phone", "تم إيقاف حساب هذا المندوب — لا يستطيع تسجيل الدخول.": "This driver's account is disabled — they can't sign in.", "تم إيقاف حسابك — كلّم الأدمن.": "Your account is disabled — contact the admin.", "تم اختيار:": "Selected:", "تم الاستلام": "Picked up", "تم التجهيز": "Prepared", "تم التسليم": "Delivered", "تم التغيير": "Changed", "تم الحفظ": "Saved", "تم حفظ النطاق — نصف القطر": "Zone saved — radius", "تم فتح الوردية:": "Shift opened:", "تمت إضافة المنطقة": "Area added", "تنبيهات (": "Alerts (", "تنبيهات انقطاع المندوبين": "Driver outage alerts", "تنتهي": "Ends", "توزيع أوتوماتيك على أقرب مندوب لمكان الاستلام": "Auto-assign to the nearest driver to the pickup", "توزيع طلب": "Assign order", "توزيع على مندوب (اختياري)": "Assign to a driver (optional)", "توزيع على…": "Assign to…", "تُجلب إحداثيات العنوان تلقائيًا ليظهر على الخريطة.": "The address coordinates are fetched automatically so it shows on the map.", "ج.م": "EGP", "ج.م من": "EGP from", "جاري التحميل…": "Loading…", "جارٍ البحث…": "Searching…", "جارٍ تحميل الصورة…": "Loading the image…", "جاهز للاستلام": "Ready for pickup", "جاهز يبدأ": "Ready to start", "جاهز يبدأ الوردية (المعاد": "Ready to start the shift (due", "جاهزية طلب": "Order readiness", "حالة الحساب": "Account status", "حالة غير معروفة.": "Unknown status.", "حدد المركز الأول: ابحث بالاسم أو اضغط على الخريطة.": "Set the center first: search by name or tap the map.", "حدّد وقت البداية والنهاية": "Set the start and end time", "حذف": "Delete", "حذف الإعلان نهائيًا؟": "Delete this announcement permanently?", "حذف الشفت": "Delete shift", "حذف الطلبات من صلاحيات الأدمن فقط": "Deleting orders is admin-only", "حذف المندوب": "Delete driver", "حذف طلب": "Delete order", "حذف مستخدم": "Delete user", "حذف مندوب": "Delete driver", "حذف هذه المنطقة؟": "Delete this area?", "حساب المندوب معلق — لا يستطيع استلام طلبات جديدة.": "The driver's account is suspended — they can't take new orders.", "حساب موظف جديد": "New staff account", "حصل خطأ غير متوقع (الكود:": "Unexpected error (code:", "حفظ": "Save", "حفظ الشفت": "Save shift", "حفظ الطلب": "Save order", "حفظ النطاق": "Save zone", "خروج": "Sign out", "خريطة المندوبين": "Driver map", "خريطة النطاق": "Zone map", "خط الطول": "Longitude", "خط الطول (lng)": "Longitude (lng)", "خط العرض": "Latitude", "خط العرض (lat)": "Latitude (lat)", "خطأ": "Error", "دخول": "Sign in", "دراجة نارية": "Motorcycle", "دراجة هوائية": "Bicycle", "دقيقة": "min", "رخصة القيادة": "Driving licence", "رخصة القيادة (للمركبات)": "Driving licence (for vehicles)", "رخصة القيادة مطلوبة لنوع المركبة المختار": "A driving licence is required for the selected vehicle type", "رد غير متوقع من السيرفر — حاول تاني.": "Unexpected server response — try again.", "رسائل المندوبين": "Driver messages", "رسائل دعم": "Support messages", "رسالة دعم": "Support message", "رسوم التوصيل": "Delivery fee", "رسوم التوصيل (اليوم)": "Delivery fees (today)", "رسوم التوصيل (ج.م)": "Delivery fee (EGP)", "رفض طلب": "Reject order", "رقم الدعم للاتصال": "Support number to call", "رقم الموبايل": "Mobile number", "رقم الموبايل (الذي يدخل به)": "Mobile number (used to sign in)", "رقم الموبايل (اللي يدخل بيه)": "Mobile number (used to sign in)", "رقم الموبايل أو كلمة السر غلط.": "Wrong mobile number or password.", "رقم الموبايل غير صحيح": "Invalid mobile number", "رقم موبايل آخر": "Second mobile number", "زر الاتصال": "Call button", "ساعة": "hr", "سجل الطلبات المسلَّمة": "Delivered orders log", "سجل العمليات": "Activity log", "سعر الأوردر": "Order amount", "سيارة": "Car", "شغّالين الآن": "On duty now", "شفت": "Shift", "شفت المندوب انتهى — مش ممكن تسندله طلب دلوقتي.": "The driver's shift has ended — can't assign an order now.", "شفت المندوب انتهى.": "The driver's shift has ended.", "صفر": "Zero", "صورة الأوردر #": "Order photo #", "صورة شخصية 4×6": "Personal photo 4×6", "صورة طلب": "Order photo", "صورة ظهر البطاقة": "ID back photo", "صورة وجه البطاقة": "ID front photo", "طلب جديد": "New order", "طلب مد": "Extend request", "طلب مسلَّم ·": "delivered orders ·", "طلبات": "orders", "طلبات اليوم": "Today's orders", "طلبات في انتظار الموافقة (": "Requests awaiting approval (", "ظهر البطاقة": "ID back", "عرض السجل": "View log", "على الشفت — بينتهي": "On shift — ends", "غير ذلك": "Other", "غير منشور": "Unpublished", "غير موزَّع": "Unassigned", "فتح الوردية": "Open shift", "فتح وردية الآن": "Open a shift now", "فتح وردية الآن ·": "Open a shift now ·", "فيه تعارض في البيانات — حاول تاني.": "Data conflict — try again.", "قبول طلب": "Accept order", "قيد الانتظار": "Pending", "قيد التجهيز": "Preparing", "قيد التجهيز ·": "Preparing ·", "كاش محصّل (إجمالي)": "Cash collected (total)", "كلمة السر": "Password", "كلمة السر قصيرة جدًا": "Password is too short", "كلمة سر": "Password", "كلمة سر جديدة": "New password", "كلمة في العملية أو التفاصيل": "Search actions or details", "كم": "km", "كم) توزّع الطلب عليه؟": "km) assign the order to them?", "لا توجد إعلانات — اضغط «+ إعلان جديد»": "No announcements — tap «+ New announcement»", "لا توجد بيانات وردية.": "No shift data.", "لا توجد تنبيهات مفتوحة": "No open alerts", "لا توجد حسابات موظفين": "No staff accounts", "لا توجد حسابات موظفين — اضغط «+ حساب موظف»": "No staff accounts — tap «+ Staff account»", "لا توجد رسائل": "No messages", "لا توجد رسائل دعم بعد": "No support messages yet", "لا توجد صورة": "No image", "لا توجد صورة محفوظة": "No saved image", "لا توجد طلبات مد شفت أو استراحة في انتظار الموافقة.": "No shift-extend or break requests awaiting approval.", "لا توجد طلبات مسلَّمة بعد": "No delivered orders yet", "لا توجد طلبات — اضغط «+ طلب جديد»": "No orders — tap «+ New order»", "لا توجد عمليات مسجلة": "No recorded activity", "لا توجد مناطق — أضف أول منطقة": "No areas — add the first one", "لا توجد وردية اليوم — المندوب غير مجدول.": "No shift today — the driver isn't scheduled.", "لا يوجد اتصال بالإنترنت — حاول مرة أخرى.": "No internet connection — try again.", "لا يوجد مندوبون": "No drivers", "لا يوجد مندوبون — اضغط «+ مندوب جديد»": "No drivers — tap «+ New driver»", "لا يوجد مندوبون — اضغط «+ مندوب»": "No drivers — tap «+ Driver»", "لازم صورة الأوردر الأول.": "The order photo is required first.", "لسه بدري — المندوب يقدر يبدأ قبل معاد الوردية بربع ساعة بس.": "Too early — a driver can start at most 15 minutes before the shift time.", "لم يبدأ (": "Not started (", "لم يُحدَّد نطاق بعد": "No zone set yet", "لو «منشور»، المندوبين هيشوفوه فورًا ويوصلهم إشعار وصوت.": "If «Published», drivers see it right away and get a notification with sound.", "لو النهاية أصغر من البداية تُحسب آخر الليل. الوردية الاستثنائية تسبق الشفت الأسبوعي في نفس اليوم.": "If the end is before the start it's counted as past midnight. A one-off shift takes priority over the weekly shift on the same day.", "لوحة التحكم": "Dashboard", "م": "m", "ما بدأش": "Didn't start", "ما بدأش الوردية — المعاد كان": "Didn't start the shift — it was due", "مبلغ التحصيل (ج.م)": "Amount to collect (EGP)", "متأخر": "Late", "متصل": "Online", "متصل الآن": "Online now", "متصل: يعمل بشكل طبيعي. معلق: يدخل التطبيق لكن لا يستلم طلبات. موقوف: لا يستطيع تسجيل الدخول.": "Active: works normally. Suspended: can open the app but can't take orders. Blocked: can't sign in.", "مثال: المحلة الكبرى": "e.g. El Mahalla El Kubra", "مثال: شارع البحر": "e.g. El Bahr Street", "مثال: تعليمات جديدة للتحصيل": "e.g. new collection instructions", "محادثات الدعم": "Support chats", "محفظة": "Wallet", "محفظة · اليوم": "Wallet · today", "مد شفت": "Extend shift", "مدة الاستراحة من ١٠ دقائق إلى ساعة.": "Break length is 10 minutes to 1 hour.", "مدة مد الشفت من ٣٠ دقيقة إلى ساعتين.": "Shift extension is 30 minutes to 2 hours.", "مرفوض": "Rejected", "مستند": "Document", "مش مسموح بالعملية دي.": "This action isn't allowed.", "معلق": "Suspended", "مفعّل": "Enabled", "مفيش تسويات مسجّلة بعد.": "No settlements recorded yet.", "مفيش مندوب بيرسل موقعه الآن": "No driver is sharing location right now", "مفيش نتائج — جرّب اسم تاني أو اضغط على الخريطة.": "No results — try another name or tap the map.", "مفيش وردية استثنائية مفتوحة للمندوب النهاردة.": "No one-off shift is open for the driver today.", "مقبول": "Accepted", "مكان الاستلام (المطعم/المحل)": "Pickup place (restaurant/shop)", "ملاحظات": "Notes", "من": "From", "من تاريخ": "From date", "منتهي": "Expired", "مندوب ·": "Driver ·", "مندوب جديد": "New driver", "مندوب له شفتات محددة": "Driver with set shifts", "مندوبين": "Drivers", "منشور": "Published", "موافق": "OK", "موظف": "Staff", "موظفين": "Staff", "موقوف": "Blocked", "نشر": "Publish", "نشط": "Active", "نصف القطر (متر)": "Radius (metres)", "نصف القطر:": "Radius:", "نطاق العمل الرئيسي": "Main work zone", "نوع العملية": "Action type", "نوع المركبة": "Vehicle type", "هذا الحساب ليس حساب إدارة": "This is not a management account", "هذا الرقم مسجَّل لمندوب آخر": "This number is registered to another driver", "هذا الرقم مسجَّل لموظف آخر": "This number is registered to another staff member", "هذه العملية من صلاحيات الأدمن فقط": "This action is admin-only", "هل تريد حذف الطلب؟": "Delete this order?", "هل تريد حذف المندوب؟": "Delete this driver?", "هل تريد حذف حساب الموظف؟": "Delete this staff account?", "و": "and", "وتنتهي": "and ends", "وجه البطاقة": "ID front", "وردية استثنائية تبدأ": "One-off shift starts", "وردية اليوم": "Today's shift", "وردية لهذا اليوم فقط: تشتغل فورًا، وتنتهي في الوقت المحدد، ولو معه أوردر بتقفل بعد التسليم. الشفت الأسبوعي ما بيتغيّرش.": "For this day only: starts immediately, ends at the set time, and if the driver has an order it closes after delivery. The weekly shift isn't changed.", "وردية ليوم واحد، تشتغل فورًا، ولا تغيّر الشفت الأسبوعي": "A one-day shift that starts immediately and doesn't change the weekly shift", "وقت التجهيز المتوقع (بالدقائق)": "Expected prep time (minutes)", "وقت الشفت غير صحيح — النهاية لازم تكون بعد البداية.": "Invalid shift time — the end must be after the start.", "يتم التحديث كل ٥ ثوانٍ": "Refreshes every 5 seconds", "يدخل المندوب بهذه البيانات في التطبيق.": "The driver signs in to the app with these details.", "يستطيع الموظف عرض الطلبات والمندوبين والخريطة، وإضافة الطلبات وتوزيعها. إدارة المندوبين وحسابات الموظفين من صلاحيات الأدمن فقط.": "Staff can view orders, drivers and the map, and add and assign orders. Managing drivers and staff accounts is admin-only.", "ينتهي في (اختياري)": "Expires on (optional)", "— اضبط نصف القطر ثم اضغط «حفظ النطاق».": "— adjust the radius then tap «Save zone».", "— المندوب يقدر يبدأ قبلها بربع ساعة": "— the driver can start 15 minutes early", "— بره نطاق العمل": "— outside the work zone", "— كان بينتهي": "— it was ending", "— معاد البداية": "— start time", "🔔 الصوت مفعّل": "🔔 Sound on", "🔕 الصوت مكتوم": "🔕 Sound muted", "تصوير الأوردر": "Order photo", "تصوير الأوردر في تطبيق المندوب": "Order photo in the driver app", "مفعّل — صورة مطلوبة قبل «تم الاستلام»": "On — photo required before “Picked up”", "موقوف — بدون تصوير": "Off — no photo", "توزيع الطلبات": "Order distribution", "الطلبات اللي مش موزّعة على مندوب": "Orders not assigned to a driver", "أحدد المندوب بنفسي قبل ما الطلب ينزل": "I pick the driver before the order goes out", "توزيع تلقائي على أقرب مندوب بموقع حديث": "Auto-assign to the nearest driver with a recent location", "اللغة": "Language", "عربي أو إنجليزي، ويفضل محفوظ": "Arabic or English, remembered", "بانتظار موافقتك": "Waiting for your approval","مقفول الآن": "Closed now","طلبات المطاعم والمحلات": "Restaurant orders","الطلب اللي المطعم يبعته من تطبيقه": "An order the restaurant sends from its app","ينزل للمناديب على طول زي أي طلب": "Goes straight to the couriers like any order","يستنى موافقتك قبل ما ينزل للمناديب": "Waits for your approval before going to the couriers","موافقة ونزول للمناديب": "Approve and send to couriers","رفض الطلب": "Reject the order","طلب من المطعم": "From a restaurant", "المطاعم والمحلات": "Restaurants & shops","+ مطعم أو محل جديد": "+ New restaurant or shop","ابحث بالاسم أو التصنيف": "Search by name or category","مطاعم": "Restaurants","محلات": "Shops","مطعم": "Restaurant","محل": "Shop","مفعّل": "Active","موقوف": "Off","القائمة والأسعار": "Menu & prices","تعديل البيانات": "Edit details","حساب الدخول": "Login account","إيقاف المحل": "Stop the shop","تشغيل المحل": "Activate the shop","المطعم أو المحل": "Restaurant or shop","لا توجد مطاعم أو محلات — اضغط «+ مطعم أو محل جديد»": "No restaurants or shops — tap «+ New restaurant or shop»","مطعم أو محل جديد": "New restaurant or shop","تعديل بيانات المطعم أو المحل": "Edit the restaurant or shop","النوع": "Type","التصنيف": "Category","المنطقة أو العنوان": "Area or address","هاتف المطعم": "Shop phone","وقت التجهيز (دقيقة)": "Prep time (minutes)","أقل مبلغ للطلب (ج.م)": "Minimum order (EGP)","خط العرض (اختياري)": "Latitude (optional)","خط الطول (اختياري)": "Longitude (optional)","القائمة والأسعار ·": "Menu & prices ·","إضافة صنف جديد": "Add a new item","اسم الصنف": "Item name","السعر (ج.م)": "Price (EGP)","التصنيف (اختياري)": "Category (optional)","متاح الآن": "Available now","إضافة الصنف": "Add the item","متاح": "Available","لا توجد أصناف بعد": "No items yet","حساب دخول المطعم": "Shop login account","رقم الموبايل الذي يدخل به المطعم": "Mobile number the shop signs in with","حفظ الحساب": "Save the account","إيقاف حساب الدخول": "Disable the login","تشغيل حساب الدخول": "Enable the login","لا يوجد حساب دخول": "No login account"};
+ "صوت التنبيهات": "Alert sound","(متوقع": "(expected", "(معه أوردر، بيقفل بعد التسليم)": "(has an order, closes after delivery)", "+ إعلان جديد": "+ New announcement", "+ حساب موظف": "+ Staff account", "+ طلب جديد": "+ New order", "+ مندوب جديد": "+ New driver", "6 كم": "6 km", "GPS مقفول": "GPS off", "TAMARA · لوحة التحكم": "TAMARA · Dashboard", "· أدمن": "· Admin", "· توصيل": "· Delivery", "· على الشفت": "· On shift", "· قرأه": "· Read", "· موظف": "· Staff", "· وردية استثنائية": "· One-off shift", "· ينتهي": "· ends", "آخر ظهور": "Last seen", "آخر موقع": "Last location", "أخطاء": "Errors", "أدمن": "Admin", "أصغر ١ كم": "Under 1 km", "أقرب مندوب:": "Nearest driver:", "أكبر ١ كم": "Over 1 km", "أكبر ٥ كم": "Over 5 km", "إجمالي رسوم التوصيل": "Total delivery fees", "إرسال": "Send", "إشعار انقطاع": "Outage alert", "إشعارات": "Notifications", "إضافة إعداد": "Add setting", "إضافة طلب": "Add order", "إضافة مستخدم": "Add user", "إضافة مندوب": "Add driver", "إضافة منطقة": "Add area", "إعدادات": "Settings", "إعلان ·": "Announcement ·", "إعلان جديد": "New announcement", "إغلاق": "Close", "إغلاق الـ GPS": "GPS turned off", "إلغاء": "Cancel", "إلغاء الجاهزية": "Cancel readiness", "إلغاء النشر": "Unpublish", "إلى": "To", "إلى تاريخ": "To date", "إنهاء وردية المندوب الآن؟": "End the driver's shift now?", "إيقاف": "Disable", "ابحث باسم المكان": "Search by place name", "ابحث بالاسم أو اضغط على الخريطة لتحديد المركز، وحرّك الشريط لتغيير نصف القطر. الدائرة الخضراء معاينة قبل الحفظ. المندوب خارج النطاق لا يستطيع استلام طلبات.": "Search by name or tap the map to set the center, then move the slider to change the radius. The green circle is a preview before saving. A driver outside the zone can't take orders.", "اختر محادثة من القائمة": "Pick a conversation from the list", "اختر مندوب أولًا.": "Pick a driver first.", "اختر مندوبًا": "Choose a driver", "استراحة": "Break", "استراحة حتى": "On break until", "استلام طلب": "Pick up order", "استلام:": "Pickup:", "اسكوتر": "Scooter", "اسم أو رقم": "Name or number", "اسم العميل": "Customer name", "اسم المنطقة أو الشارع": "Area or street name", "اضغط على أي خلية لتحديد بداية ونهاية الشفت. التعديل من لوحة التحكم فقط، والمندوب يرى شفتاته في التطبيق للقراءة فقط.": "Tap any cell to set the shift start and end. Only the dashboard can change it; the driver sees their shifts in the app read-only.", "اضغط على أي مندوب لعرض بروفايله الكامل: البيانات، المستندات، المحفظة، سجل الطلبات، كلمة السر، الإيقاف والحذف.": "Tap any driver for the full profile: details, documents, wallet, order history, password, disable and delete.", "اضغط على الخريطة أو اكتب الإحداثيات": "Tap the map or type the coordinates", "اضغط على الخريطة لالتقاط الإحداثيات": "Tap the map to capture coordinates", "اكتب اسم المنطقة": "Type the area name", "اكتب الاسم.": "Enter the name.", "اكتب الرسالة الأول.": "Write the message first.", "اكتب ردك للمندوب…": "Write your reply to the driver…", "اكتب رقم الموبايل وكلمة السر": "Enter the mobile number and password", "اكتب نوع المركبة": "Type the vehicle type", "اكتب ٣ حروف على الأقل.": "Type at least 3 letters.", "الأحد": "Sunday", "الأدمن: رقم الإدارة وكلمة السر": "Admin: management number and password", "الأربعاء": "Wednesday", "الإجمالي": "Total", "الإدارة": "Management", "الإعدادات": "Settings", "الإعلان المنشور بيظهر في تطبيق المندوبين، وبيوصلهم إشعار وصوت أول ما ينشر. المنتهي تاريخه بيختفي تلقائيًا.": "A published announcement shows in the drivers' app and reaches them with a notification and sound as soon as it's published. Expired ones disappear automatically.", "الإعلان لازم يكون له عنوان ونص، وتاريخ الانتهاء لازم يكون في المستقبل.": "An announcement needs a title and text, and the expiry date must be in the future.", "الإعلانات": "Announcements", "الإعلانات والتعليمات والعروض": "Announcements, instructions and offers", "الإيقاف يخفي زر الاتصال أو الرسائل من تطبيق المندوب فورًا.": "Disabling hides the call or message button from the driver's app immediately.", "الاثنين": "Monday", "الاسم": "Name", "الاسم بالكامل": "Full name", "الاسم والرقم وكلمة السر مطلوبين": "Name, number and password are required", "الاسم والعنوان مطلوبين": "Name and address are required", "الاسم ورقم الموبايل وكلمة السر مطلوبين": "Name, mobile number and password are required", "البقاء متصلاً": "Stay signed in", "البيانات": "Details", "التسوية اتأكدت — مينفعش تتعدّل أو تتشال. لو فيه تصحيح، سجّل تسوية جديدة.": "The settlement is confirmed — it can't be edited or removed. If there's a correction, record a new settlement.", "التسوية النقدية": "Cash settlement", "التسوية بتتسجل باسمك ووقتها، ومينفعش تتعدّل أو تتشال بعد التأكيد. لو فيه تصحيح، سجّل تسوية جديدة.": "The settlement is recorded under your name with its time, and can't be edited or removed after confirming. If there's a correction, record a new settlement.", "التفاصيل": "Details", "الثلاثاء": "Tuesday", "الجمعة": "Friday", "الحالة": "Status", "الحالة اتغيّرت من مكان تاني — اعمل تحديث.": "The status changed elsewhere — refresh.", "الخميس": "Thursday", "الدعم": "Support", "الدعم بالرسائل داخل التطبيق": "In-app message support", "الدور": "Role", "الرقم القومي (14 رقمًا)": "National ID (14 digits)", "الرقم القومي مطلوب": "National ID is required", "الرقم القومي يجب أن يكون 14 رقمًا": "National ID must be 14 digits", "السبت": "Saturday", "السجل": "Log", "السجل متاح للأدمن فقط": "The log is admin-only", "السيرفر اتحدّث — حدّث الصفحة.": "The server was updated — reload the page.", "السيرفر بطيء دلوقتي — جرّب تاني.": "The server is slow right now — try again.", "الشفتات": "Shifts", "الشفتات الأسبوعية": "Weekly shifts", "الشهر ده": "This month", "الصورة كبيرة — جرّب صورة أصغر.": "The image is too large — try a smaller one.", "الطلب جاهز الآن": "The order is ready now", "الطلب ملوش مكان استلام على الخريطة": "This order has no pickup location on the map", "الطلبات": "Orders", "الطلبات والخريطة": "Orders & map", "العملية": "Action", "العملية دي مش من صلاحياتك.": "You don't have permission for this action.", "العنصر مش موجود — اعمل تحديث.": "Item not found — refresh.", "العنوان": "Address", "الكل": "All", "المبلغ أكبر من المستحق على المندوب — قلّل المبلغ أو سجّل المستحق بالظبط.": "The amount is more than the driver owes — reduce it or record the exact due.", "المبلغ غير صحيح — لازم يكون أكبر من صفر وبحد أقصى قرشين عشريين.": "Invalid amount — it must be above zero with at most two decimals.", "المحصّل": "Collected", "المحفظة": "Wallet", "المركبة": "Vehicle", "المركز:": "Center:", "المستحق": "Due", "المستخدم": "User", "المستندات": "Documents", "المسلَّم": "Handed over", "الملف مش صورة مقروءة.": "The file isn't a readable image.", "المناطق": "Areas", "المناطق والشوارع": "Areas & streets", "المندوب": "Driver", "المندوب خارج نطاق العمل.": "The driver is outside the work zone.", "المندوب عنده طلب في انتظار الموافقة.": "The driver has a request awaiting approval.", "المندوب في استراحة — مش ممكن تسندله طلب دلوقتي.": "The driver is on a break — can't assign an order now.", "المندوب في استراحة.": "The driver is on a break.", "المندوب لا يرسل موقعه": "The driver isn't sharing location", "المندوب مالوش شفت محدد اليوم.": "The driver has no shift set for today.", "المندوب مش عليه أي مبلغ مستحق دلوقتي.": "The driver owes nothing right now.", "المندوب معه أوردر شغّال — اقفل الأوردر الأول أو استنى لحد التسليم.": "The driver has an active order — close it first or wait for delivery.", "المندوب يرى هذا الشفت في تطبيقه (قراءة فقط).": "The driver sees this shift in the app (read-only).", "المندوبين": "Drivers", "الموبايل": "Mobile", "الموظف: الرقم وكلمة السر التي أنشأها الأدمن": "Staff: the number and password set by the admin", "الموظفين": "Staff", "النص": "Text", "النطاق غير صحيح — تأكد من المركز (مش 0,0) وأن نصف القطر بين ٠٫٢ و٥٠ كم.": "Invalid zone — check the center (not 0,0) and keep the radius between 0.2 and 50 km.", "الهدف": "Target", "الهدف:": "Target:", "الوردية اتقفلت — مش ممكن تبدأ دلوقتي.": "The shift is closed — it can't start now.", "الوردية تبدأ": "Shift starts", "الوقت": "Time", "اليوم": "Today", "اليوم غير صحيح.": "Invalid day.", "انتهاء انقطاع": "Outage ended", "انتهت الجلسة — سجّل الدخول مرة أخرى.": "Session expired — sign in again.", "انتهت الجلسة — سجّل دخول تاني.": "Session expired — sign in again.", "انتهى الشفت": "Shift ended", "انقطاع الإنترنت": "Internet outage", "انقطاع مؤقت": "Temporary outage", "انقطاع نت": "Network outage", "باقٍ": "Left", "بحث": "Search", "بدون": "None", "بدون توزيع — يمكن لأي مندوب قبولها": "Unassigned — any driver can accept", "بيتحفظ…": "Saving…", "تأكيد استلام": "Confirm receipt", "تبدأ": "Starts", "تحصيل": "Collect", "تسليم طلب": "Deliver order", "تشغيل": "Enable", "تصدير CSV": "Export CSV", "تعديل إعلان": "Edit announcement", "تعديل بيانات طلب": "Edit order details", "تعديل طلب": "Edit order", "تعديل مستخدم": "Edit user", "تعديل مندوب": "Edit driver", "تعذّر البحث دلوقتي — اكتب الإحداثيات أو اضغط على الخريطة.": "Search is unavailable right now — type the coordinates or tap the map.", "تعذّر رفع الصورة": "Couldn't upload the image", "تعذّر قراءة الصورة": "Couldn't read the image", "تغيير إعدادات": "Change settings", "تغيير كلمة السر": "Change password", "تليفون": "Phone", "تم إيقاف حساب هذا المندوب — لا يستطيع تسجيل الدخول.": "This driver's account is disabled — they can't sign in.", "تم إيقاف حسابك — كلّم الأدمن.": "Your account is disabled — contact the admin.", "تم اختيار:": "Selected:", "تم الاستلام": "Picked up", "تم التجهيز": "Prepared", "تم التسليم": "Delivered", "تم التغيير": "Changed", "تم الحفظ": "Saved", "تم حفظ النطاق — نصف القطر": "Zone saved — radius", "تم فتح الوردية:": "Shift opened:", "تمت إضافة المنطقة": "Area added", "تنبيهات (": "Alerts (", "تنبيهات انقطاع المندوبين": "Driver outage alerts", "تنتهي": "Ends", "توزيع أوتوماتيك على أقرب مندوب لمكان الاستلام": "Auto-assign to the nearest driver to the pickup", "توزيع طلب": "Assign order", "توزيع على مندوب (اختياري)": "Assign to a driver (optional)", "توزيع على…": "Assign to…", "تُجلب إحداثيات العنوان تلقائيًا ليظهر على الخريطة.": "The address coordinates are fetched automatically so it shows on the map.", "ج.م": "EGP", "ج.م من": "EGP from", "جاري التحميل…": "Loading…", "جارٍ البحث…": "Searching…", "جارٍ تحميل الصورة…": "Loading the image…", "جاهز للاستلام": "Ready for pickup", "جاهز يبدأ": "Ready to start", "جاهز يبدأ الوردية (المعاد": "Ready to start the shift (due", "جاهزية طلب": "Order readiness", "حالة الحساب": "Account status", "حالة غير معروفة.": "Unknown status.", "حدد المركز الأول: ابحث بالاسم أو اضغط على الخريطة.": "Set the center first: search by name or tap the map.", "حدّد وقت البداية والنهاية": "Set the start and end time", "حذف": "Delete", "حذف الإعلان نهائيًا؟": "Delete this announcement permanently?", "حذف الشفت": "Delete shift", "حذف الطلبات من صلاحيات الأدمن فقط": "Deleting orders is admin-only", "حذف المندوب": "Delete driver", "حذف طلب": "Delete order", "حذف مستخدم": "Delete user", "حذف مندوب": "Delete driver", "حذف هذه المنطقة؟": "Delete this area?", "حساب المندوب معلق — لا يستطيع استلام طلبات جديدة.": "The driver's account is suspended — they can't take new orders.", "حساب موظف جديد": "New staff account", "حصل خطأ غير متوقع (الكود:": "Unexpected error (code:", "حفظ": "Save", "حفظ الشفت": "Save shift", "حفظ الطلب": "Save order", "حفظ النطاق": "Save zone", "خروج": "Sign out", "خريطة المندوبين": "Driver map", "خريطة النطاق": "Zone map", "خط الطول": "Longitude", "خط الطول (lng)": "Longitude (lng)", "خط العرض": "Latitude", "خط العرض (lat)": "Latitude (lat)", "خطأ": "Error", "دخول": "Sign in", "دراجة نارية": "Motorcycle", "دراجة هوائية": "Bicycle", "دقيقة": "min", "رخصة القيادة": "Driving licence", "رخصة القيادة (للمركبات)": "Driving licence (for vehicles)", "رخصة القيادة مطلوبة لنوع المركبة المختار": "A driving licence is required for the selected vehicle type", "رد غير متوقع من السيرفر — حاول تاني.": "Unexpected server response — try again.", "رسائل المندوبين": "Driver messages", "رسائل دعم": "Support messages", "رسالة دعم": "Support message", "رسوم التوصيل": "Delivery fee", "رسوم التوصيل (اليوم)": "Delivery fees (today)", "رسوم التوصيل (ج.م)": "Delivery fee (EGP)", "رفض طلب": "Reject order", "رقم الدعم للاتصال": "Support number to call", "رقم الموبايل": "Mobile number", "رقم الموبايل (الذي يدخل به)": "Mobile number (used to sign in)", "رقم الموبايل (اللي يدخل بيه)": "Mobile number (used to sign in)", "رقم الموبايل أو كلمة السر غلط.": "Wrong mobile number or password.", "رقم الموبايل غير صحيح": "Invalid mobile number", "رقم موبايل آخر": "Second mobile number", "زر الاتصال": "Call button", "ساعة": "hr", "سجل الطلبات المسلَّمة": "Delivered orders log", "سجل العمليات": "Activity log", "سعر الأوردر": "Order amount", "سيارة": "Car", "شغّالين الآن": "On duty now", "شفت": "Shift", "شفت المندوب انتهى — مش ممكن تسندله طلب دلوقتي.": "The driver's shift has ended — can't assign an order now.", "شفت المندوب انتهى.": "The driver's shift has ended.", "صفر": "Zero", "صورة الأوردر #": "Order photo #", "صورة شخصية 4×6": "Personal photo 4×6", "صورة طلب": "Order photo", "صورة ظهر البطاقة": "ID back photo", "صورة وجه البطاقة": "ID front photo", "طلب جديد": "New order", "طلب مد": "Extend request", "طلب مسلَّم ·": "delivered orders ·", "طلبات": "orders", "طلبات اليوم": "Today's orders", "طلبات في انتظار الموافقة (": "Requests awaiting approval (", "ظهر البطاقة": "ID back", "عرض السجل": "View log", "على الشفت — بينتهي": "On shift — ends", "غير ذلك": "Other", "غير منشور": "Unpublished", "غير موزَّع": "Unassigned", "فتح الوردية": "Open shift", "فتح وردية الآن": "Open a shift now", "فتح وردية الآن ·": "Open a shift now ·", "فيه تعارض في البيانات — حاول تاني.": "Data conflict — try again.", "قبول طلب": "Accept order", "قيد الانتظار": "Pending", "قيد التجهيز": "Preparing", "قيد التجهيز ·": "Preparing ·", "كاش محصّل (إجمالي)": "Cash collected (total)", "كلمة السر": "Password", "كلمة السر قصيرة جدًا": "Password is too short", "كلمة سر": "Password", "كلمة سر جديدة": "New password", "كلمة في العملية أو التفاصيل": "Search actions or details", "كم": "km", "كم) توزّع الطلب عليه؟": "km) assign the order to them?", "لا توجد إعلانات — اضغط «+ إعلان جديد»": "No announcements — tap «+ New announcement»", "لا توجد بيانات وردية.": "No shift data.", "لا توجد تنبيهات مفتوحة": "No open alerts", "لا توجد حسابات موظفين": "No staff accounts", "لا توجد حسابات موظفين — اضغط «+ حساب موظف»": "No staff accounts — tap «+ Staff account»", "لا توجد رسائل": "No messages", "لا توجد رسائل دعم بعد": "No support messages yet", "لا توجد صورة": "No image", "لا توجد صورة محفوظة": "No saved image", "لا توجد طلبات مد شفت أو استراحة في انتظار الموافقة.": "No shift-extend or break requests awaiting approval.", "لا توجد طلبات مسلَّمة بعد": "No delivered orders yet", "لا توجد طلبات — اضغط «+ طلب جديد»": "No orders — tap «+ New order»", "لا توجد عمليات مسجلة": "No recorded activity", "لا توجد مناطق — أضف أول منطقة": "No areas — add the first one", "لا توجد وردية اليوم — المندوب غير مجدول.": "No shift today — the driver isn't scheduled.", "لا يوجد اتصال بالإنترنت — حاول مرة أخرى.": "No internet connection — try again.", "لا يوجد مندوبون": "No drivers", "لا يوجد مندوبون — اضغط «+ مندوب جديد»": "No drivers — tap «+ New driver»", "لا يوجد مندوبون — اضغط «+ مندوب»": "No drivers — tap «+ Driver»", "لازم صورة الأوردر الأول.": "The order photo is required first.", "لسه بدري — المندوب يقدر يبدأ قبل معاد الوردية بربع ساعة بس.": "Too early — a driver can start at most 15 minutes before the shift time.", "لم يبدأ (": "Not started (", "لم يُحدَّد نطاق بعد": "No zone set yet", "لو «منشور»، المندوبين هيشوفوه فورًا ويوصلهم إشعار وصوت.": "If «Published», drivers see it right away and get a notification with sound.", "لو النهاية أصغر من البداية تُحسب آخر الليل. الوردية الاستثنائية تسبق الشفت الأسبوعي في نفس اليوم.": "If the end is before the start it's counted as past midnight. A one-off shift takes priority over the weekly shift on the same day.", "لوحة التحكم": "Dashboard", "م": "m", "ما بدأش": "Didn't start", "ما بدأش الوردية — المعاد كان": "Didn't start the shift — it was due", "مبلغ التحصيل (ج.م)": "Amount to collect (EGP)", "متأخر": "Late", "متصل": "Online", "متصل الآن": "Online now", "متصل: يعمل بشكل طبيعي. معلق: يدخل التطبيق لكن لا يستلم طلبات. موقوف: لا يستطيع تسجيل الدخول.": "Active: works normally. Suspended: can open the app but can't take orders. Blocked: can't sign in.", "مثال: المحلة الكبرى": "e.g. El Mahalla El Kubra", "مثال: شارع البحر": "e.g. El Bahr Street", "مثال: تعليمات جديدة للتحصيل": "e.g. new collection instructions", "محادثات الدعم": "Support chats", "محفظة": "Wallet", "محفظة · اليوم": "Wallet · today", "مد شفت": "Extend shift", "مدة الاستراحة من ١٠ دقائق إلى ساعة.": "Break length is 10 minutes to 1 hour.", "مدة مد الشفت من ٣٠ دقيقة إلى ساعتين.": "Shift extension is 30 minutes to 2 hours.", "مرفوض": "Rejected", "مستند": "Document", "مش مسموح بالعملية دي.": "This action isn't allowed.", "معلق": "Suspended", "مفعّل": "Enabled", "مفيش تسويات مسجّلة بعد.": "No settlements recorded yet.", "مفيش مندوب بيرسل موقعه الآن": "No driver is sharing location right now", "مفيش نتائج — جرّب اسم تاني أو اضغط على الخريطة.": "No results — try another name or tap the map.", "مفيش وردية استثنائية مفتوحة للمندوب النهاردة.": "No one-off shift is open for the driver today.", "مقبول": "Accepted", "مكان الاستلام (المطعم/المحل)": "Pickup place (restaurant/shop)", "ملاحظات": "Notes", "من": "From", "من تاريخ": "From date", "منتهي": "Expired", "مندوب ·": "Driver ·", "مندوب جديد": "New driver", "مندوب له شفتات محددة": "Driver with set shifts", "مندوبين": "Drivers", "منشور": "Published", "موافق": "OK", "موظف": "Staff", "موظفين": "Staff", "موقوف": "Blocked", "نشر": "Publish", "نشط": "Active", "نصف القطر (متر)": "Radius (metres)", "نصف القطر:": "Radius:", "نطاق العمل الرئيسي": "Main work zone", "نوع العملية": "Action type", "نوع المركبة": "Vehicle type", "هذا الحساب ليس حساب إدارة": "This is not a management account", "هذا الرقم مسجَّل لمندوب آخر": "This number is registered to another driver", "هذا الرقم مسجَّل لموظف آخر": "This number is registered to another staff member", "هذه العملية من صلاحيات الأدمن فقط": "This action is admin-only", "هل تريد حذف الطلب؟": "Delete this order?", "هل تريد حذف المندوب؟": "Delete this driver?", "هل تريد حذف حساب الموظف؟": "Delete this staff account?", "و": "and", "وتنتهي": "and ends", "وجه البطاقة": "ID front", "وردية استثنائية تبدأ": "One-off shift starts", "وردية اليوم": "Today's shift", "وردية لهذا اليوم فقط: تشتغل فورًا، وتنتهي في الوقت المحدد، ولو معه أوردر بتقفل بعد التسليم. الشفت الأسبوعي ما بيتغيّرش.": "For this day only: starts immediately, ends at the set time, and if the driver has an order it closes after delivery. The weekly shift isn't changed.", "وردية ليوم واحد، تشتغل فورًا، ولا تغيّر الشفت الأسبوعي": "A one-day shift that starts immediately and doesn't change the weekly shift", "وقت التجهيز المتوقع (بالدقائق)": "Expected prep time (minutes)", "وقت الشفت غير صحيح — النهاية لازم تكون بعد البداية.": "Invalid shift time — the end must be after the start.", "يتم التحديث كل ٥ ثوانٍ": "Refreshes every 5 seconds", "يدخل المندوب بهذه البيانات في التطبيق.": "The driver signs in to the app with these details.", "يستطيع الموظف عرض الطلبات والمندوبين والخريطة، وإضافة الطلبات وتوزيعها. إدارة المندوبين وحسابات الموظفين من صلاحيات الأدمن فقط.": "Staff can view orders, drivers and the map, and add and assign orders. Managing drivers and staff accounts is admin-only.", "ينتهي في (اختياري)": "Expires on (optional)", "— اضبط نصف القطر ثم اضغط «حفظ النطاق».": "— adjust the radius then tap «Save zone».", "— المندوب يقدر يبدأ قبلها بربع ساعة": "— the driver can start 15 minutes early", "— بره نطاق العمل": "— outside the work zone", "— كان بينتهي": "— it was ending", "— معاد البداية": "— start time", "🔔 الصوت مفعّل": "🔔 Sound on", "🔕 الصوت مكتوم": "🔕 Sound muted", "تصوير الأوردر": "Order photo", "تصوير الأوردر في تطبيق المندوب": "Order photo in the driver app", "مفعّل — صورة مطلوبة قبل «تم الاستلام»": "On — photo required before “Picked up”", "موقوف — بدون تصوير": "Off — no photo", "توزيع الطلبات": "Order distribution", "الطلبات اللي مش موزّعة على مندوب": "Orders not assigned to a driver", "أحدد المندوب بنفسي قبل ما الطلب ينزل": "I pick the driver before the order goes out", "توزيع تلقائي على أقرب مندوب بموقع حديث": "Auto-assign to the nearest driver with a recent location", "اللغة": "Language", "عربي أو إنجليزي، ويفضل محفوظ": "Arabic or English, remembered"};
 Object.assign(DASH_EN, {"طلبات المد":"Extension requests","طلبات مد الشفت والاستراحة":"Shift extension & break requests","الحالة":"Status","إغلاق الشفت":"Close shift","مفيش شفت":"No shift","على الشفت":"On shift","استراحة":"Break","انتهى":"Ended","ما بدأش":"Didn't start","جاهز":"Ready","متأخر":"Late","بدري":"Early","تم إغلاق الشفت":"Shift closed","تظهر هنا طلبات المندوبين في انتظار قرارك — بموافقة أو رفض، والمندوب يشوف النتيجة في تطبيقه.":"Driver requests awaiting your decision appear here — approve or reject, and the driver sees the result in their app.","طلب جديد من":"New request from"});
 Object.assign(DASH_EN,{"إنهاء كل الجلسات":"End all sessions","إنهاء كل جلسات المندوب؟ التطبيق هيتقفل عليه ويلزمه يدخل من جديد.":"End all the driver's sessions? Their app will be signed out and they must sign in again.","تم إنهاء كل جلسات المندوب — لازم يدخل تاني.":"All the driver's sessions were ended — they must sign in again."});
 const FRAG = [
@@ -678,10 +655,10 @@ function setLang(l){
   }catch(e){}
 })();
 
-const STATUS = {new:'قيد الانتظار',held:'بانتظار موافقتك',accepted:'مقبول',picked:'تم الاستلام',delivered:'تم التسليم',rejected:'مرفوض'};
+const STATUS = {new:'قيد الانتظار',accepted:'مقبول',picked:'تم الاستلام',delivered:'تم التسليم',rejected:'مرفوض'};
 const S = {orders:{}, drivers:{}, staff:{}, filter:'all', map:null, markers:{}, orderMarkers:{}, pickMarkers:{}, admin:false, user:null, timer:null,
   alerts:[], threads:[], zone:null, audit:[], meta:{}, page:'main', chatDriver:null, chatMsgs:[], areaMap:null, zoneLayer:null,
-  sndMuted:false, seenInit:false, seenOrders:{}, seenUnread:0, seenExt:0, seenLate:{}, seenShift:{}, shops:[], shopKind:'all'};
+  sndMuted:false, seenInit:false, seenOrders:{}, seenUnread:0, seenExt:0, seenLate:{}, seenShift:{}};
 const nrm = x => String(x||'').replace(/\D/g,'').slice(-10);
 const isAdmin = () => !!(S.user && (S.user.role==='admin' || S.user.role==='developer'));
 const $ = s => document.querySelector(s);
@@ -836,12 +813,6 @@ const ERR_MSG = {
   TOOBIG: 'الصورة كبيرة — جرّب صورة أصغر.',
   BADFORMAT: 'الملف مش صورة مقروءة.',
   BADNAME: 'اكتب الاسم.',
-  BADSHOP: 'اسم المطعم أو المحل مطلوب.',
-  BADITEM: 'اسم الصنف مطلوب، والسعر لا يكون سالبًا.',
-  BADPHONE: 'رقم الموبايل غير صحيح.',
-  BADPASS: 'كلمة السر لازم ٨ حروف أو أرقام على الأقل.',
-  PHONETAKEN: 'هذا الرقم مسجَّل لحساب آخر.',
-  SHOPOFF: 'حساب المطعم موقوف — راجع الإدارة.',
   BADJSON: 'رد غير متوقع من السيرفر — حاول تاني.',
   PGRST202: 'السيرفر اتحدّث — حدّث الصفحة.',
   PGRST301: 'انتهت الجلسة — سجّل دخول تاني.',
@@ -886,7 +857,6 @@ async function get(p){
   if(p === '/shifts') return await rpc('staff_shifts', {p_token: S.token}) || {};
   if(p === '/extensions') return await rpc('staff_extensions', {p_token: S.token}) || [];
   if(p === '/zone') return await rpc('staff_zone', {p_token: S.token});
-  if(p === '/shops') return await rpc('staff_shops', {p_token: S.token}) || [];
   throw new Error('unsupported ' + p);
 }
 async function put(p, v){
@@ -1051,7 +1021,6 @@ document.addEventListener('click', function(e){
   if(e.target.id === 'stSave'){ saveSettings(); return; }
   if(e.target.id === 'stPhotoSave'){ savePhotoSetting(); return; }
   if(e.target.id === 'stPoolSave'){ savePoolSetting(); return; }
-  if(e.target.id === 'stShopFlowSave'){ saveShopFlowSetting(); return; }
   if(e.target.id === 'lgRun'){ loadAudit(); return; }
   if(e.target.id === 'csvBtn'){ csvAudit(); return; }
   if(e.target.id === 'chatSend'){ sendChat(); return; }
@@ -1135,7 +1104,7 @@ function render(){
   $('#stFees').innerHTML = money(fees) + ' <small>ج.م</small>';
 
   const f = S.filter;
-  $('#filters').innerHTML = [['all','الكل'],['held','بانتظار موافقتك'],['new','قيد الانتظار'],['accepted','مقبول'],['picked','تم الاستلام'],['delivered','تم التسليم']]
+  $('#filters').innerHTML = [['all','الكل'],['new','قيد الانتظار'],['accepted','مقبول'],['picked','تم الاستلام'],['delivered','تم التسليم']]
     .map(([k,t]) => `<button data-f="${k}" class="${f===k?'on':''}">${t} <span style="opacity:.6">${arNum(k==='all'?all.length:all.filter(o=>o.status===k).length)}</span></button>`).join('');
 
   const q = String((document.getElementById('ordQ')||{}).value || '').trim().toLowerCase();
@@ -1159,15 +1128,12 @@ function render(){
         </div>
       </div>
       <div class="acts2">
-        ${o.status==='held'?`<button class="btn sm" data-approve="${o.id}">موافقة ونزول للمناديب</button>
-        <button class="btn danger sm" data-holdreject="${o.id}">رفض الطلب</button>`:''}
-        <select class="sel" data-assign="${o.id}"${o.status==='held'?' style="display:none"':''}>
+        <select class="sel" data-assign="${o.id}">
           <option value="">توزيع على…</option>
           ${driversArr().map(d=>`<option value="${d.id}" ${o.driverId===d.id?'selected':''}>${esc(d.name)}${online(d)?' ●':''}</option>`).join('')}
         </select>
         ${o.lat?`<button class="btn blue sm" data-near="${o.id}">توزيع أوتوماتيك</button>`:''}
         ${(o.status==='new'||o.status==='accepted')?`<button class="btn ghost sm" data-ready="${o.id}">${o.ready?'إلغاء الجاهزية':'تم التجهيز'}</button>`:''}
-        ${o.status==='held'?`<span class="chip" style="background:#FFF7ED;color:#A15C00">طلب من المطعم</span>`:''}
         ${o.hasPhoto?`<button class="btn ghost sm" data-photo="${o.id}">صورة الأوردر</button>`:''}
         ${isAdmin()?`<button class="btn danger sm" data-del="${o.id}">حذف</button>`:''}
       </div>
@@ -1267,14 +1233,13 @@ function goPage(pg){
   S.page = pg;
   document.querySelectorAll('.tb').forEach(b => b.classList.toggle('on', b.dataset.pg === pg));
   try{ sessionStorage.setItem('tamaraTab', pg); }catch(e){}
-  const map = {main:'pgMain', drivers:'pgDrivers', shops:'pgShops', staff:'pgStaff', support:'pgSupport', shifts:'pgShifts', req:'pgReq', ann:'pgAnn', areas:'pgAreas', log:'pgLog', settings:'pgSettings'};
+  const map = {main:'pgMain', drivers:'pgDrivers', staff:'pgStaff', support:'pgSupport', shifts:'pgShifts', req:'pgReq', ann:'pgAnn', areas:'pgAreas', log:'pgLog', settings:'pgSettings'};
   Object.keys(map).forEach(k => { const el = document.getElementById(map[k]); if(el) el.classList.toggle('hide', k !== pg); });
   if(pg==='drivers'){ renderDrvTable(); }
   if(pg==='staff'){ renderStaffTable(); }
   if(pg==='support'){ renderThreads(); if(!S.chatDriver && (S.threads||[]).length) openThread(S.threads[0].driverId); }
   if(pg==='shifts'){ loadShifts().then(renderShifts); }
   if(pg==='req'){ loadExtensions().then(function(){ renderExtensions(); reqBadge(); }); }
-  if(pg==='shops'){ loadShops(); }
   if(pg==='ann'){ loadAnn(); }
   if(pg==='areas'){ initAreaMap(); renderAreas(); loadZone(); }
   if(pg==='log'){ loadAudit(); }
@@ -1650,7 +1615,6 @@ async function loadSettings(){
     const ft = S.meta.features || {};
     document.getElementById('stPhoto').value = (ft.photo === false ? '0' : '1');
     document.getElementById('stPool').value = (ft.auto_pool_rule === 'nearest' ? 'nearest' : 'manual');
-    const sf = document.getElementById('stShopFlow'); if(sf) sf.value = (ft.shop_order_flow === 'approve' ? 'approve' : 'auto');
   }catch(e){}
 }
 async function saveSettings(){
@@ -1683,19 +1647,6 @@ async function savePoolSetting(){
       ? 'اتحفظ — أي طلب مش موزّع هيروح لوحده لأقرب مندوب بموقع حديث ويتقبل تلقائي.'
       : 'اتحفظ — الطلبات مش هتتوزّع لوحدها، إنت اللي تحدد المندوب.');
   }catch(e){ btn.textContent = 'حفظ'; alert(errText(e)); }
-}
-async function saveShopFlowSetting(){
-  const v = (document.getElementById('stShopFlow') || {}).value === 'approve' ? 'approve' : 'auto';
-  const btn = document.getElementById('stShopFlowSave');
-  if(btn) btn.textContent = 'بيتحفظ…';
-  try{
-    const r = await rpc('staff_set_feature', {p_token:S.token, p_key:'shop_order_flow', p_value:v});
-    S.meta.features = r || Object.assign({}, S.meta.features, {shop_order_flow:v});
-    if(btn) btn.textContent = 'حفظ';
-    alert(v === 'approve'
-      ? 'اتحفظ — طلبات المطاعم هتستنى موافقتك قبل ما تنزل للمناديب.'
-      : 'اتحفظ — طلبات المطاعم هتنزل للمناديب على طول.');
-  }catch(e){ if(btn) btn.textContent = 'حفظ'; alert(errText(e)); }
 }
 function loadAlertLog(){
   const el = document.getElementById('alertLog'); if(!el) return;
@@ -1858,215 +1809,6 @@ async function saveAnn(id){
   finally{ const b2 = document.querySelector('[data-annsave]'); if(b2) b2.disabled = false; }
 }
 
-
-/* ---------- المطاعم والمحلات ---------- */
-async function loadShops(){
-  try{
-    S.shops = await get('/shops') || [];
-    renderShops();
-    if(S.page === 'shops') renderShops();
-  }catch(err){
-    const el = document.getElementById('shopList');
-    if(el) el.innerHTML = '<div class="empty">' + errText(err) + '</div>';
-  }
-}
-function shopsArr(){ return (S.shops || []).slice(); }
-function shopById(id){ return shopsArr().filter(function(s){ return String(s.id) === String(id); })[0]; }
-function shopItems(s){ return (s && s.items) || []; }
-function kindTxt(k){ return k === 'shop' ? 'محل' : 'مطعم'; }
-function renderShops(){
-  const el = document.getElementById('shopList'); if(!el) return;
-  const q = (((document.getElementById('shopSearch')||{}).value) || '').trim();
-  const kind = S.shopKind || 'all';
-  const arr = shopsArr().filter(function(s){
-    if(kind !== 'all' && (s.kind || 'restaurant') !== kind) return false;
-    if(!q) return true;
-    return [s.name, s.category, s.area, s.phone].join(' ').indexOf(q) >= 0;
-  });
-  const hint = document.getElementById('shopsHint');
-  if(hint) hint.textContent = arNum(shopsArr().length) + ' مسجل · ' + arNum(shopsArr().filter(function(s){ return s.active; }).length) + ' مفعّل';
-  el.innerHTML = arr.length ? arr.map(function(s){
-    const items = shopItems(s);
-    const avail = items.filter(function(i){ return i.available; }).length;
-    return '<div style="border-bottom:1px solid #F2F2F3;padding:13px 16px">'
-      + '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">'
-      + '<b style="font-size:14px">' + esc(s.name) + '</b>'
-      + '<span class="chip">' + kindTxt(s.kind) + '</span>'
-      + (s.category ? '<span class="chip new">' + esc(s.category) + '</span>' : '')
-      + (s.active ? '<span class="chip delivered">مفعّل</span>' : '<span class="chip rejected">موقوف</span>')
-      + (s.open === false ? '<span class="chip" style="background:#FEECEB;color:#B42318">مقفول الآن</span>' : '')
-      + '<span style="flex:1"></span>'
-      + '<span style="font-size:11.5px;color:#777">' + arNum(items.length) + ' صنف · ' + arNum(avail) + ' متاح</span>'
-      + '</div>'
-      + '<div style="margin-top:6px;font-size:11.5px;color:#777;display:flex;gap:14px;flex-wrap:wrap">'
-      + (s.area ? '<span>المنطقة: <b>' + esc(s.area) + '</b></span>' : '')
-      + (s.phone ? '<span>الهاتف: <b dir="ltr">' + esc(s.phone) + '</b></span>' : '')
-      + '<span>وقت التجهيز: <b>' + arNum(s.prepMins || 0) + ' دقيقة</b></span>'
-      + '<span>التوصيل: <b>' + money(s.fee) + ' ج.م</b></span>'
-      + (s.hasAccount ? '<span>حساب الدخول: <b dir="ltr">' + esc(s.accountPhone || '') + '</b></span>' : '<span style="color:#B45309;font-weight:700">لا يوجد حساب دخول</span>')
-      + '</div>'
-      + '<div class="acts2">'
-      + '<button class="btn sm" data-shopmenu="' + esc(s.id) + '">القائمة والأسعار</button>'
-      + '<button class="btn ghost sm" data-shopedit="' + esc(s.id) + '">تعديل البيانات</button>'
-      + '<button class="btn ghost sm" data-shopacc="' + esc(s.id) + '">حساب الدخول</button>'
-      + '<button class="btn ghost sm" data-shoptoggle="' + esc(s.id) + '">' + (s.active ? 'إيقاف المحل' : 'تشغيل المحل') + '</button>'
-      + (isAdmin() ? '<button class="btn danger sm" data-shopdel="' + esc(s.id) + '">حذف</button>' : '')
-      + '</div></div>';
-  }).join('') : '<div class="empty">لا توجد مطاعم أو محلات — اضغط «+ مطعم أو محل جديد»</div>';
-}
-function shopEditor(id){
-  const s = shopById(id) || {kind:'restaurant', prepMins:20, fee:0, minOrder:0, active:true};
-  const v = function(x){ return x === null || x === undefined ? '' : x; };
-  openModal('<div class="sh"><h3>' + (id ? 'تعديل بيانات المطعم أو المحل' : 'مطعم أو محل جديد') + '</h3><button class="btn ghost sm" onclick="closeModal()">إغلاق</button></div>'
-    + '<div class="sb">'
-    + '<div class="f"><label>الاسم</label><input id="shName" value="' + esc(s.name || '') + '" placeholder="مثال: مطعم البركة"></div>'
-    + '<div class="f2">'
-    + '<div class="f"><label>النوع</label><select id="shKind"><option value="restaurant"' + ((s.kind || 'restaurant') === 'restaurant' ? ' selected' : '') + '>مطعم</option><option value="shop"' + (s.kind === 'shop' ? ' selected' : '') + '>محل</option></select></div>'
-    + '<div class="f"><label>التصنيف</label><input id="shCat" value="' + esc(s.category || '') + '" list="shCatList" placeholder="مثال: مشويات"><datalist id="shCatList"><option>مشويات</option><option>مأكولات سريعة</option><option>حلويات</option><option>مشروبات</option><option>بقالة</option><option>صيدلية</option><option>أدوات منزلية</option></datalist></div>'
-    + '</div>'
-    + '<div class="f2">'
-    + '<div class="f"><label>المنطقة أو العنوان</label><input id="shArea" value="' + esc(s.area || '') + '" placeholder="مثال: شارع البحر"></div>'
-    + '<div class="f"><label>هاتف المطعم</label><input id="shPhone" dir="ltr" value="' + esc(s.phone || '') + '" placeholder="01xxxxxxxxx"></div>'
-    + '</div>'
-    + '<div class="f2">'
-    + '<div class="f"><label>وقت التجهيز (دقيقة)</label><input id="shPrep" inputmode="numeric" value="' + v(s.prepMins) + '"></div>'
-    + '<div class="f"><label>رسوم التوصيل (ج.م)</label><input id="shFee" inputmode="numeric" value="' + v(s.fee) + '"></div>'
-    + '</div>'
-    + '<div class="f2">'
-    + '<div class="f"><label>أقل مبلغ للطلب (ج.م)</label><input id="shMin" inputmode="numeric" value="' + v(s.minOrder) + '"></div>'
-    + '<div class="f"><label>الحالة</label><select id="shActive"><option value="1"' + (s.active !== false ? ' selected' : '') + '>مفعّل</option><option value="0"' + (s.active === false ? ' selected' : '') + '>موقوف</option></select></div>'
-    + '</div>'
-    + '<div class="f2">'
-    + '<div class="f"><label>خط العرض (اختياري)</label><input id="shLat" dir="ltr" value="' + v(s.lat) + '"></div>'
-    + '<div class="f"><label>خط الطول (اختياري)</label><input id="shLng" dir="ltr" value="' + v(s.lng) + '"></div>'
-    + '</div>'
-    + '<div class="f"><label>ملاحظات</label><textarea id="shNotes" rows="2">' + esc(s.notes || '') + '</textarea></div>'
-    + '<div class="row-btns"><button class="btn ghost" onclick="closeModal()">إلغاء</button><button class="btn" data-shopsave="' + esc(id || '') + '">حفظ</button></div>'
-    + '<div class="hint">إذا تركت الإحداثيات فارغة يجلبها النظام من عنوان المطعم عند إنشاء الطلب.</div>'
-    + '</div>');
-}
-function shopFormBody(id){
-  const g = function(k){ const el = document.getElementById(k); return el ? String(el.value || '').trim() : ''; };
-  const body = {
-    id: id || null,
-    name: g('shName'), kind: g('shKind') || 'restaurant',
-    category: g('shCat'), area: g('shArea'), phone: g('shPhone'),
-    prepMins: g('shPrep') || 0, fee: g('shFee') || 0, minOrder: g('shMin') || 0,
-    active: g('shActive') === '1', notes: g('shNotes'),
-    lat: g('shLat'), lng: g('shLng')
-  };
-  return body;
-}
-async function saveShop(id){
-  const body = shopFormBody(id);
-  if(!body.name){ alert(ERR_MSG.BADSHOP); return; }
-  const btn = document.querySelector('[data-shopsave]'); if(btn){ btn.disabled = true; btn.textContent = 'بيتحفظ…'; }
-  try{
-    S.shops = await rpc('staff_shop_save', {p_token: S.token, p: body});
-    closeModal(); renderShops(); dtoast(id ? 'تم تحديث بيانات المطعم أو المحل' : 'تم إضافة المطعم أو المحل');
-  }catch(err){ alert(errText(err)); }
-  finally{ const b2 = document.querySelector('[data-shopsave]'); if(b2){ b2.disabled = false; b2.textContent = 'حفظ'; } }
-}
-async function toggleShop(id){
-  const s = shopById(id); if(!s) return;
-  try{ S.shops = await rpc('staff_shop_active', {p_token: S.token, p_id: id, p_active: !s.active}); renderShops(); }
-  catch(err){ alert(errText(err)); }
-}
-async function delShop(id){
-  const s = shopById(id); if(!s) return;
-  if(!confirm('حذف «' + s.name + '» نهائيًا مع أصنافه وحساب دخوله؟')) return;
-  try{ S.shops = await rpc('staff_shop_delete', {p_token: S.token, p_id: id}); renderShops(); dtoast('تم حذف المطعم أو المحل'); }
-  catch(err){ alert(errText(err)); }
-}
-function itemRow(sid, i){
-  return '<div style="display:flex;gap:5px;align-items:center;border-bottom:1px solid #F7F7F8;padding:7px 0;flex-wrap:nowrap">'
-    + '<input data-itemname="' + esc(i.id) + '" value="' + esc(i.name) + '" style="flex:1 1 auto;min-width:0;padding:8px 9px;border:1.5px solid var(--line);border-radius:9px;font-size:12.5px">'
-    + '<input data-itemprice="' + esc(i.id) + '" value="' + esc(i.price == null ? 0 : i.price) + '" inputmode="numeric" dir="ltr" style="flex:0 0 auto;width:62px;padding:8px 6px;text-align:center;border:1.5px solid var(--line);border-radius:9px;font-size:12.5px">'
-    + '<button class="btn ghost sm" data-itemsave="' + esc(i.id) + '" data-shop="' + esc(sid) + '" style="flex:0 0 auto;padding:7px 9px;font-size:11px">حفظ</button>'
-    + '<button class="btn ghost sm" data-itemavail="' + esc(i.id) + '|' + (i.available ? '0' : '1') + '" style="flex:0 0 auto;padding:7px 9px;font-size:11px">' + (i.available ? 'متاح' : 'موقوف') + '</button>'
-    + '<button class="btn danger sm" data-itemdel="' + esc(i.id) + '" style="flex:0 0 auto;padding:7px 9px;font-size:11px">حذف</button>'
-    + '</div>';
-}
-function shopMenu(id){
-  const s = shopById(id); if(!s) return;
-  const items = shopItems(s);
-  openModal('<div class="sh"><h3>' + esc(s.name) + ' · القائمة والأسعار</h3><button class="btn ghost sm" onclick="closeModal()">إغلاق</button></div>'
-    + '<div class="sb">'
-    + '<div id="itemList">' + (items.length ? items.map(function(i){ return itemRow(s.id, i); }).join('') : '<div class="empty">لا توجد أصناف بعد</div>') + '</div>'
-    + '<div style="border-top:1px solid var(--line);margin-top:12px;padding-top:12px">'
-    + '<div style="font-size:12.5px;font-weight:700;margin-bottom:8px">إضافة صنف جديد</div>'
-    + '<div class="f2"><div class="f"><label>اسم الصنف</label><input id="itName" placeholder="مثال: كبدة إسكندراني"></div>'
-    + '<div class="f"><label>السعر (ج.م)</label><input id="itPrice" inputmode="numeric" placeholder="0"></div></div>'
-    + '<div class="f2"><div class="f"><label>التصنيف (اختياري)</label><input id="itCat" placeholder="مثال: مشويات"></div>'
-    + '<div class="f"><label style="display:flex;align-items:center;gap:8px;font-weight:600;margin-top:28px"><input type="checkbox" id="itAvail" checked style="width:auto"> متاح الآن</label></div></div>'
-    + '<div class="row-btns"><button class="btn" data-itemadd="' + esc(s.id) + '">إضافة الصنف</button></div>'
-    + '</div>'
-    + '<div class="hint">الصنف الموقوف يظهر في لوحة التحكم فقط، ولا يظهر للعملاء في تطبيق المطاعم.</div>'
-    + '</div>');
-  const sh = document.getElementById('sheet'); if(sh) sh.style.width = '560px';
-}
-async function addItem(sid){
-  const g = function(k){ const el = document.getElementById(k); return el ? String(el.value || '').trim() : ''; };
-  const name = g('itName'), price = g('itPrice') || 0;
-  if(!name){ alert(ERR_MSG.BADITEM); return; }
-  const av = document.getElementById('itAvail');
-  try{
-    S.shops = await rpc('staff_item_save', {p_token: S.token, p: {shopId: sid, name: name, price: price, category: g('itCat'), available: !!(av && av.checked)}});
-    shopMenu(sid); renderShops(); dtoast('تم إضافة الصنف');
-  }catch(err){ alert(errText(err)); }
-}
-async function saveItemEdit(iid, sid){
-  const nm = document.querySelector('[data-itemname="' + iid + '"]');
-  const pr = document.querySelector('[data-itemprice="' + iid + '"]');
-  const name = nm ? String(nm.value || '').trim() : '';
-  if(!name){ alert(ERR_MSG.BADITEM); return; }
-  try{
-    S.shops = await rpc('staff_item_save', {p_token: S.token, p: {id: iid, shopId: sid, name: name, price: (pr ? pr.value : 0) || 0}});
-    shopMenu(sid); renderShops(); dtoast('تم حفظ الصنف');
-  }catch(err){ alert(errText(err)); }
-}
-async function setItemAvail(iid, avail){
-  const s = shopsArr().filter(function(x){ return shopItems(x).some(function(i){ return String(i.id) === String(iid); }); })[0];
-  try{
-    S.shops = await rpc('staff_item_available', {p_token: S.token, p_id: iid, p_available: avail});
-    if(s) shopMenu(s.id); renderShops();
-  }catch(err){ alert(errText(err)); }
-}
-async function delItem(iid){
-  const s = shopsArr().filter(function(x){ return shopItems(x).some(function(i){ return String(i.id) === String(iid); }); })[0];
-  if(!confirm('حذف هذا الصنف من القائمة؟')) return;
-  try{
-    S.shops = await rpc('staff_item_delete', {p_token: S.token, p_id: iid});
-    if(s) shopMenu(s.id); renderShops(); dtoast('تم حذف الصنف');
-  }catch(err){ alert(errText(err)); }
-}
-function shopAccount(id){
-  const s = shopById(id); if(!s) return;
-  openModal('<div class="sh"><h3>' + esc(s.name) + ' · حساب الدخول</h3><button class="btn ghost sm" onclick="closeModal()">إغلاق</button></div>'
-    + '<div class="sb">'
-    + '<div class="f"><label>رقم الموبايل الذي يدخل به المطعم</label><input id="saPhone" dir="ltr" value="' + esc(s.accountPhone || s.phone || '') + '" placeholder="01xxxxxxxxx"></div>'
-    + '<div class="f"><label>' + (s.hasAccount ? 'كلمة سر جديدة (اتركها فارغة للإبقاء على الحالية)' : 'كلمة السر') + '</label><input id="saPass" placeholder="٨ حروف أو أرقام على الأقل"></div>'
-    + '<div class="row-btns"><button class="btn" data-shopaccsave="' + esc(s.id) + '">حفظ الحساب</button></div>'
-    + (s.hasAccount ? '<div class="row-btns"><button class="btn ghost" data-shopaccactive="' + esc(s.id) + '|' + (s.accountActive ? '0' : '1') + '">' + (s.accountActive ? 'إيقاف حساب الدخول' : 'تشغيل حساب الدخول') + '</button></div>' : '')
-    + '<div class="hint">المطعم يدخل بهذا الرقم وكلمة السر على تطبيق المطاعم والمحلات، ولا يرى إلا طلباته هو.</div>'
-    + '</div>');
-}
-async function saveShopAccount(id){
-  const ph = ((document.getElementById('saPhone')||{}).value || '').trim();
-  const pw = ((document.getElementById('saPass')||{}).value || '').trim();
-  const s = shopById(id);
-  if(!ph){ alert(ERR_MSG.BADPHONE); return; }
-  if(!s.hasAccount && !pw){ alert(ERR_MSG.BADPASS); return; }
-  try{
-    S.shops = await rpc('staff_shop_account', {p_token: S.token, p_shop: id, p_phone: ph, p_pass: pw});
-    closeModal(); renderShops(); dtoast('تم حفظ حساب دخول المطعم');
-  }catch(err){ alert(errText(err)); }
-}
-async function setShopAccountActive(id, active){
-  try{ S.shops = await rpc('staff_shop_account_active', {p_token: S.token, p_shop: id, p_active: active}); closeModal(); renderShops(); }
-  catch(err){ alert(errText(err)); }
-}
-
 /* ---------- التسوية النقدية ---------- */
 async function loadSettle(id){
   const box = document.getElementById('settleBody_' + id); if(!box) return;
@@ -2179,41 +1921,7 @@ function driverProfile(id){
 }
 
 document.addEventListener('click', async (e) => {
-  if(e.target.id === 'newShopBtn'){ shopEditor(''); return; }
-  const shKindBtn = e.target.closest('[data-shopkind]');
-  if(shKindBtn){ S.shopKind = shKindBtn.dataset.shopkind; document.querySelectorAll('[data-shopkind]').forEach(function(b){ b.classList.toggle('on', b.dataset.shopkind === S.shopKind); }); renderShops(); return; }
-  const shEditBtn = e.target.closest('[data-shopedit]'); if(shEditBtn){ shopEditor(shEditBtn.dataset.shopedit); return; }
-  const shSaveBtn = e.target.closest('[data-shopsave]'); if(shSaveBtn){ saveShop(shSaveBtn.dataset.shopsave); return; }
-  const shMenuBtn = e.target.closest('[data-shopmenu]'); if(shMenuBtn){ shopMenu(shMenuBtn.dataset.shopmenu); return; }
-  const shAccBtn = e.target.closest('[data-shopacc]'); if(shAccBtn){ shopAccount(shAccBtn.dataset.shopacc); return; }
-  const shAccSaveBtn = e.target.closest('[data-shopaccsave]'); if(shAccSaveBtn){ saveShopAccount(shAccSaveBtn.dataset.shopaccsave); return; }
-  const shAccActBtn = e.target.closest('[data-shopaccactive]');
-  if(shAccActBtn){ const p = shAccActBtn.dataset.shopaccactive.split('|'); setShopAccountActive(p[0], p[1] === '1'); return; }
-  const shTogBtn = e.target.closest('[data-shoptoggle]'); if(shTogBtn){ toggleShop(shTogBtn.dataset.shoptoggle); return; }
-  const shDelBtn = e.target.closest('[data-shopdel]'); if(shDelBtn){ delShop(shDelBtn.dataset.shopdel); return; }
-  const itAddBtn = e.target.closest('[data-itemadd]'); if(itAddBtn){ addItem(itAddBtn.dataset.itemadd); return; }
-  const itSaveBtn = e.target.closest('[data-itemsave]'); if(itSaveBtn){ saveItemEdit(itSaveBtn.dataset.itemsave, itSaveBtn.dataset.shop); return; }
-  const itAvailBtn = e.target.closest('[data-itemavail]');
-  if(itAvailBtn){ const p = itAvailBtn.dataset.itemavail.split('|'); setItemAvail(p[0], p[1] === '1'); return; }
-  const itDelBtn = e.target.closest('[data-itemdel]'); if(itDelBtn){ delItem(itDelBtn.dataset.itemdel); return; }
   if(e.target.id === 'newAnnBtn'){ annEditor(''); return; }
-  const apv = e.target.closest('[data-approve]');
-  if(apv){
-    apv.disabled = true;
-    try{ await rpc('staff_order_hold', {p_token:S.token, p_order:apv.dataset.approve, p_accept:true}); await refresh(); dtoast('تمت الموافقة — الطلب نزل للمناديب'); }
-    catch(err){ alert(errText(err)); }
-    finally{ apv.disabled = false; }
-    return;
-  }
-  const hrj = e.target.closest('[data-holdreject]');
-  if(hrj){
-    if(!confirm('رفض طلب المطعم؟ مش هينزل للمناديب.')) return;
-    hrj.disabled = true;
-    try{ await rpc('staff_order_hold', {p_token:S.token, p_order:hrj.dataset.holdreject, p_accept:false}); await refresh(); dtoast('تم رفض الطلب'); }
-    catch(err){ alert(errText(err)); }
-    finally{ hrj.disabled = false; }
-    return;
-  }
   const ane = e.target.closest('[data-annedit]'); if(ane){ annEditor(ane.dataset.annedit); return; }
   const ans = e.target.closest('[data-annsave]'); if(ans){ saveAnn(ans.dataset.annsave); return; }
   const anp = e.target.closest('[data-annpub]');
@@ -2344,7 +2052,7 @@ function collapseProfile(scope){
   });
 }
 function openModal(html, wide){ $('#sheet').className = 'sheet' + (wide ? ' wide' : ''); $('#sheet').innerHTML = html; $('#modal').classList.add('on'); }
-function closeModal(){ $('#modal').classList.remove('on'); const sh = document.getElementById('sheet'); if(sh) sh.style.width = ''; }
+function closeModal(){ $('#modal').classList.remove('on'); }
 $('#modal').addEventListener('click', e => { if(e.target.id === 'modal') closeModal(); });
 
 async function geocode(addr){
@@ -2356,8 +2064,7 @@ async function geocode(addr){
   return null;
 }
 
-$('#addOrderBtn').addEventListener('click', async () => {
-  if(!(S.shops || []).length){ try{ await loadShops(); }catch(e){} }
+$('#addOrderBtn').addEventListener('click', () => {
   openModal(`<div class="sh"><h3>طلب جديد</h3><button class="btn ghost sm" onclick="closeModal()">إغلاق</button></div>
   <div class="sb">
     <div class="f"><label>اسم العميل</label><input id="m_customer" placeholder="مثال: أحمد محمد"></div>
@@ -2369,7 +2076,6 @@ $('#addOrderBtn').addEventListener('click', async () => {
       <div class="f"><label>مبلغ التحصيل (ج.م)</label><input id="m_amount" inputmode="numeric" placeholder="0"></div>
       <div class="f"><label>رسوم التوصيل (ج.م)</label><input id="m_fee" inputmode="numeric" placeholder="15"></div>
     </div>
-    <div class="f"><label>المطعم أو المحل</label><select id="m_shop"><option value="">بدون — كتابة مكان الاستلام يدويًا</option>${shopsArr().filter(function(s){ return s.active; }).map(function(s){ return '<option value="' + esc(s.id) + '">' + esc(s.name) + (s.area ? ' — ' + esc(s.area) : '') + '</option>'; }).join('')}</select></div>
     <div class="f"><label>مكان الاستلام (المطعم/المحل)</label><input id="m_pickup" placeholder="اسم المحل أو عنوانه"></div>
     <div class="f2">
       <div class="f"><label>وقت التجهيز المتوقع (بالدقائق)</label><input id="m_prep" inputmode="numeric" placeholder="15"></div>
@@ -2381,15 +2087,6 @@ $('#addOrderBtn').addEventListener('click', async () => {
     <div class="hint">تُجلب إحداثيات العنوان تلقائيًا ليظهر على الخريطة.</div>
     <div class="row-btns"><button class="btn ghost" onclick="closeModal()">إلغاء</button><button class="btn" id="saveOrder">حفظ الطلب</button></div>
   </div>`);
-  const ms = document.getElementById('m_shop');
-  if(ms) ms.addEventListener('change', function(){
-    const s = shopById(ms.value); if(!s) return;
-    const pu = document.getElementById('m_pickup'); if(pu && !pu.value.trim()) pu.value = s.name + (s.area ? ' — ' + s.area : '');
-    const fe = document.getElementById('m_fee'); if(fe && !String(fe.value || '').trim()) fe.value = s.fee || 0;
-    const pr = document.getElementById('m_prep'); if(pr && !String(pr.value || '').trim()) pr.value = s.prepMins || 0;
-    const am = document.getElementById('m_amount');
-    if(am && !String(am.value || '').trim() && Number(s.minOrder) > 0) am.placeholder = 'أقل مبلغ للطلب ' + s.minOrder;
-  });
   $('#saveOrder').addEventListener('click', saveOrder);
 });
 
@@ -2401,8 +2098,6 @@ async function saveOrder(){
   const fee = Number($('#m_fee').value)||0;
   const notes = $('#m_notes').value.trim();
   const pickup = $('#m_pickup').value.trim();
-  const shopId = (document.getElementById('m_shop') || {}).value || '';
-  const shopSel = shopId ? shopById(shopId) : null;
   const prepMins = Number($('#m_prep').value)||0;
   const ready = $('#m_ready').checked;
   let driverId = $('#m_driver').value;
@@ -2412,7 +2107,7 @@ async function saveOrder(){
   const codes = ordersArr().map(o=>parseInt(String(o.code||'').replace(/\D/g,''))||0);
   const code = 'T' + String((codes.length?Math.max(...codes):1000) + 1);
   const geo = await geocode(address);
-  const pgeo = (shopSel && shopSel.lat && shopSel.lng) ? {lat: shopSel.lat, lng: shopSel.lng} : (pickup ? await geocode(pickup) : null);
+  const pgeo = pickup ? await geocode(pickup) : null;
   const pick = pgeo || geo;
   if(autoAssign && pick){
     const cands = driversArr().filter(d=>d.lat&&d.lng&&d.active!==false)
@@ -2422,7 +2117,7 @@ async function saveOrder(){
   const id = 'o' + now();
   try{
   await put('/orders/'+id, {
-    code, customer, phone, address, amount, fee, notes, pickup, prepMins, ready, readyAt: ready?now():null, shopId: shopId || '',
+    code, customer, phone, address, amount, fee, notes, pickup, prepMins, ready, readyAt: ready?now():null,
     status:'new', driverId: driverId||'', driverName: driverId&&S.drivers[driverId]?S.drivers[driverId].name:'',
     lat: geo?geo.lat:null, lng: geo?geo.lng:null,
     pickupLat: pick?pick.lat:null, pickupLng: pick?pick.lng:null, createdAt: now()
@@ -2573,7 +2268,7 @@ try{
 
 /* ===== ساعة القاهرة + تحديث اللوحة ===== */
 const TZ_CAIRO = 'Africa/Cairo';
-const DASH_BUILD = '2026-12-11.35';
+const DASH_BUILD = '2026-12-11.31';
 const VER_URL = 'https://tamaraapp2026.github.io/tamara-site/version.json';
 function cairoNow(){
   const now = new Date(), en = (lang() === 'en'), loc = en ? 'en-GB' : 'ar-EG';

@@ -1,13 +1,13 @@
 {
   "app": {
-    "versionCode": 45,
-    "versionName": "1.42",
-    "url": "https://tamaraapp2026.github.io/tamara-site/Tamara-Driver-1.42-vc45.apk",
+    "versionCode": 46,
+    "versionName": "1.43",
+    "url": "https://tamaraapp2026.github.io/tamara-site/Tamara-Driver.apk",
     "minVersionCode": 12,
-    "publishedAt": "2026-12-11T02:28:05+02:00",
-    "md5": "c3c24e62dd26f6381eae478615f5c5dc",
-    "bytes": 3484052,
-    "notes": "المندوب بيشوف أصناف الطلب قبل الاستلام، وزرار «واتساب المطعم» و«واتساب العميل» بأسماء مكتوبة"
+    "publishedAt": "2026-12-11T02:29:04+02:00",
+    "md5": "a4d6b2501ce0977d959b3fc55f358650",
+    "bytes": 3484340,
+    "notes": "الفقاعة تظهر بس لما التطبيق في الخلفية"
   },
   "dash": {
     "build": "2026-12-11.35",
