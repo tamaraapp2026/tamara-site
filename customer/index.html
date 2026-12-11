@@ -1023,6 +1023,7 @@ $('#ctGo').addEventListener('click', function(){
   S.pay = S.pay || 'cash'; S.payId = null;
   renderPay();
   rpc('public_wallets', {}).then(function(ws){ S.wallets = ws || []; renderPay(); }).catch(function(){});
+  S.quote = null; refreshQuote();
   setTimeout(function(){ $('#ckAddr').focus(); }, 250);
 });
 $('#ckPhone').addEventListener('input', function(){ $('#ckPhone').value = $('#ckPhone').value.replace(/[^\d]/g, '').slice(0, 11); });
@@ -1088,16 +1089,38 @@ function renderWalletBox(){
   const box = $('#walletBox'), refW = $('#payRefWrap');
   if(!w){ box.classList.add('hide'); refW.classList.add('hide'); return; }
   box.classList.remove('hide'); refW.classList.remove('hide');
-  box.innerHTML = '<div>حوّل <b>' + money(cartTotals().total) + '</b> على:</div>'
-    + '<div style="font-size:16px;font-weight:900;letter-spacing:.5px" dir="ltr">' + esc(w.number) + '</div>'
+  const q = S.quote;
+  const amount = q ? q.total : cartTotals().total;
+  S.payAmount = amount;
+  box.innerHTML = '<div style="display:flex;align-items:center;gap:8px">حوّل بالظبط: <b style="font-size:17px">' + money(amount) + '</b>'
+    + '<button type="button" data-copy="amount" style="font-size:11px;font-weight:900;background:#7A5B00;color:#fff;border-radius:8px;padding:4px 9px">نسخ</button></div>'
+    + '<div style="display:flex;align-items:center;gap:8px;margin-top:4px"><span dir="ltr" style="font-size:16px;font-weight:900;letter-spacing:.5px">' + esc(w.number) + '</span>'
+    + '<button type="button" data-copy="number" style="font-size:11px;font-weight:900;background:#7A5B00;color:#fff;border-radius:8px;padding:4px 9px">نسخ</button></div>'
     + '<div>باسم: <b>' + esc(w.holder || '—') + '</b></div>'
-    + '<div style="margin-top:6px;font-size:11.5px">بعد التحويل اكتب رقم العملية تحت، والأوردر هيستنى تأكيد الدفع.</div>';
+    + (q ? '<div style="margin-top:4px;font-size:11.5px">' + money(q.amount) + ' طلب + ' + money(q.fee) + ' توصيل</div>' : '')
+    + '<div style="margin-top:6px;font-size:11.5px">المبلغ محسوب عندنا ومش بيتعدّل. بعد التحويل اكتب رقم العملية تحت، والأوردر هيستنى تأكيد الدفع.</div>';
 }
+async function refreshQuote(){
+  if(!S.cart) return;
+  const items = cartLines().map(function(l){ return {id:l.id, qty:l.qty}; });
+  try{
+    S.quote = await rpc('customer_quote', {p_token: S.token, p:{shopId: S.cart.shopId, items: items}});
+    renderWalletBox();
+  }catch(e){ S.quote = null; }
+}
+document.addEventListener('click', function(e){
+  const b = e.target.closest('[data-copy]'); if(!b) return;
+  const kind = b.dataset.copy;
+  const txt = kind === 'amount' ? String(S.payAmount || '') : (currentWallet() ? currentWallet().number : '');
+  try{ navigator.clipboard.writeText(txt); b.textContent = 'تم النسخ ✓'; setTimeout(function(){ b.textContent = 'نسخ'; }, 1500); }
+  catch(err){ toast('انسخ الرقم بإيدك: ' + txt); }
+});
 $('#payMethods').addEventListener('click', function(e){
   const b = e.target.closest('[data-pay]'); if(!b) return;
   if(b.classList.contains('off')){ toast('الطريقة دي لسه مش مفعّلة'); return; }
   S.pay = b.dataset.pay; S.payId = b.dataset.pid || null;
   renderPay();
+  if(S.pay === 'wallet' && !S.quote) refreshQuote();
 });
 $('#ckGo').addEventListener('click', placeOrder);
 

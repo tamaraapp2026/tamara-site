@@ -1388,15 +1388,21 @@ function renderPendingPayments(){
       + '<b style="margin-inline-start:auto">' + Number(o.amount||0) + ' + ' + Number(o.fee||0) + ' = ' + (Number(o.amount||0)+Number(o.fee||0)) + ' ج.م</b></div>'
       + '<div style="margin-top:8px;font-size:13px">المحفظة: <b>' + esc(walletId) + '</b> · رقم العملية: <b dir="ltr">' + esc(txref || '—') + '</b></div>'
       + '<div class="hint" style="margin-top:4px">' + esc(o.address || '') + '</div>'
-      + '<div style="display:flex;gap:8px;margin-top:12px">'
+      + '<div style="display:flex;gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap">'
+      + '<span style="font-size:12.5px;font-weight:800">المبلغ اللي وصل:</span>'
+      + '<input class="pamt" dir="ltr" value="' + (Number(o.amount||0)+Number(o.fee||0)) + '" style="width:110px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;font-size:13px">'
+      + '<span class="hint">المطلوب ' + (Number(o.amount||0)+Number(o.fee||0)) + ' ج.م</span>'
       + '<button class="btn sm" data-pay-ok="' + esc(o.id) + '">تأكيد التحويل ونزول الطلب</button>'
       + '<button class="btn ghost sm" data-pay-no="' + esc(o.id) + '">رفض التحويل</button></div></div>';
   }).join('');
 }
 async function decidePay(id, ok){
   const note = ok ? null : (prompt('سبب الرفض (اختياري):') || null);
+  const card = document.querySelector('[data-pay-ok="' + id + '"]');
+  const amtEl = card ? card.closest('div').querySelector('.pamt') : null;
+  const amount = amtEl ? Number(amtEl.value) : null;
   try{
-    await rpc('staff_confirm_payment', {p_token:S.token, p_order:id, p_ok:ok, p_note:note});
+    await rpc('staff_confirm_payment', {p_token:S.token, p_order:id, p_ok:ok, p_note:note, p_amount: amount});
     if(typeof toast === 'function') toast(ok ? 'تم تأكيد الدفع — الطلب نزل للمناديب' : 'تم رفض التحويل');
     if(typeof refresh === 'function') refresh();
     renderPendingPayments();
