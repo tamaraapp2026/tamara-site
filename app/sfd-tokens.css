@@ -1,0 +1,305 @@
+/* =====================================================================
+   SFD design tokens + TAMARA driver skin
+   ملف واحد: الخطوط + التوكنز المعتمدة من الشيت + تلبيس تطبيق المندوب.
+   أي تغيير في الهوية يتغيّر هنا بس.
+   ===================================================================== */
+
+/* ---------- 1) الخطوط: Tajawal عربي / Montserrat إنجليزي ---------- */
+@font-face{font-family:'Tajawal';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/tajawal-400-arabic.woff2) format('woff2');unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;}
+@font-face{font-family:'Tajawal';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/tajawal-400-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+@font-face{font-family:'Tajawal';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/tajawal-500-arabic.woff2) format('woff2');unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;}
+@font-face{font-family:'Tajawal';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/tajawal-500-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+@font-face{font-family:'Tajawal';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/tajawal-700-arabic.woff2) format('woff2');unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;}
+@font-face{font-family:'Tajawal';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/tajawal-700-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+@font-face{font-family:'Tajawal';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/tajawal-800-arabic.woff2) format('woff2');unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;}
+@font-face{font-family:'Tajawal';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/tajawal-800-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+@font-face{font-family:'Montserrat';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/montserrat-500-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+@font-face{font-family:'Montserrat';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/montserrat-600-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+@font-face{font-family:'Montserrat';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/montserrat-700-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+@font-face{font-family:'Montserrat';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/montserrat-800-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+
+/* ---------- 2) التوكنز المعتمدة (SFD v1.0) ---------- */
+/* SFD design tokens - v1.0
+   one system for the SFD app family. Change here, every app follows.
+   Apps: customer / driver / shop / dashboard */
+
+:root {
+  /* font */
+  --sfd-font-ar: "Tajawal", system-ui, sans-serif;
+  --sfd-font-en: "Montserrat", system-ui, sans-serif;
+
+  /* colour */
+  --sfd-brand-red: #E81E18;
+  --sfd-brand-orange: #FF9400;
+  --sfd-brand-yellow: #FFCD0A;
+  --sfd-brand-ink: #091613;
+  --sfd-ink-2: #111D1A;
+  --sfd-ink-3: #1A2926;
+  --sfd-paper: #F6F5F1;
+  --sfd-surface: #FFFFFF;
+  --sfd-surface-2: #EFEDE6;
+  --sfd-line: #E3E0D6;
+  --sfd-text: #091613;
+  --sfd-text-muted: #6C7772;
+  --sfd-text-soft: #97A09B;
+  --sfd-on-dark: #FFFFFF;
+  --sfd-on-dark-muted: #A8B3AE;
+  --sfd-success: #12B76A;
+  --sfd-success-soft: #E7F8F0;
+  --sfd-warning: #FFCD0A;
+  --sfd-warning-ink: #6B4A00;
+  --sfd-warning-soft: #FFF6D6;
+  --sfd-danger: #E81E18;
+  --sfd-danger-soft: #FDE9E7;
+  --sfd-info: #1E6BFF;
+  --sfd-info-soft: #E8F0FF;
+  --sfd-brand-grad: linear-gradient(90deg, var(--sfd-brand-red), var(--sfd-brand-orange));
+
+  /* spacing (4pt grid) */
+  --sfd-space-1: 4px;
+  --sfd-space-2: 8px;
+  --sfd-space-3: 12px;
+  --sfd-space-4: 16px;
+  --sfd-space-5: 20px;
+  --sfd-space-6: 24px;
+  --sfd-space-7: 32px;
+
+  /* radius */
+  --sfd-radius-sm: 10px;
+  --sfd-radius-md: 14px;
+  --sfd-radius-lg: 18px;
+  --sfd-radius-xl: 24px;
+  --sfd-radius-pill: 999px;
+
+  /* type scale */
+  --sfd-text-caption: 11px;
+  --sfd-text-small: 12px;
+  --sfd-text-body: 13px;
+  --sfd-text-body-lg: 15px;
+  --sfd-text-title: 17px;
+  --sfd-text-h2: 20px;
+  --sfd-text-h1: 24px;
+  --sfd-text-display: 32px;
+  --sfd-leading-tight: 1.25;
+  --sfd-leading-body: 1.6;
+
+  /* elevation */
+  --sfd-shadow-sm: 0 1px 2px rgba(9,22,19,.06);
+  --sfd-shadow-md: 0 6px 18px rgba(9,22,19,.08);
+  --sfd-shadow-lg: 0 16px 40px rgba(9,22,19,.12);
+
+  /* accent - overridden per app */
+  --sfd-accent: var(--sfd-brand-red);
+  --sfd-tab-active: var(--sfd-brand-yellow);
+  --sfd-bg: var(--sfd-paper);
+}
+
+/* per-app theme: <body data-app="driver"> */
+[data-app="customer"], [data-app="shop"], [data-app="dashboard"] {
+  --sfd-accent: var(--sfd-brand-red); }
+/* the driver app runs on the dark skin */
+[data-app="driver"] {
+  --sfd-accent: var(--sfd-brand-yellow);
+  --sfd-bg: var(--sfd-brand-ink);
+  --sfd-surface: var(--sfd-ink-2);
+  --sfd-surface-2: #1E2B28;
+  --sfd-line: #24332F;
+  --sfd-text: #FFFFFF;
+  --sfd-text-muted: var(--sfd-on-dark-muted);
+  --sfd-text-soft: #6E7A76;
+}
+
+/* base + the handful of components the screens use */
+body { margin: 0; background: var(--sfd-bg); color: var(--sfd-text);
+  font-family: var(--sfd-font-ar); font-size: var(--sfd-text-body); line-height: var(--sfd-leading-body); }
+.sfd-card { background: var(--sfd-surface); border-radius: var(--sfd-radius-lg);
+  box-shadow: var(--sfd-shadow-sm); padding: var(--sfd-space-4); }
+.sfd-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 52px; padding: 0 var(--sfd-space-5); border: 0; border-radius: var(--sfd-radius-md);
+  font: 800 var(--sfd-text-body-lg)/1 var(--sfd-font-ar); cursor: pointer; }
+.sfd-btn--primary { background: var(--sfd-brand-grad); color: #fff; }
+.sfd-btn--secondary { background: transparent; color: var(--sfd-text);
+  box-shadow: inset 0 0 0 1.5px var(--sfd-line); }
+.sfd-btn--ghost { background: var(--sfd-surface-2); color: var(--sfd-text); }
+.sfd-btn--danger { background: var(--sfd-danger-soft); color: var(--sfd-danger); }
+.sfd-input { height: 48px; width: 100%; padding: 0 var(--sfd-space-4); border-radius: var(--sfd-radius-md);
+  background: var(--sfd-surface); box-shadow: inset 0 0 0 1px var(--sfd-line);
+  font: 500 var(--sfd-text-body)/1.2 var(--sfd-font-ar); color: var(--sfd-text); }
+.sfd-chip { display: inline-flex; align-items: center; height: 30px; padding: 0 12px;
+  border-radius: var(--sfd-radius-pill); background: var(--sfd-surface-2);
+  font: 700 var(--sfd-text-small)/1 var(--sfd-font-ar); }
+.sfd-chip--success { background: var(--sfd-success-soft); color: #0B7A46; }
+.sfd-chip--warning { background: var(--sfd-warning-soft); color: var(--sfd-warning-ink); }
+.sfd-chip--danger { background: var(--sfd-danger-soft); color: var(--sfd-danger); }
+.sfd-chip--info { background: var(--sfd-info-soft); color: var(--sfd-info); }
+.sfd-topbar { height: 64px; display: flex; align-items: center; gap: var(--sfd-space-3);
+  padding: 0 var(--sfd-space-4); background: var(--sfd-surface); }
+.sfd-tab { height: 36px; padding: 0 14px; border-radius: var(--sfd-radius-pill);
+  font: 700 var(--sfd-text-small)/1 var(--sfd-font-ar); color: var(--sfd-text-muted); }
+.sfd-tab--active { background: var(--sfd-tab-active); color: var(--sfd-brand-ink); }
+
+
+
+/* ---------- 3) تلبيس تطبيق المندوب (غامق) ---------- */
+/* نربط متغيرات التطبيق القديمة على توكنز SFD عشان كل الشاشات تتبع الثيم */
+body[data-app="driver"]{
+  --ink:#FFFFFF; --ink2:#DCE6E2; --paper:#111D1A; --card:#111D1A; --soft:#1E2B28;
+  --bg:#091613; --line:#24332F; --line-strong:#31443F; --muted:#A8B3AE; --mut:#A8B3AE;
+  --btn:#FFCD0A; --btnInk:#091613; --brand:#FFCD0A; --brandInk:#091613;
+  --ok:#12B76A; --bad:#FF6B66; --warn:#FFCD0A; --info:#5B8CFF;
+  --gold:#FFCD0A; --gold2:#FFCD0A; --gold-soft:#3A2E08;
+  --tint1:rgba(255,205,10,.10); --tint2:rgba(255,205,10,.06); --tink:#FFCD0A;
+  --r:18px; --r-md:14px; --r-lg:18px; --r-pill:999px;
+  --sh-sm:0 1px 2px rgba(0,0,0,.35); --sh-md:0 6px 18px rgba(0,0,0,.42); --sh-lg:0 16px 40px rgba(0,0,0,.5);
+  font-family:var(--sfd-font-ar); background:var(--sfd-brand-ink); color:var(--sfd-on-dark);
+}
+body[data-app="driver"] input,
+body[data-app="driver"] textarea,
+body[data-app="driver"] select{color:#fff;background:#1E2B28}
+body[data-app="driver"] .num,
+body[data-app="driver"] .money3 b,
+body[data-app="driver"] .code,
+body[data-app="driver"] .fee-line b{font-family:var(--sfd-font-en);letter-spacing:.2px}
+
+/* شاشة الدخول */
+body[data-app="driver"] #login{background:var(--sfd-brand-ink)}
+body[data-app="driver"] #login .wm{font-family:var(--sfd-font-en);letter-spacing:.34em;color:#fff}
+body[data-app="driver"] #login .sub,body[data-app="driver"] #login .foot{color:var(--sfd-text-soft)}
+body[data-app="driver"] #login .rule{background:var(--sfd-brand-yellow)}
+body[data-app="driver"] .field label{color:var(--sfd-on-dark-muted)}
+body[data-app="driver"] .field input{background:#111D1A;border:1px solid var(--sfd-line);color:#fff;border-radius:var(--sfd-radius-md)}
+body[data-app="driver"] .field input:focus{border-color:var(--sfd-brand-yellow);background:#132420}
+body[data-app="driver"] .err{background:rgba(232,30,24,.14);border-color:rgba(232,30,24,.4);color:#FF9A95}
+
+/* الهيدر + التابات */
+body[data-app="driver"] header{background:var(--sfd-brand-ink);border-bottom:1px solid var(--sfd-line)}
+body[data-app="driver"] header .wm{font-family:var(--sfd-font-en);letter-spacing:.3em;color:#fff}
+body[data-app="driver"] header .who{color:var(--sfd-on-dark-muted)}
+body[data-app="driver"] .icon-btn{background:#111D1A;border:1px solid var(--sfd-line);color:#fff;border-radius:var(--sfd-radius-md)}
+body[data-app="driver"] .tab{background:#111D1A;border:1px solid var(--sfd-line);color:var(--sfd-on-dark-muted);border-radius:var(--sfd-radius-pill)}
+body[data-app="driver"] .tab.on{background:var(--sfd-brand-yellow);border-color:var(--sfd-brand-yellow);color:var(--sfd-brand-ink)}
+body[data-app="driver"] .tab .n{background:rgba(255,255,255,.09);color:#C7D2CD}
+body[data-app="driver"] .tab.on .n{background:rgba(9,22,19,.16);color:var(--sfd-brand-ink)}
+
+/* كارت الطلب */
+body[data-app="driver"] .card{background:var(--sfd-ink-2);border:1px solid var(--sfd-line);border-radius:var(--sfd-radius-lg);
+  padding:var(--sfd-space-4);box-shadow:none}
+body[data-app="driver"] .card:active{background:#15231F}
+body[data-app="driver"] .code{color:var(--sfd-text-soft)}
+body[data-app="driver"] .chip{background:#1E2B28;color:#C7D2CD;border-radius:var(--sfd-radius-pill)}
+body[data-app="driver"] .chip.new{background:rgba(30,107,255,.16);color:#9DBBFF}
+body[data-app="driver"] .chip.accepted{background:rgba(255,205,10,.14);color:#FFD84D}
+body[data-app="driver"] .chip.picked{background:rgba(140,110,255,.16);color:#C9B6FF}
+body[data-app="driver"] .chip.delivered{background:rgba(18,183,106,.16);color:#4ADE9B}
+body[data-app="driver"] .chip.rejected{background:rgba(232,30,24,.16);color:#FF9A95}
+body[data-app="driver"] .card .name{color:#fff}
+body[data-app="driver"] .card .addr{color:var(--sfd-on-dark-muted)}
+body[data-app="driver"] .money3{border-top:1px solid var(--sfd-line)}
+body[data-app="driver"] .money3 div{color:var(--sfd-on-dark-muted)}
+body[data-app="driver"] .money3 b{color:#fff}
+body[data-app="driver"] .money3 .tot{border-top:1px dashed #2C3D38;color:#fff}
+body[data-app="driver"] .money3 .tot b{color:var(--sfd-brand-yellow)}
+body[data-app="driver"] .empty{color:#6E7A76}
+body[data-app="driver"] .pill{background:#1E2B28;color:#C7D2CD}
+body[data-app="driver"] .pill.fee{background:var(--sfd-brand-yellow);color:var(--sfd-brand-ink)}
+
+/* الأزرار: الأساسي أصفر */
+body[data-app="driver"] .btn{border-radius:var(--sfd-radius-md);height:52px;padding:0 var(--sfd-space-5);
+  font:800 var(--sfd-text-body-lg)/1 var(--sfd-font-ar);border:0}
+body[data-app="driver"] .btn.primary,
+body[data-app="driver"] .btn.blue{background:var(--sfd-brand-yellow);color:var(--sfd-brand-ink);border:0}
+body[data-app="driver"] .btn.green{background:var(--sfd-success);color:#04231A;border:0}
+body[data-app="driver"] .btn.red{background:rgba(232,30,24,.16);color:#FF9A95;border:0}
+body[data-app="driver"] .btn.ghost{background:#1E2B28;color:#fff;border:0}
+body[data-app="driver"] .btn.outline{background:transparent;color:var(--sfd-brand-yellow);border:1.5px solid rgba(255,205,10,.45)}
+body[data-app="driver"] .btn.dark-outline{background:transparent;color:#fff;border:1.5px solid var(--sfd-line)}
+body[data-app="driver"] .btn.wa{background:rgba(18,183,106,.14);color:#4ADE9B;border:0}
+body[data-app="driver"] .btn:disabled{background:#1A2622!important;color:#5C6A65!important;border-color:transparent!important}
+body[data-app="driver"] .hint2{color:var(--sfd-text-soft)}
+
+/* شريط التنقل السفلي */
+body[data-app="driver"] nav{background:var(--sfd-brand-ink);border-top:1px solid var(--sfd-line)}
+body[data-app="driver"] nav button{color:#6E7A76}
+body[data-app="driver"] nav button.on{color:var(--sfd-brand-yellow)}
+
+/* تفاصيل الطلب */
+body[data-app="driver"] #detail{background:var(--sfd-brand-ink)}
+body[data-app="driver"] .dhead{background:var(--sfd-brand-ink);border-bottom:1px solid var(--sfd-line)}
+body[data-app="driver"] .dhead .t{color:#fff}
+body[data-app="driver"] .big{background:var(--sfd-ink-2);border:1px solid var(--sfd-line);border-radius:var(--sfd-radius-lg)}
+body[data-app="driver"] .fee-line{border-color:var(--sfd-line)}
+body[data-app="driver"] .fee-line span{color:var(--sfd-on-dark-muted)}
+body[data-app="driver"] .fee-line b{color:#fff}
+body[data-app="driver"] .sect{color:var(--sfd-text-soft);font-weight:800}
+body[data-app="driver"] .rows{background:var(--sfd-ink-2);border:1px solid var(--sfd-line);border-radius:var(--sfd-radius-lg)}
+body[data-app="driver"] .rows .row{border-bottom:1px solid var(--sfd-line)}
+body[data-app="driver"] .rows .row .k{color:var(--sfd-text-soft)}
+body[data-app="driver"] .rows .row .v{color:#fff}
+body[data-app="driver"] .rows .row .ic{color:var(--sfd-on-dark-muted)}
+body[data-app="driver"] .note{background:var(--sfd-ink-2);border:1px solid var(--sfd-line);color:#DCE6E2}
+body[data-app="driver"] .photoCard{background:var(--sfd-ink-2);border:1px solid var(--sfd-line);border-radius:var(--sfd-radius-md)}
+body[data-app="driver"] .okTag{background:rgba(18,183,106,.16);color:#4ADE9B}
+body[data-app="driver"] .wcard{background:var(--sfd-ink-2);border:1px solid var(--sfd-line)}
+body[data-app="driver"] .wcard .t{color:#fff}
+body[data-app="driver"] .wcard .d{color:var(--sfd-text-soft)}
+body[data-app="driver"] .wcard .r{color:var(--sfd-brand-yellow)}
+
+/* الشيتات السفلية */
+body[data-app="driver"] #dlSheet .dlc,
+body[data-app="driver"] #updSheet .card{background:var(--sfd-ink-2);color:#fff;border-radius:var(--sfd-radius-xl);
+  border:1px solid var(--sfd-line);box-shadow:var(--sfd-shadow-lg)}
+body[data-app="driver"] #dlSheet .dlc p,body[data-app="driver"] #updSheet .card p{color:var(--sfd-on-dark-muted)}
+
+/* شريط الخطوات (جديد) */
+.steps{display:flex;align-items:center;gap:0;background:var(--sfd-ink-2);border:1px solid var(--sfd-line);
+  border-radius:var(--sfd-radius-lg);padding:14px 12px;margin-bottom:12px}
+.steps .st{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0}
+.steps .dot{width:24px;height:24px;border-radius:var(--sfd-radius-pill);display:grid;place-items:center;
+  font:800 11px/1 var(--sfd-font-en);background:#1E2B28;color:#6E7A76;box-shadow:inset 0 0 0 1px #2A3B36}
+.steps .lb{font:700 10px/1.25 var(--sfd-font-ar);color:#6E7A76;text-align:center;white-space:nowrap}
+.steps .st.done .dot{background:rgba(18,183,106,.2);color:#4ADE9B;box-shadow:inset 0 0 0 1px rgba(18,183,106,.5)}
+.steps .st.done .lb{color:#9FE7C4}
+.steps .st.now .dot{background:var(--sfd-brand-yellow);color:var(--sfd-brand-ink);box-shadow:0 0 0 4px rgba(255,205,10,.14)}
+.steps .st.now .lb{color:#FFD84D}
+.steps .bar{flex:0 0 14px;height:2px;background:#24332F;border-radius:2px;margin-bottom:17px}
+.steps .bar.on{background:rgba(18,183,106,.55)}
+
+/* حالة الاتصال / البانر */
+body[data-app="driver"] .banner{background:rgba(255,205,10,.12);color:#FFD84D;border:1px solid rgba(255,205,10,.3)}
+
+/* سطر المسافة في كارت الطلب */
+.distchip{display:flex;align-items:center;gap:6px;font:700 var(--sfd-text-small)/1.2 var(--sfd-font-ar);
+  color:var(--sfd-on-dark-muted);margin:-2px 0 10px}
+.distchip svg{color:var(--sfd-brand-yellow);flex:0 0 auto}
+
+/* شيب حالة التجهيز */
+.prepchip{display:inline-block;margin-top:9px;padding:5px 11px;border-radius:9px;
+  font:700 var(--sfd-text-caption)/1.4 var(--sfd-font-ar)}
+.prepchip.ready{background:rgba(18,183,106,.16);color:#4ADE9B}
+.prepchip.waiting{background:rgba(255,205,10,.14);color:#FFD84D}
+
+/* محفظة + ملخص اليوم: أسطح التوكنز بدل الأسود القديم */
+body[data-app="driver"] .wallet-hero,
+body[data-app="driver"] .summary{background:var(--sfd-ink-2)!important;color:#fff;
+  border:1px solid var(--sfd-line);border-radius:var(--sfd-radius-xl);box-shadow:none}
+body[data-app="driver"] .wallet-hero .k,
+body[data-app="driver"] .summary .k{color:var(--sfd-on-dark-muted)}
+body[data-app="driver"] .wallet-hero .v,
+body[data-app="driver"] .summary .v{color:#fff;font-family:var(--sfd-font-ar)}
+body[data-app="driver"] .wallet-hero .v small,
+body[data-app="driver"] .summary .v small{color:var(--sfd-brand-yellow)}
+body[data-app="driver"] .summary .sub{color:#9FE7C4}
+body[data-app="driver"] .summary .cell+.cell{border-right:1px solid var(--sfd-line)}
+body[data-app="driver"] .srow{border-color:var(--sfd-line)}
+body[data-app="driver"] .sv{color:#fff}
+body[data-app="driver"] .sv small{color:var(--sfd-on-dark-muted)}
+
+/* الهيدر: سطح مسطّح بلون التوكن بدل التدرّج */
+body[data-app="driver"] header{background:var(--sfd-brand-ink)!important;background-image:none!important;
+  box-shadow:none!important;border-radius:0!important;border-bottom:1px solid var(--sfd-line)}
+body[data-app="driver"] header .wm{color:#fff;text-shadow:none}
+
+/* شيل توهّج الهيدر الذهبي القديم: السطح يفضل مسطّح بلون التوكن */
+body[data-app="driver"] header:after{display:none}
+body[data-app="driver"] nav{background:var(--sfd-brand-ink)!important;background-image:none!important;
+  border-top:1px solid var(--sfd-line);box-shadow:none;border-radius:0}

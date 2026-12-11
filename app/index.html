@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
@@ -545,8 +545,9 @@ html[data-theme="dark"] .of{color:#E0BE55}
 html[data-theme="dark"] #view-radar .rdchip b{color:#E0BE55}
 #view-radar .rdnote{font-size:11px;color:var(--muted);line-height:1.85;margin:12px 2px 0}
 </style>
+<link rel="stylesheet" href="sfd-tokens.css">
 </head>
-<body>
+<body data-app="driver">
 <div id="ptr"><div class="ptrc"><i class="ptrs"></i><span id="ptrTxt">اسحب للتحديث</span></div></div>
 
 <div id="login">
@@ -1515,8 +1516,7 @@ function prepTxt(o){
 }
 function chipPrep(o){
   const ready = !!o.ready;
-  const bg = ready ? '#E7F7EE' : '#FFF4E5', fg = ready ? '#0E7A3D' : '#A15C00';
-  return '<div style="display:inline-block;margin-top:9px;padding:5px 11px;border-radius:9px;font-size:11.5px;font-weight:700;background:'+bg+';color:'+fg+'">'+prepTxt(o)+'</div>';
+  return '<div class="prepchip '+(ready?'ready':'waiting')+'">'+prepTxt(o)+'</div>';
 }
 function listFor(tab){
   const all = Object.entries(S.orders).map(([id,o]) => ({id, ...o}));
@@ -1680,6 +1680,27 @@ function renderDay(todayTotal, deliveredToday, activeNow, mineAll){
   var dd = document.getElementById('dayDate');
   if(dd){ try{ dd.textContent = new Date().toLocaleDateString(LOC(), {weekday:'long', day:'numeric', month:'long'}); }catch(e){} }
 }
+function chipDist(o){
+  try{
+    if(!S.loc || !o || !o.pickupLat || !o.pickupLng) return '';
+    var km = distM({lat:S.loc.lat,lng:S.loc.lng},{lat:o.pickupLat,lng:o.pickupLng})/1000;
+    if(!isFinite(km)) return '';
+    return '<div class="distchip"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 21s-7-5.3-7-11a7 7 0 1 1 14 0c0 5.7-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg> المسافة للمطعم ' + arNum(km.toFixed(1)) + ' كم</div>';
+  }catch(e){ return ''; }
+}
+var STEP_DEF = [['new','قيد الانتظار'],['accepted','مقبول'],['picked','تم الاستلام'],['delivered','تم التسليم']];
+function stepsHTML(st){
+  var idx = -1;
+  for(var i=0;i<STEP_DEF.length;i++){ if(STEP_DEF[i][0]===st){ idx=i; break; } }
+  if(idx < 0) return '';
+  var out = '<div class="steps">';
+  for(var j=0;j<STEP_DEF.length;j++){
+    if(j) out += '<div class="bar '+(j<=idx?'on':'')+'"></div>';
+    var cls = j<idx ? 'done' : (j===idx ? 'now' : '');
+    out += '<div class="st '+cls+'"><div class="dot">'+(j<idx?'✓':arNum(j+1))+'</div><div class="lb">'+STEP_DEF[j][1]+'</div></div>';
+  }
+  return out + '</div>';
+}
 function render(){
   if(!S.driver) return;
   const tabOrders = listFor(S.tab);
@@ -1693,6 +1714,7 @@ function render(){
       <div class="top"><span class="code">#${esc(o.code||'')}</span>${itemList(o).length?`<span class="chip" style="margin-inline-start:auto;margin-inline-end:6px">${arNum(itemList(o).length)} أصناف</span>`:''}<span class="chip ${o.status}">${STATUS[o.status]||o.status}</span></div>
       ${o.pickup?`<div class="addr pick">من: ${esc(o.pickup)}</div>`:''}
       ${chipPrep(o)}
+      ${chipDist(o)}
       ${revealed(o)
         ? `<div class="name">${esc(o.customer||'عميل')}</div><div class="addr">${esc(o.address||'')}</div>`
         : `<div class="addr" style="color:#9A9A9A">بيانات العميل تظهر بعد تسجيل الاستلام</div>`}
@@ -1841,6 +1863,7 @@ function openDetail(id){
   }
   if(waBtns) actions = waBtns + actions;
   $('#detailBody').innerHTML = `
+    ${stepsHTML(d.status)}
     <div class="big">
       <div class="fee-line" style="border:0;margin:0;padding:0"><span>سعر الأوردر</span><b>${money(d.amount)} ج.م</b></div>
       <div class="fee-line" style="margin-top:10px;padding-top:10px"><span>رسوم التوصيل</span><b>${money(d.fee)} ج.م</b></div>
