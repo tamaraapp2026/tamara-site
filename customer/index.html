@@ -170,6 +170,14 @@ h2.sec small{font-size:12px;color:var(--muted);font-weight:600}
 .form input,.form textarea{width:100%;background:#fff;border:1.5px solid var(--line);border-radius:13px;padding:14px;outline:none;font-weight:600}
 .form input:focus,.form textarea:focus{border-color:var(--dark)}
 .form textarea{resize:none;min-height:76px;line-height:1.6}
+.pay{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;font-weight:800;font-size:13.5px}
+.pay .pi{font-size:19px;flex:none}
+.pay .pn{flex:1;line-height:1.5}
+.pay .pn small{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-top:2px}
+.pay .pc{flex:none;font-size:13px;color:var(--muted)}
+.pay.on{border-color:var(--dark);box-shadow:inset 0 0 0 1px var(--dark)}
+.pay.on .pc{color:var(--green);font-weight:900}
+.pay.off{opacity:.55}
 .cod{display:flex;align-items:center;gap:9px;background:#FFF9E6;border:1.5px solid #F3E4AE;border-radius:13px;padding:12px 14px;margin-top:14px;font-size:12.5px;font-weight:700;color:#7A5B00;line-height:1.6}
 
 /* ---------- tracking ---------- */
@@ -410,6 +418,24 @@ nav.tabs button.on .ind{width:16px;height:3px;border-radius:2px;background:var(-
         <label>ملاحظات للمحل (اختياري)</label>
         <input id="ckNotes" placeholder="مثلاً: بدون بصل، أو اتصل قبل الوصول">
       </div>
+      <label style="display:block;font-size:12.5px;font-weight:800;margin:16px 2px 8px;color:#3B3A36">طريقة الدفع</label>
+      <div id="payMethods" style="display:grid;gap:8px">
+        <button type="button" class="pay on" data-pay="cash">
+          <span class="pi">💵</span>
+          <span class="pn">كاش عند الاستلام<small>بتدفع للمندوب لما يوصلك</small></span>
+          <span class="pc">✓</span>
+        </button>
+        <button type="button" class="pay off" data-pay="card">
+          <span class="pi">💳</span>
+          <span class="pn">فيزا / ماستركارد<small>هتتفعّل قريبًا — لسه بنربط بوابة الدفع</small></span>
+          <span class="pc">🔒</span>
+        </button>
+        <button type="button" class="pay off" data-pay="wallet">
+          <span class="pi">📱</span>
+          <span class="pn">محفظة إلكترونية<small>فودافون كاش · إنستاباي · وغيرها — قريبًا</small></span>
+          <span class="pc">🔒</span>
+        </button>
+      </div>
       <div class="cod">💵 <div>الدفع عند الاستلام — بتدفع للمندوب لما يوصلك.</div></div>
       <div class="err" id="ckErr" style="color:#B42318;font-size:13px;font-weight:700;margin-top:12px;min-height:18px"></div>
     </div>
@@ -446,13 +472,14 @@ const money = n => arNum((Number(n) || 0).toLocaleString('en-US', {maximumFracti
 const ST = {new:'قيد الانتظار', held:'بانتظار موافقة الإدارة', accepted:'قيد التجهيز', picked:'جاري التوصيل', delivered:'تم التسليم', rejected:'مرفوض'};
 const ST_PILL = {new:'warn', held:'info', accepted:'info', picked:'info', delivered:'ok', rejected:'bad'};
 const STORE_ICON = '<svg viewBox="0 0 24 24"><path d="M3 9.5 4.6 4h14.8L21 9.5"/><path d="M4.5 9.5V20h15V9.5"/><path d="M9.5 20v-5.5h5V20"/></svg>';
+const PAY_TXT = function(p){ return p === 'card' ? 'فيزا / ماستركارد' : (p === 'wallet' ? 'محفظة إلكترونية' : 'كاش عند الاستلام'); };
 const KIND = {restaurant:'مطاعم', cafe:'كافيهات', grocery:'بقالة', pharmacy:'صيدلية', bakery:'حلواني', other:'محلات'};
 const ERR_MSG = {
   NET:'مفيش نت — جرّب تاني.', BADPHONE:'رقم الموبايل مش صح — اكتب 11 رقم يبدأ بـ 01.',
   NEEDNAME:'اكتب اسمك الأول.', NOLOGIN:'سجّل دخولك الأول.',
   BADORDER:'العنوان مطلوب عشان نوصلك.', SHOPOFF:'المحل مقفول دلوقتي — جرّب محل تاني.',
   ITEMGONE:'فيه صنف خلص من المحل — حدّث القائمة.', MINORDER:'الحد الأدنى للطلب من المحل ده أكبر.',
-  BADTRANSITION:'مش ممكن تلغي الطلب بعد ما المندوب استلمه.', NOTFOUND:'الطلب مش موجود.'
+  BADTRANSITION:'مش ممكن تلغي الطلب بعد ما المندوب استلمه.', PAYNOTREADY:'طريقة الدفع دي لسه مش مفعّلة — اختار كاش عند الاستلام.', NOTFOUND:'الطلب مش موجود.'
 };
 function errText(e){
   const c = String((e && e.code) || ''), m = String((e && e.message) || e || '');
@@ -1032,6 +1059,12 @@ async function placeOrder(){
     btn.disabled = false; btn.textContent = 'إرسال الطلب للمحل';
   }
 }
+$('#payMethods').addEventListener('click', function(e){
+  const b = e.target.closest('[data-pay]'); if(!b) return;
+  if(b.classList.contains('off')){ toast('الطريقة دي هتتفعّل بعد ربط بوابة الدفع'); return; }
+  document.querySelectorAll('#payMethods .pay').forEach(function(x){ x.classList.toggle('on', x === b); });
+  S.pay = b.dataset.pay;
+});
 $('#ckGo').addEventListener('click', placeOrder);
 
 /* ---------- متابعة الطلب ---------- */
@@ -1082,6 +1115,7 @@ function renderTrack(o){
     + '<div class="card"><h3>التوصيل</h3>'
       + '<div class="line"><div class="nm">الاسم<small>' + esc(o.customer) + '</small></div></div>'
       + '<div class="line"><div class="nm">الموبايل<small>' + esc(o.phone) + '</small></div></div>'
+      + '<div class="line"><div class="nm">طريقة الدفع<small>' + PAY_TXT(o.payment) + '</small></div></div>'
       + '<div class="line"><div class="nm">العنوان<small>' + esc(o.address) + '</small></div></div>'
       + (o.notes ? '<div class="line"><div class="nm">ملاحظات<small>' + esc(o.notes) + '</small></div></div>' : '')
     + '</div>'
