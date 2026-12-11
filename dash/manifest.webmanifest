@@ -1,0 +1,21 @@
+{
+  "name": "SFD Dashboard",
+  "short_name": "SFD Dashboard",
+  "description": "لوحة تحكم SPEED FORCE: الطلبات، المندوبين، المطاعم والمحلات",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F6F5F1",
+  "theme_color": "#091613",
+  "icons": [
+    {
+      "src": "../icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

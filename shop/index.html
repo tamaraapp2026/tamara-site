@@ -6,12 +6,12 @@
 <meta name="theme-color" content="#0B0B0B">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="TAMARA مطاعم">
+<meta name="apple-mobile-web-app-title" content="SFD Shop">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<title>TAMARA · تطبيق المطاعم والمحلات</title>
+<link rel="apple-touch-icon" href="apple-touch-icon-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<title>SFD Shop · تطبيق المطاعم والمحلات</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Montserrat:wght@500;700;800&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -29,6 +29,8 @@ input{font-family:inherit;font-size:15px}
 #login .wm{font-weight:700;font-size:34px;letter-spacing:7px}
 #login .logo{height:72px;max-width:74%;margin:0 auto 12px;border-radius:18px;object-fit:contain;display:block}
 #login .shopname{font-size:15px;font-weight:800;color:var(--brand);margin-top:6px}
+#login .brandLogin{display:block;margin:0 auto 12px}
+header .brandMark{width:26px;height:26px;flex:none;display:block}
 header .hlogo{width:26px;height:26px;border-radius:8px;object-fit:cover}
 #login .sub{font-size:12px;letter-spacing:1.5px;color:var(--muted);font-weight:600;margin-top:8px}
 #login .rule{width:44px;height:2px;background:var(--brand);margin:18px auto 26px}
@@ -168,8 +170,8 @@ header .new{background:var(--ink);color:#fff;padding:8px 12px;border-radius:11px
 
 <div id="login">
   <div class="box">
+    <img class="brandLogin" src="../brand/speedforce-logo-color.svg" alt="Speed Force Delivery" height="42">
     <img id="loginLogo" class="logo hide" alt="">
-    <div class="wm">TAMARA</div>
     <div id="loginShop" class="shopname hide"></div>
     <div class="sub">تطبيق المطاعم والمحلات</div>
     <div class="rule"></div>
@@ -185,7 +187,7 @@ header .new{background:var(--ink);color:#fff;padding:8px 12px;border-radius:11px
 <div id="shell" class="hide">
   <header>
     <img id="hdrLogo" class="hlogo hide" alt="">
-    <div class="wm">TAMARA</div>
+    <img class="brandMark" src="../brand/sfd-mark.svg" alt="SFD" height="26">
     <div class="nm" id="shopName">—</div>
     <div class="sp"></div>
     <div class="live" id="live"><i></i><span id="liveTxt">متصل</span></div>
@@ -318,7 +320,7 @@ async function rpc(fn, args){
 }
 
 /* ---------- تخزين الجلسة ---------- */
-const SHOP_BUILD = '2026-12-11.12';
+const SHOP_BUILD = '2026-12-11.13';
 const K_USER = 'tamara_shop_user', K_TOKEN = 'tamara_shop_token';
 function keepOn(){ const el = document.getElementById('keep'); return el ? !!el.checked : (localStorage.getItem('tamara_shop_keep') !== '0'); }
 function store(k, v){
@@ -609,7 +611,7 @@ function invoiceHtml(o){
     + '<div><span>التوصيل</span><span><bdi dir="ltr">' + money(fee) + '</bdi> ج.م</span></div>'
     + '<div class="gt"><span>الإجمالي</span><span><bdi dir="ltr">' + money(total) + '</bdi> ج.م</span></div>'
     + '</div>'
-    + '<div class="ft">شكراً لتعاملكم معنا<br>TAMARA</div>'
+    + '<div class="ft">شكراً لتعاملكم معنا<br><img src="../brand/speedforce-logo-color.svg" alt="Speed Force Delivery" style="height:26px;vertical-align:middle"></div>'
     + '</div>';
 }
 function printInvoice(o){
