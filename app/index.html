@@ -791,6 +791,8 @@ html[data-theme="dark"] #view-radar .rdchip b{color:#E0BE55}
           <a class="go" href="#" id="sndGo">الافتراضي</a></div>
         <div class="row"><div class="tx"><div class="k">صوت الإشعار والتطبيق مقفول</div><div class="v">النظام هو اللي بيشغّله — من إعدادات قناة الإشعارات</div></div>
           <a class="go" href="#" id="chGo">افتح</a></div>
+        <div class="row"><div class="tx"><div class="k">اختبار صوت الإشعار</div><div class="v">بيبعت إشعار تجريبي على نفس قناة الطلبات عشان تتأكد إن الصوت شغّال</div></div>
+          <a class="go" href="#" id="sndTestGo">جرّب</a></div>
       </div>
       <div class="sect">الأمان</div>
       <div class="rows">
@@ -2936,6 +2938,17 @@ document.getElementById('chGo').addEventListener('click', function(e){
       window.TamaraNative.openChannelSettings('orders_v2');
     } else {
       alert('ده بيفتح إعدادات الإشعارات في تطبيق الأندرويد.');
+    }
+  }catch(err){}
+});
+document.getElementById('sndTestGo').addEventListener('click', function(e){
+  e.preventDefault();
+  try{
+    if(window.TamaraNative && window.TamaraNative.testNotify){
+      window.TamaraNative.testNotify();
+      toast('اتنشر إشعار تجريبي — شوف الصوت');
+    } else {
+      alert('ده بيشتغل في تطبيق الأندرويد بس.');
     }
   }catch(err){}
 });

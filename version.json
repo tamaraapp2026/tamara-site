@@ -1,13 +1,13 @@
 {
   "app": {
-    "versionCode": 59,
-    "versionName": "1.56",
-    "url": "https://tamaraapp2026.github.io/tamara-site/SFD-Driver-1.56-vc59.apk",
+    "versionCode": 60,
+    "versionName": "1.57",
+    "url": "https://tamaraapp2026.github.io/tamara-site/SFD-Driver-1.57-vc60.apk",
     "minVersionCode": 12,
-    "publishedAt": "2026-12-11T12:56:55+02:00",
-    "md5": "ec6fd37e21bb78eeea6ada71f4445c75",
-    "bytes": 4024218,
-    "notes": "تحسين فحص التحديث (طلب واحد بدل اتنين)"
+    "publishedAt": "2026-12-11T13:55:20+02:00",
+    "md5": "f607221fe78e91ea7a6d0c4a55f58244",
+    "bytes": 4024598,
+    "notes": "زر اختبار صوت الإشعار في حسابي + ضبط قناة الطلبات"
   },
   "dash": {
     "build": "2026-12-11.44",
