@@ -236,8 +236,8 @@ nav.tabs button.on .ind{width:16px;height:3px;border-radius:2px;background:var(-
 
 
 /* علامة المندوب: موتوسيكل صاروخي */
-.bike-wrap{width:46px;height:46px;display:grid;place-items:center;filter:drop-shadow(0 2px 5px rgba(9,22,19,.45))}
-.bike-rot{width:40px;height:40px;display:grid;place-items:center;transition:transform .55s cubic-bezier(.4,0,.2,1);transform-origin:50% 50%}
+.bike-wrap{width:56px;height:56px;display:grid;place-items:center;filter:drop-shadow(0 3px 7px rgba(9,22,19,.5))}
+.bike-rot{width:52px;height:52px;display:grid;place-items:center;transition:transform .55s cubic-bezier(.4,0,.2,1);transform-origin:50% 50%;border-radius:50%;background:radial-gradient(circle at 50% 50%, rgba(255,255,255,.92) 0 58%, rgba(255,255,255,0) 72%)}
 @media (prefers-reduced-motion: reduce){ .bike-rot{transition:none} }
 
 /* ---------- شاشة الفتح + الحركة ---------- */
@@ -1571,7 +1571,7 @@ function trkPin(path, bg){
       + '<svg width="19" height="19" viewBox="0 0 24 24" fill="#fff"><path d="'+path+'"/></svg></div>'});
 }
 
-const BIKE_SVG = '<svg viewBox="0 0 64 64" width="40" height="40" xmlns="http://www.w3.org/2000/svg">'
+const BIKE_SVG = '<svg viewBox="0 0 64 64" width="46" height="46" xmlns="http://www.w3.org/2000/svg">'
  + '<path d="M2 36 C8 36 11 33 14 29" stroke="#FF9400" stroke-width="5.4" stroke-linecap="round" fill="none"/>'
  + '<path d="M4 44 C10 44 14 41 17 37" stroke="#E81E18" stroke-width="3.2" stroke-linecap="round" fill="none" opacity="0.8"/>'
  + '<circle cx="17" cy="47" r="7.6" fill="none" stroke="#0B1F1A" stroke-width="4.6"/><circle cx="17" cy="47" r="2.2" fill="#0B1F1A"/>'
@@ -1583,7 +1583,7 @@ const BIKE_SVG = '<svg viewBox="0 0 64 64" width="40" height="40" xmlns="http://
  + '<path d="M1 32 h4" stroke="#091613" stroke-width="2" stroke-linecap="round" opacity="0.32"/>'
  + '</svg>';
 function bikeIcon(){
-  return L.divIcon({className:'', iconSize:[46,46], iconAnchor:[23,23],
+  return L.divIcon({className:'', iconSize:[56,56], iconAnchor:[28,28],
     html:'<div class="bike-wrap"><div class="bike-rot" id="trkRot">' + BIKE_SVG + '</div></div>'});
 }
 function bearingDeg(a, b){
@@ -1657,7 +1657,9 @@ async function refreshTrack(first){
     if(pts.length === 1) TRK.map.setView(pts[0], 15);
     else TRK.map.fitBounds(L.latLngBounds(pts).pad(0.35), {maxZoom:16});
   } else if(drv && TRK.dm && !TRK.userMoved){
-    TRK.map.panTo(drv, {animate:true, duration:0.8});
+    if(TRK.map.getBounds().pad(-0.12).contains(L.latLng(drv[0], drv[1]))) TRK.map.panTo(drv, {animate:true, duration:0.8});
+    else if(pts.length > 1) TRK.map.fitBounds(L.latLngBounds(pts).pad(0.35), {maxZoom:16});
+    else TRK.map.panTo(drv, {animate:true, duration:0.8});
   }
   const dEl = document.getElementById('trkDist'), eEl = document.getElementById('trkEta'),
         aEl = document.getElementById('trkAge'), nEl = document.getElementById('trkDriver'),
