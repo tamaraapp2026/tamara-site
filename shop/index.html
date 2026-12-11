@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <title>TAMARA · تطبيق المطاعم والمحلات</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Montserrat:wght@500;700;800&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--brand:#0B0B0B;--ink:#0B0B0B;--line:#E9E9EA;--muted:#777;--bg:#F5F5F6;--ok:#0E9F6E;--warn:#B45309;--bad:#C81E1E;--info:#1D4ED8}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -160,8 +160,10 @@ footer{text-align:center;font-size:10.5px;color:#A5A5A5;font-weight:600;padding:
 .x{border:1.5px solid var(--line);padding:7px 11px;border-radius:10px;font-size:11.5px;font-weight:700;background:#fff}
 header .new{background:var(--ink);color:#fff;padding:8px 12px;border-radius:11px;font-size:12px;font-weight:800}
 </style>
+<link rel="stylesheet" href="../theme/sfd-tokens.css">
+<link rel="stylesheet" href="../theme/app-theme.css">
 </head>
-<body>
+<body data-app="shop">
 <div id="invoice" dir="rtl"></div>
 
 <div id="login">
@@ -316,7 +318,7 @@ async function rpc(fn, args){
 }
 
 /* ---------- تخزين الجلسة ---------- */
-const SHOP_BUILD = '2026-12-11.11';
+const SHOP_BUILD = '2026-12-11.12';
 const K_USER = 'tamara_shop_user', K_TOKEN = 'tamara_shop_token';
 function keepOn(){ const el = document.getElementById('keep'); return el ? !!el.checked : (localStorage.getItem('tamara_shop_keep') !== '0'); }
 function store(k, v){

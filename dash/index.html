@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TAMARA · لوحة التحكم</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Montserrat:wght@500;700;800&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 :root{--ink:#0B0B0B;--line:#E9E9EA;--muted:#777;--bg:#F5F5F6;--ok:#0E9F6E;--warn:#B45309;--bad:#C81E1E;--info:#1D4ED8;--brand:#A15C00;--r:16px}
@@ -283,8 +283,10 @@ header .btn.ghost:hover{background:rgba(255,255,255,.16)}
   .tabsbar .tb{padding:8px 12px;font-size:12px}
 }
 </style>
+<link rel="stylesheet" href="../theme/sfd-tokens.css">
+<link rel="stylesheet" href="../theme/app-theme.css">
 </head>
-<body>
+<body data-app="dashboard">
 
 <div id="login">
   <div class="hero">
@@ -2693,7 +2695,7 @@ try{
 
 /* ===== ساعة القاهرة + تحديث اللوحة ===== */
 const TZ_CAIRO = 'Africa/Cairo';
-const DASH_BUILD = '2026-12-11.39';
+const DASH_BUILD = '2026-12-11.40';
 const VER_URL = 'https://tamaraapp2026.github.io/tamara-site/version.json';
 function cairoNow(){
   const now = new Date(), en = (lang() === 'en'), loc = en ? 'en-GB' : 'ar-EG';
