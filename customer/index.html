@@ -37,20 +37,20 @@ input,textarea{font-family:inherit;font-size:15px}
 .mono{font-variant-numeric:tabular-nums}
 
 /* ---------- login ---------- */
-#login,#signup,#verify{min-height:100vh;background:var(--dark);display:flex;flex-direction:column;justify-content:center;padding:26px;position:relative;overflow:hidden}
-#login:before,#signup:before,#verify:before{content:"";position:absolute;inset:-40% -20% auto auto;width:420px;height:420px;border-radius:50%;
+#login,#signup,#verify,#pending{min-height:100vh;background:var(--dark);display:flex;flex-direction:column;justify-content:center;padding:26px;position:relative;overflow:hidden}
+#login:before,#signup:before,#verify:before,#pending:before{content:"";position:absolute;inset:-40% -20% auto auto;width:420px;height:420px;border-radius:50%;
   background:radial-gradient(circle at 30% 30%,rgba(255,148,0,.22),transparent 62%)}
-#login .wrap,#signup .wrap,#verify .wrap{position:relative;width:100%;max-width:380px;margin:0 auto}
-#login .lg,#signup .lg,#verify .lg{height:46px;display:block;margin:0 auto 26px}
-#login h1,#signup h1,#verify h1{color:#fff;font-size:24px;font-weight:800;margin:0 0 6px;text-align:center}
-#login p.s,#signup p.s,#verify p.s{color:#9FB2AC;font-size:13.5px;text-align:center;margin:0 0 26px;font-weight:500}
+#login .wrap,#signup .wrap,#verify .wrap,#pending .wrap{position:relative;width:100%;max-width:380px;margin:0 auto}
+#login .lg,#signup .lg,#verify .lg,#pending .lg{height:46px;display:block;margin:0 auto 26px}
+#login h1,#signup h1,#verify h1,#pending h1{color:#fff;font-size:24px;font-weight:800;margin:0 0 6px;text-align:center}
+#login p.s,#signup p.s,#verify p.s,#pending p.s{color:#9FB2AC;font-size:13.5px;text-align:center;margin:0 0 26px;font-weight:500}
 #login .fld,#signup .fld,#verify .fld{background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:14px;padding:4px 14px;margin-bottom:12px;display:flex;align-items:center;gap:10px;transition:border-color .15s,background .15s}
 #login .fld:focus-within,#signup .fld:focus-within,#verify .fld:focus-within{border-color:var(--yellow);background:rgba(255,255,255,.1)}
 #login .fld span,#signup .fld span,#verify .fld span{color:#8FA6A0;font-size:13px;font-weight:700;flex:none}
 #login .fld input,#signup .fld input,#verify .fld input,#signup .fld textarea{flex:1;background:none;border:0;outline:none;color:#fff;padding:14px 0;font-size:16px;font-weight:700;letter-spacing:.5px}
 #login .fld input::placeholder,#signup .fld input::placeholder,#signup .fld textarea::placeholder{color:#5F7772;font-weight:500;letter-spacing:0}
-#login .btn,#signup .btn,#verify .btn{width:100%;margin-top:8px}
-#login .note,#signup .note,#verify .note{color:#6F8781;font-size:11.5px;text-align:center;margin-top:18px;line-height:1.7}
+#login .btn,#signup .btn,#verify .btn,#pending .btn{width:100%;margin-top:8px}
+#login .note,#signup .note,#verify .note,#pending .note{color:#6F8781;font-size:11.5px;text-align:center;margin-top:18px;line-height:1.7}
 #login .note b,#signup .note b,#verify .note b{color:#9FB2AC}
 
 /* ---------- buttons / atoms ---------- */
@@ -254,6 +254,7 @@ nav.tabs button.on .ind{width:16px;height:3px;border-radius:2px;background:var(-
     <div class="fld"><span>الاسم</span><input id="sgName" placeholder="الاسم رباعي — مثال: باسم رضا حلمي عطية" autocomplete="name"></div>
     <div class="fld"><span>+20</span><input id="sgPhone" inputmode="numeric" placeholder="رقم الموبايل" maxlength="11" autocomplete="tel"></div>
     <div class="fld"><span>+20</span><input id="sgPhone2" inputmode="numeric" placeholder="رقم تاني (اختياري)" maxlength="11"></div>
+    <div class="fld"><span>@</span><input id="sgEmail" type="email" placeholder="الإيميل" autocomplete="email" dir="ltr" style="text-align:left"></div>
     <div class="fld" style="align-items:flex-start"><span style="padding-top:15px">العنوان</span><textarea id="sgAddr" placeholder="الشارع، رقم العمارة، الدور، الشقة، وأي علامة" style="min-height:64px;padding:14px 0;background:none;border:0;outline:none;color:#fff;font-weight:700;resize:none;width:100%"></textarea></div>
     <div class="fld"><span>🔒</span><input id="sgPass" type="password" placeholder="كلمة السر" autocomplete="new-password"></div>
     <div id="pwRules" style="display:grid;gap:6px;margin:2px 2px 6px;font-size:12px;font-weight:700;color:#7E948E"></div>
@@ -274,6 +275,19 @@ nav.tabs button.on .ind{width:16px;height:3px;border-radius:2px;background:var(-
     <div class="err" id="vfErr" style="color:#FF8A7A;font-size:13px;font-weight:700;margin-top:12px;min-height:18px;text-align:center"></div>
     <p class="note" id="vfTimer">الكود صالح ٥ دقايق</p>
     <p class="note"><b id="vfBack" style="color:var(--yellow);cursor:pointer">تعديل البيانات</b></p>
+  </div>
+</div>
+
+<!-- ================= PENDING APPROVAL ================= -->
+<div id="pending" class="hide">
+  <div class="wrap" style="text-align:center">
+    <img class="lg" src="../brand/speedforce-logo-white.svg" alt="Speed Force" style="height:36px;margin-bottom:18px">
+    <div style="font-size:44px;margin-bottom:10px">⏳</div>
+    <h1>طلبك تحت المراجعة</h1>
+    <p class="s" id="pdSub">استلمنا بياناتك، وهيتراجع طلبك ويتفعّل حسابك في أقرب وقت.</p>
+    <div id="pdBox" style="background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.12);border-radius:16px;padding:14px;text-align:right;font-size:13px;font-weight:700;color:#C8D6D2;line-height:1.9;margin:6px 0 16px"></div>
+    <button class="btn ghost" id="pdLogin" style="width:100%;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14);color:#fff">عندي حساب — دخول</button>
+    <p class="note" id="pdTimer">بنحدّث الحالة لوحدنا…</p>
   </div>
 </div>
 
@@ -484,7 +498,7 @@ function loadCart(){ try{ return JSON.parse(localStorage.getItem('sfd_cart') || 
 
 /* ---------- شاشات الدخول ---------- */
 function showScreen(id){
-  ['login','signup','verify'].forEach(function(k){
+  ['login','signup','verify','pending'].forEach(function(k){
     var el = document.getElementById(k);
     if(el) el.classList.toggle('hide', k !== id);
   });
@@ -554,6 +568,7 @@ function sgCollect(){
     name: (sgName.value || '').trim(),
     phone: (sgPhone.value || '').trim(),
     phone2: (sgPhone2.value || '').trim(),
+    email: (sgEmail.value || '').trim(),
     address: (sgAddr.value || '').trim(),
     password: sgPass.value || ''
   };
@@ -564,18 +579,23 @@ async function sgStart(){
   if(p.name.split(/\s+/).filter(Boolean).length < 4){ sgErr.textContent = 'الاسم لازم يكون رباعي (٤ كلمات).'; return; }
   if(!/^01\d{9}$/.test(p.phone)){ sgErr.textContent = 'رقم الموبايل لازم ١١ رقم يبدأ بـ ٠١.'; return; }
   if(p.phone2 && !/^01\d{9}$/.test(p.phone2)){ sgErr.textContent = 'الرقم التاني مش صح — سيب الخانة فاضية أو اكتب ١١ رقم.'; return; }
+  if(!/^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/.test(p.email)){ sgErr.textContent = 'اكتب إيميل صح — مثال: name@example.com'; return; }
   if(p.address.length < 10){ sgErr.textContent = 'اكتب عنوان مفصل: الشارع ورقم العمارة والدور.'; return; }
   const miss = pwMissing(p.password);
   if(miss.length){ sgErr.textContent = 'كلمة السر ناقصها: ' + miss.join(' + '); return; }
   sgBtn.disabled = true; sgBtn.innerHTML = '<span class="spin"></span> بنجهّز الكود…';
   try{
     const r = await rpc('customer_signup_start', {p: p});
-    PENDING = {p: p, otpId: r.otpId, expiresAt: Date.now() + (r.expiresInSec || 300) * 1000};
-    $('#vfSub').textContent = 'بعتنالك كود ٦ أرقام على ' + p.phone;
-    $('#vfCode').value = ''; $('#vfErr').textContent = '';
-    showScreen('verify');
-    startTimer();
-    setTimeout(function(){ $('#vfCode').focus(); }, 250);
+    if(r.needsApproval){
+      showPending(p, r);
+    } else {
+      PENDING = {p: p, otpId: r.otpId, expiresAt: Date.now() + (r.expiresInSec || 300) * 1000};
+      $('#vfSub').textContent = 'بعنالك كود ٦ أرقام على ' + (r.delivery === 'email' ? p.email : p.phone);
+      $('#vfCode').value = ''; $('#vfErr').textContent = '';
+      showScreen('verify');
+      startTimer();
+      setTimeout(function(){ $('#vfCode').focus(); }, 250);
+    }
   }catch(e){
     const c = String(e.code || '');
     if(c === 'EXISTS') sgErr.textContent = 'الرقم ده متسجل قبل كده — ادخل بكلمة السر.';
@@ -636,6 +656,40 @@ async function vfVerify(){
 vfBtn.addEventListener('click', vfVerify);
 vfCode.addEventListener('keydown', function(e){ if(e.key === 'Enter') vfVerify(); });
 
+/* ---------- شاشة المراجعة ---------- */
+let PEND = null, PENDTIMER = null;
+function showPending(p, r){
+  PEND = {phone: p.phone, name: p.name};
+  $('#pdSub').textContent = 'استلمنا بياناتك، وهيتراجع طلبك ويتفعّل حسابك في أقرب وقت.';
+  $('#pdBox').innerHTML = '<div>الاسم: ' + esc(p.name) + '</div>'
+    + '<div>الموبايل: ' + esc(p.phone) + '</div>'
+    + (p.phone2 ? '<div>رقم تاني: ' + esc(p.phone2) + '</div>' : '')
+    + '<div>الإيميل: ' + esc(p.email) + '</div>'
+    + '<div>العنوان: ' + esc(p.address) + '</div>';
+  showScreen('pending');
+  pollPending();
+  clearInterval(PENDTIMER); PENDTIMER = setInterval(pollPending, 15000);
+}
+async function pollPending(){
+  if(!PEND) return;
+  try{
+    const s = await rpc('customer_request_status', {p_phone: PEND.phone});
+    if(s.status === 'approved'){
+      clearInterval(PENDTIMER);
+      $('#pdSub').textContent = 'تمت الموافقة على حسابك ✓ — ادخل بالموبايل وكلمة السر.';
+      $('#pdBox').innerHTML = '<div style="color:#7FE8BE">الحساب اتفعّل. اضغط "دخول".</div>';
+      $('#pdTimer').textContent = '';
+      $('#pdLogin').textContent = 'دخول';
+    } else if(s.status === 'rejected'){
+      clearInterval(PENDTIMER);
+      $('#pdSub').textContent = 'الطلب اترفض.';
+      $('#pdBox').innerHTML = '<div>' + esc(s.note || 'تواصل مع الإدارة للمزيد.') + '</div>';
+      $('#pdTimer').textContent = '';
+    }
+  }catch(e){}
+}
+$('#pdLogin').addEventListener('click', function(){ clearInterval(PENDTIMER); showScreen('login'); });
+
 /* ---------- البصمة (قفل سريع على الجهاز) ---------- */
 function b64(buf){ let s=''; const b=new Uint8Array(buf); for(let i=0;i<b.length;i++) s+=String.fromCharCode(b[i]); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
 function unb64(str){ str=str.replace(/-/g,'+').replace(/_/g,'/'); const p=str.padEnd(Math.ceil(str.length/4)*4,'='); const bin=atob(p); const a=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) a[i]=bin.charCodeAt(i); return a; }
@@ -693,6 +747,7 @@ function startApp(){
   document.getElementById('login').classList.add('hide');
   document.getElementById('signup').classList.add('hide');
   document.getElementById('verify').classList.add('hide');
+  document.getElementById('pending').classList.add('hide');
   $('#app').classList.remove('hide');
   const nm = S.me.name || S.me.nameShort || '';
   $('#whoName').textContent = nm.split(' ')[0] || 'يا فندم';

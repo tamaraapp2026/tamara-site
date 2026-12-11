@@ -344,6 +344,7 @@ header .brandNarrow{display:none;flex:none}
       <button class="tb on" data-pg="main">الطلبات والخريطة</button>
       <button class="tb" data-pg="drivers">المندوبين</button>
       <button class="tb" data-pg="shops">المطاعم والمحلات</button>
+      <button class="tb" data-pg="cust">طلبات العملاء <span class="badge hide" id="bCust">0</span></button>
       <button class="tb adminOnly" data-pg="staff">الموظفين</button>
       <button class="tb" data-pg="support">الدعم <span class="badge hide" id="bSupport">0</span></button>
       <button class="tb" data-pg="shifts">الشفتات</button>
@@ -365,6 +366,7 @@ header .brandNarrow{display:none;flex:none}
     shifts:'<rect x="3.4" y="5" width="17.2" height="15.6" rx="2.6"/><path d="M8.2 3.2v3.6M15.8 3.2v3.6M3.4 10h17.2"/>',
     req:'<circle cx="12" cy="12" r="8.4"/><path d="M12 7.8v4.4l2.6 2"/>',
     ann:'<path d="M4 10.2v3.6a1 1 0 0 0 1 1h2.2l5.8 3.9V5.3L7.2 9.2H5a1 1 0 0 0-1 1z"/><path d="M17.4 9.4a3.6 3.6 0 0 1 0 5.2"/>',
+    cust:'<circle cx="9.2" cy="8.2" r="3"/><path d="M3.6 19.4c1.4-3 3.9-4.6 5.6-4.6s4.2 1.6 5.6 4.6"/><path d="M17 8.4v5M14.5 10.9h5"/>',
     areas:'<path d="M12 21s6.4-6.2 6.4-10.4A6.4 6.4 0 0 0 5.6 10.6C5.6 14.8 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.3"/>',
     log:'<path d="M4 12a8 8 0 1 0 2.9-6.2"/><path d="M4 4.6v4.2h4.2"/><path d="M12 8.4V12l2.6 1.8"/>',
     settings:'<circle cx="12" cy="12" r="3.1"/><path d="M19.1 14.6a1.5 1.5 0 0 0 .3 1.7l.1.1a1.9 1.9 0 1 1-2.7 2.7l-.1-.1a1.5 1.5 0 0 0-1.7-.3 1.5 1.5 0 0 0-.9 1.4v.3a1.9 1.9 0 1 1-3.8 0v-.2a1.5 1.5 0 0 0-.9-1.4 1.5 1.5 0 0 0-1.7.3l-.1.1a1.9 1.9 0 1 1-2.7-2.7l.1-.1a1.5 1.5 0 0 0 .3-1.7 1.5 1.5 0 0 0-1.4-.9h-.3a1.9 1.9 0 1 1 0-3.8h.2a1.5 1.5 0 0 0 1.4-.9 1.5 1.5 0 0 0-.3-1.7l-.1-.1a1.9 1.9 0 1 1 2.7-2.7l.1.1a1.5 1.5 0 0 0 1.7.3h.1a1.5 1.5 0 0 0 .9-1.4v-.3a1.9 1.9 0 1 1 3.8 0v.2a1.5 1.5 0 0 0 .9 1.4 1.5 1.5 0 0 0 1.7-.3l.1-.1a1.9 1.9 0 1 1 2.7 2.7l-.1.1a1.5 1.5 0 0 0-.3 1.7v.1a1.5 1.5 0 0 0 1.4.9h.3a1.9 1.9 0 1 1 0 3.8h-.2a1.5 1.5 0 0 0-1.4.9z"/>'
@@ -468,6 +470,16 @@ header .brandNarrow{display:none;flex:none}
       <div class="panel">
         <div class="ph"><h3>طلبات مد الشفت والاستراحة</h3><div class="sp"></div><span class="hint">تظهر هنا طلبات المندوبين في انتظار قرارك — بموافقة أو رفض، والمندوب يشوف النتيجة في تطبيقه.</span></div>
         <div id="extPanel"></div>
+      </div>
+    </div>
+
+    <div id="pgCust" class="hide">
+      <div class="panel">
+        <div class="ph"><h3>طلبات تسجيل العملاء</h3><div class="sp"></div>
+          <span class="hint">كل تسجيل جديد من تطبيق العميل بيستنى قرارك هنا: موافقة = الحساب بيتعمل ويقدر يدخل، رفض = الطلب بيتمسح من القائمة.</span>
+          <button class="btn ghost sm" id="custReload">تحديث</button>
+        </div>
+        <div id="custList"></div>
       </div>
     </div>
 
@@ -1306,17 +1318,77 @@ function dist(a,b){
 }
 
 /* ---------- pages: alerts / support / areas / log / settings ---------- */
+/* ---------- طلبات تسجيل العملاء ---------- */
+async function loadCustReqs(){
+  const box = document.getElementById('custList');
+  if(box) box.innerHTML = '<div class="hint" style="padding:14px">جارٍ التحميل…</div>';
+  try{ S.custReqs = await rpc('staff_customer_requests', {p_token: S.token}) || []; }
+  catch(e){ S.custReqs = []; if(box) box.innerHTML = '<div class="hint" style="padding:14px">تعذّر تحميل الطلبات.</div>'; return; }
+  renderCustReqs();
+  custBadge();
+}
+function custBadge(){
+  const n = (S.custReqs||[]).filter(function(r){ return r.status === 'pending'; }).length;
+  const b = document.getElementById('bCust');
+  if(b){ b.textContent = n; b.classList.toggle('hide', !n); }
+}
+function renderCustReqs(){
+  const box = document.getElementById('custList'); if(!box) return;
+  const list = (S.custReqs||[]);
+  if(!list.length){ box.innerHTML = '<div class="hint" style="padding:16px">مفيش طلبات تسجيل دلوقتي.</div>'; return; }
+  box.innerHTML = list.map(function(r){
+    const st = r.status === 'pending' ? 'قيد الانتظار' : (r.status === 'approved' ? 'تمت الموافقة' : 'مرفوض');
+    const cls = r.status === 'pending' ? 'warn' : (r.status === 'approved' ? 'ok' : 'bad');
+    const when = r.createdAt ? new Date(r.createdAt).toLocaleString('ar-EG') : '';
+    return '<div style="border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 14px">'
+      + '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">'
+      + '<b style="font-size:14.5px">' + esc(r.name) + '</b>'
+      + '<span style="font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:999px;background:' + (r.status==='pending'?'#FFF6D6':(r.status==='approved'?'#E7F8F0':'#FDE9E7')) + ';color:' + (r.status==='pending'?'#6B4A00':(r.status==='approved'?'#0B7A46':'#B42318')) + '">' + st + '</span>'
+      + '<span class="hint" style="margin-inline-start:auto">' + when + '</span></div>'
+      + '<div style="margin-top:8px;font-size:13px;line-height:1.9">'
+      + '<div>الموبايل: <b dir="ltr">' + esc(r.phone) + '</b>' + (r.phone2 ? ' · رقم تاني: <b dir="ltr">' + esc(r.phone2) + '</b>' : '') + '</div>'
+      + '<div>الإيميل: <b dir="ltr">' + esc(r.email || '—') + '</b></div>'
+      + '<div>العنوان: ' + esc(r.address) + '</div>'
+      + '<div class="hint">القناة: ' + (r.channel === 'pending' ? 'لسه مش مفعّلة' : r.channel) + (r.verified ? ' · الرقم اتأكد' : '') + '</div>'
+      + '</div>'
+      + (r.status === 'pending'
+          ? '<div style="display:flex;gap:8px;margin-top:12px">'
+            + '<button class="btn sm" data-cust-ok="' + esc(r.id) + '">موافقة وتفعيل الحساب</button>'
+            + '<button class="btn ghost sm" data-cust-no="' + esc(r.id) + '">رفض</button>'
+            + '</div>'
+          : '')
+      + '</div>';
+  }).join('');
+}
+async function decideCust(id, approve){
+  const note = approve ? null : (prompt('سبب الرفض (اختياري):') || null);
+  try{
+    await rpc('staff_decide_customer', {p_token:S.token, p_id:id, p_approve:approve, p_note:note});
+    if(typeof toast === 'function') toast(approve ? 'تم تفعيل الحساب ✓' : 'تم رفض الطلب'); else alert(approve ? 'تم تفعيل الحساب' : 'تم رفض الطلب');
+    loadCustReqs();
+  }catch(e){ alert(errText(e)); }
+}
+document.addEventListener('click', function(e){
+  const ok = e.target.closest('[data-cust-ok]'), no = e.target.closest('[data-cust-no]');
+  if(ok){ decideCust(ok.getAttribute('data-cust-ok'), true); return; }
+  if(no){ decideCust(no.getAttribute('data-cust-no'), false); return; }
+});
+document.addEventListener('click', function(e){
+  if(e.target.closest('#custReload')) loadCustReqs();
+});
+
 function goPage(pg){
   S.page = pg;
   document.querySelectorAll('.tb').forEach(b => b.classList.toggle('on', b.dataset.pg === pg));
   try{ sessionStorage.setItem('sfdTab', pg); }catch(e){}
-  const map = {main:'pgMain', drivers:'pgDrivers', shops:'pgShops', staff:'pgStaff', support:'pgSupport', shifts:'pgShifts', req:'pgReq', ann:'pgAnn', areas:'pgAreas', log:'pgLog', settings:'pgSettings'};
+  const map = {main:'pgMain', drivers:'pgDrivers', cust:'pgCust', shops:'pgShops', staff:'pgStaff', support:'pgSupport', shifts:'pgShifts', req:'pgReq', ann:'pgAnn', areas:'pgAreas', log:'pgLog', settings:'pgSettings'};
   Object.keys(map).forEach(k => { const el = document.getElementById(map[k]); if(el) el.classList.toggle('hide', k !== pg); });
   if(pg==='drivers'){ renderDrvTable(); }
   if(pg==='staff'){ renderStaffTable(); }
   if(pg==='support'){ renderThreads(); if(!S.chatDriver && (S.threads||[]).length) openThread(S.threads[0].driverId); }
   if(pg==='shifts'){ loadShifts().then(renderShifts); }
   if(pg==='req'){ loadExtensions().then(function(){ renderExtensions(); reqBadge(); }); }
+  if(pg==='cust'){ loadCustReqs(); }
   if(pg==='shops'){ loadShops(); }
   if(pg==='ann'){ loadAnn(); }
   if(pg==='areas'){ initAreaMap(); renderAreas(); loadZone(); }
