@@ -1,13 +1,13 @@
 {
   "app": {
-    "versionCode": 55,
-    "versionName": "1.52",
-    "url": "https://tamaraapp2026.github.io/tamara-site/Tamara-Driver-1.52-vc55.apk",
+    "versionCode": 56,
+    "versionName": "1.53",
+    "url": "https://tamaraapp2026.github.io/tamara-site/SFD-Driver-1.53-vc56.apk",
     "minVersionCode": 12,
-    "publishedAt": "2026-12-11T04:53:55+02:00",
-    "md5": "50ccc3f4f0966213dd2d7e3b29592039",
-    "bytes": 4022093,
-    "notes": "صورة شخصية دائرية في الهيدر مع بديل بأول حرف من الاسم"
+    "publishedAt": "2026-12-11T05:10:09+02:00",
+    "md5": "c77ed91f1b95f0be39f35b61a4c0dd6e",
+    "bytes": 4022308,
+    "notes": "مسح اسم تمارا من كل نصوص التطبيق وأسماء الملفات + صورة شخصية في الهيدر"
   },
   "dash": {
     "build": "2026-12-11.44",
