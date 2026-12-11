@@ -2369,6 +2369,7 @@ $('#addOrderBtn').addEventListener('click', async () => {
       <div class="f"><label>مبلغ التحصيل (ج.م)</label><input id="m_amount" inputmode="numeric" placeholder="0"></div>
       <div class="f"><label>رسوم التوصيل (ج.م)</label><input id="m_fee" inputmode="numeric" placeholder="15"></div>
     </div>
+    <div class="hint" id="m_feeHint" style="display:none;margin-top:-4px">رسوم التوصيل بتتحدد من إعدادات المطعم أو المحل ومش بتتعدل من هنا، وبتهبط على الطلب بنفس الرقم اللي ظاهر.</div>
     <div class="f"><label>المطعم أو المحل</label><select id="m_shop"><option value="">بدون — كتابة مكان الاستلام يدويًا</option>${shopsArr().filter(function(s){ return s.active; }).map(function(s){ return '<option value="' + esc(s.id) + '">' + esc(s.name) + (s.area ? ' — ' + esc(s.area) : '') + '</option>'; }).join('')}</select></div>
     <div class="f"><label>مكان الاستلام (المطعم/المحل)</label><input id="m_pickup" placeholder="اسم المحل أو عنوانه"></div>
     <div class="f2">
@@ -2383,6 +2384,7 @@ $('#addOrderBtn').addEventListener('click', async () => {
   </div>`);
   const ms = document.getElementById('m_shop');
   if(ms) ms.addEventListener('change', function(){
+    lockFee(ms.value);
     const s = shopById(ms.value); if(!s) return;
     const pu = document.getElementById('m_pickup'); if(pu && !pu.value.trim()) pu.value = s.name + (s.area ? ' — ' + s.area : '');
     const fe = document.getElementById('m_fee'); if(fe && !String(fe.value || '').trim()) fe.value = s.fee || 0;
@@ -2393,16 +2395,34 @@ $('#addOrderBtn').addEventListener('click', async () => {
   $('#saveOrder').addEventListener('click', saveOrder);
 });
 
+function lockFee(shopId){
+  const fe = document.getElementById('m_fee');
+  const hint = document.getElementById('m_feeHint');
+  const s = shopId ? shopById(shopId) : null;
+  if(!fe) return;
+  if(s){
+    fe.value = Number(s.fee) || 0;
+    fe.readOnly = true; fe.tabIndex = -1;
+    fe.style.background = '#F4F4F5'; fe.style.color = '#6B6B6B'; fe.style.cursor = 'not-allowed';
+    if(hint) hint.style.display = '';
+  }else{
+    fe.readOnly = false; fe.tabIndex = 0;
+    fe.style.background = ''; fe.style.color = ''; fe.style.cursor = '';
+    if(hint) hint.style.display = 'none';
+  }
+}
+
 async function saveOrder(){
   const customer = $('#m_customer').value.trim();
   const phone = $('#m_phone').value.trim();
   const address = $('#m_address').value.trim();
   const amount = Number($('#m_amount').value)||0;
-  const fee = Number($('#m_fee').value)||0;
   const notes = $('#m_notes').value.trim();
   const pickup = $('#m_pickup').value.trim();
   const shopId = (document.getElementById('m_shop') || {}).value || '';
   const shopSel = shopId ? shopById(shopId) : null;
+  /* طلب مربوط بمطعم/محل: الرسوم من إعداداته. طلب يدوي: الرسوم اللي الأدمن كتبها */
+  const fee = shopSel ? (Number(shopSel.fee) || 0) : (Number($('#m_fee').value)||0);
   const prepMins = Number($('#m_prep').value)||0;
   const ready = $('#m_ready').checked;
   let driverId = $('#m_driver').value;
@@ -2573,7 +2593,7 @@ try{
 
 /* ===== ساعة القاهرة + تحديث اللوحة ===== */
 const TZ_CAIRO = 'Africa/Cairo';
-const DASH_BUILD = '2026-12-11.35';
+const DASH_BUILD = '2026-12-11.36';
 const VER_URL = 'https://tamaraapp2026.github.io/tamara-site/version.json';
 function cairoNow(){
   const now = new Date(), en = (lang() === 'en'), loc = en ? 'en-GB' : 'ar-EG';
