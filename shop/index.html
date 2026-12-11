@@ -179,8 +179,8 @@ header .new:active{transform:translateY(1px);box-shadow:0 2px 6px rgba(0,0,0,.16
   header .nm{max-width:24vw}
 }
 </style>
-<link rel="stylesheet" href="../theme/sfd-tokens.css?v=19">
-<link rel="stylesheet" href="../theme/app-theme.css?v=19">
+<link rel="stylesheet" href="../theme/sfd-tokens.css?v=20">
+<link rel="stylesheet" href="../theme/app-theme.css?v=20">
 </head>
 <body data-app="shop">
 <div id="invoice" dir="rtl"></div>
@@ -338,9 +338,9 @@ async function rpc(fn, args){
 }
 
 /* ---------- تخزين الجلسة ---------- */
-const SHOP_BUILD = '2026-12-11.19';
-const K_USER = 'tamara_shop_user', K_TOKEN = 'tamara_shop_token';
-function keepOn(){ const el = document.getElementById('keep'); return el ? !!el.checked : (localStorage.getItem('tamara_shop_keep') !== '0'); }
+const SHOP_BUILD = '2026-12-11.20';
+const K_USER = 'sfd_shop_user', K_TOKEN = 'sfd_shop_token';
+function keepOn(){ const el = document.getElementById('keep'); return el ? !!el.checked : (localStorage.getItem('sfd_shop_keep') !== '0'); }
 function store(k, v){
   try{
     if(keepOn()){ localStorage.setItem(k, v); sessionStorage.removeItem(k); }
@@ -437,7 +437,7 @@ function clock(){
 }
 
 /* ---------- هوية المحل (رابط خاص + لوجو + لون) ---------- */
-const K_SLUG = 'tamara_shop_slug';
+const K_SLUG = 'sfd_shop_slug';
 function shopSlugFromUrl(){
   try{
     const q = new URLSearchParams(location.search);

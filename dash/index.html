@@ -292,8 +292,8 @@ header .brandNarrow{display:none;flex:none}
   .tabsbar .tb{padding:8px 12px;font-size:12px}
 }
 </style>
-<link rel="stylesheet" href="../theme/sfd-tokens.css?v=43">
-<link rel="stylesheet" href="../theme/app-theme.css?v=43">
+<link rel="stylesheet" href="../theme/sfd-tokens.css?v=44">
+<link rel="stylesheet" href="../theme/app-theme.css?v=44">
 </head>
 <body data-app="dashboard">
 
@@ -609,7 +609,7 @@ header .brandNarrow{display:none;flex:none}
 <script>
 
 /* ===== الترجمة عربي / إنجليزي ===== */
-const LANG_KEY = 'tamara_lang';
+const LANG_KEY = 'sfd_lang';
 const DASH_EN = {
  "مفيش اتصال": "No connection", "تم التحديث": "Updated", "تحديث البيانات": "Refresh data",
  "تحديث متاح": "Update available",
@@ -736,7 +736,7 @@ const initials = n => (n||'?').trim().charAt(0);
 const DOC_LABEL = {idFront:'وجه البطاقة', idBack:'ظهر البطاقة', license:'رخصة القيادة', photo:'صورة شخصية 4×6'};
 
 /* ---------- أصوات التنبيهات ---------- */
-const SND_KEY = 'tamara_snd_muted', SND_UNLOCK = 'tamara_snd_unlocked';
+const SND_KEY = 'sfd_snd_muted', SND_UNLOCK = 'sfd_snd_unlocked';
 const Snd = (function(){
   let ctx = null;
   function C(){
@@ -906,14 +906,14 @@ function pwErr(p){
   const s = String(p||'');
   if(s.length < 8) return 'كلمة السر لازم ٨ حروف أو أرقام على الأقل.';
   if(/^[0-9]+$/.test(s)) return 'كلمة السر ما تكونش أرقام بس.';
-  if(['password','12345678','qwertyui','iloveyou','tamara20'].indexOf(s.toLowerCase()) >= 0) return 'كلمة السر دي سهلة — اختار واحدة تانية.';
+  if(['password','12345678','qwertyui','iloveyou','qwerty123'].indexOf(s.toLowerCase()) >= 0) return 'كلمة السر دي سهلة — اختار واحدة تانية.';
   return '';
 }
-const KEEP_KEY = 'tamara_keep';
+const KEEP_KEY = 'sfd_keep';
 function keepOn(){ const el = document.getElementById('keep'); return el ? !!el.checked : (localStorage.getItem(KEEP_KEY) !== '0'); }
 function store(k,v){ try{ if(keepOn()){ localStorage.setItem(k,v); sessionStorage.removeItem(k); } else { sessionStorage.setItem(k,v); localStorage.removeItem(k); } }catch(e){} }
 function readK(k){ try{ return localStorage.getItem(k) || sessionStorage.getItem(k); }catch(e){ return null; } }
-function clearK(){ try{ ['tamara_user','tamara_token'].forEach(function(k){ localStorage.removeItem(k); sessionStorage.removeItem(k); }); }catch(e){} }
+function clearK(){ try{ ['sfd_user','sfd_token'].forEach(function(k){ localStorage.removeItem(k); sessionStorage.removeItem(k); }); }catch(e){} }
 function hm(m){ m = +m || 0; return String(Math.floor(m/60)).padStart(2,'0') + ':' + String(m%60).padStart(2,'0'); }
 function toMin(t){ const p = String(t||'').split(':'); return (+p[0])*60 + (+p[1]||0); }
 function toMap(arr){ const out = {}; (arr || []).forEach(function(o){ out[o.id] = o; }); return out; }
@@ -1044,7 +1044,7 @@ function start(){
   $('#whoTxt').textContent = (S.user.name||'') + (S.user.role==='developer' ? ' · مطور' : (isAdmin()?' · أدمن':' · موظف'));
   document.querySelectorAll('.adminOnly').forEach(el => { el.style.display = isAdmin() ? '' : 'none'; });
   initMap(); refresh(); if(S.timer) clearInterval(S.timer); S.timer = setInterval(refresh, 5000);
-  try{ var tp = sessionStorage.getItem('tamaraTab'); if(tp && tp !== 'main'){ var tb = document.querySelector('.tb[data-pg="' + tp + '"]'); if(tb) setTimeout(function(){ tb.click(); }, 400); } }catch(e){}
+  try{ var tp = sessionStorage.getItem('sfdTab'); if(tp && tp !== 'main'){ var tb = document.querySelector('.tb[data-pg="' + tp + '"]'); if(tb) setTimeout(function(){ tb.click(); }, 400); } }catch(e){}
   setTimeout(restoreDrafts, 1200); setTimeout(restoreDrafts, 3000);
 }
 
@@ -1060,8 +1060,8 @@ async function login(){
     if(res.role !== 'admin' && res.role !== 'staff' && res.role !== 'developer'){ e.textContent='هذا الحساب ليس حساب إدارة'; return; }
     S.token = res.token;
     S.user = {role: res.role, name: res.name || (res.role==='admin'?'الإدارة':'موظف'), phone: u};
-    store('tamara_user', JSON.stringify(S.user));
-    store('tamara_token', res.token);
+    store('sfd_user', JSON.stringify(S.user));
+    store('sfd_token', res.token);
     start();
   }catch(err){
     e.textContent = errText(err);
@@ -1309,7 +1309,7 @@ function dist(a,b){
 function goPage(pg){
   S.page = pg;
   document.querySelectorAll('.tb').forEach(b => b.classList.toggle('on', b.dataset.pg === pg));
-  try{ sessionStorage.setItem('tamaraTab', pg); }catch(e){}
+  try{ sessionStorage.setItem('sfdTab', pg); }catch(e){}
   const map = {main:'pgMain', drivers:'pgDrivers', shops:'pgShops', staff:'pgStaff', support:'pgSupport', shifts:'pgShifts', req:'pgReq', ann:'pgAnn', areas:'pgAreas', log:'pgLog', settings:'pgSettings'};
   Object.keys(map).forEach(k => { const el = document.getElementById(map[k]); if(el) el.classList.toggle('hide', k !== pg); });
   if(pg==='drivers'){ renderDrvTable(); }
@@ -1680,7 +1680,7 @@ function csvAudit(){
   const blob = new Blob(['\ufeff' + csv], {type:'text/csv;charset=utf-8'});
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = 'tamara-log-' + new Date().toISOString().slice(0,10) + '.csv';
+  a.download = 'sfd-log-' + new Date().toISOString().slice(0,10) + '.csv';
   a.click();
 }
 async function loadSettings(){
@@ -2726,15 +2726,15 @@ document.addEventListener('click', async (e) => {
 
 /* ---------- boot ---------- */
 try{
-  const saved = JSON.parse(readK('tamara_user')||'null');
-  const tk = readK('tamara_token');
+  const saved = JSON.parse(readK('sfd_user')||'null');
+  const tk = readK('sfd_token');
   if(saved && saved.role && tk){ S.user = saved; S.token = tk; S.admin = saved.role==='admin'; start(); }
 }catch(e){}
 
 
 /* ===== ساعة القاهرة + تحديث اللوحة ===== */
 const TZ_CAIRO = 'Africa/Cairo';
-const DASH_BUILD = '2026-12-11.43';
+const DASH_BUILD = '2026-12-11.44';
 const VER_URL = 'https://tamaraapp2026.github.io/tamara-site/version.json';
 function cairoNow(){
   const now = new Date(), en = (lang() === 'en'), loc = en ? 'en-GB' : 'ar-EG';
@@ -2823,12 +2823,12 @@ function saveDrafts(){
     document.querySelectorAll('#shell input, #shell textarea, #shell select').forEach(function(el){
       if(el.id && el.type !== 'password' && el.type !== 'file') o[el.id] = el.value;
     });
-    sessionStorage.setItem('tamaraDrafts', JSON.stringify(o));
+    sessionStorage.setItem('sfdDrafts', JSON.stringify(o));
   }catch(e){}
 }
 function restoreDrafts(){
   try{
-    var o = JSON.parse(sessionStorage.getItem('tamaraDrafts') || '{}');
+    var o = JSON.parse(sessionStorage.getItem('sfdDrafts') || '{}');
     Object.keys(o).forEach(function(k){ var el = document.getElementById(k); if(el && !el.value) el.value = o[k]; });
   }catch(e){}
 }
