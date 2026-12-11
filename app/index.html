@@ -508,11 +508,11 @@ html[data-theme="dark"] .of{color:#E0BE55}
 }
 
 /* ---------- السحب لأسفل للتحديث ---------- */
-#ptr{position:fixed;top:0;left:0;right:0;height:0;opacity:0;display:flex;align-items:flex-end;justify-content:center;
- background:linear-gradient(180deg,var(--card) 0%,rgba(255,255,255,0) 100%);z-index:45;overflow:hidden;
- transition:height .18s ease,opacity .18s ease;pointer-events:none}
-#ptr .ptrc{display:flex;align-items:center;gap:8px;padding:0 0 9px;font-size:12px;font-weight:700;color:var(--muted)}
-#ptr .ptrs{width:16px;height:16px;border-radius:50%;border:2px solid #D8D8D8;border-top-color:var(--brand);display:inline-block}
+#ptr{position:fixed;top:10px;left:50%;z-index:200;display:flex;align-items:center;justify-content:center;
+ opacity:0;pointer-events:none;transform:translateX(-50%) translateY(-8px);transition:opacity .16s ease,transform .16s ease}
+#ptr .ptrc{display:flex;align-items:center;gap:8px;background:#fff;color:var(--ink);border:1px solid var(--line);
+ box-shadow:0 6px 20px rgba(0,0,0,.20);border-radius:99px;padding:8px 14px;font-size:12px;font-weight:800;white-space:nowrap}
+#ptr .ptrs{width:15px;height:15px;border-radius:50%;border:2px solid #D8D8D8;border-top-color:var(--brand);display:inline-block}
 #ptr.busy .ptrs{animation:ptrspin .7s linear infinite}
 #ptr.ready .ptrs{border-top-color:var(--ok)}
 @keyframes ptrspin{to{transform:rotate(360deg)}}
@@ -2827,12 +2827,30 @@ function ptrAtTop(){
   if(d && d.style.display && d.style.display !== 'none' && d.scrollTop > 0) return false;
   return true;
 }
+function ptrShift(px){
+  var els = [document.getElementById('clockbar'), document.querySelector('#app main')];
+  for(var i=0;i<els.length;i++){
+    var e = els[i]; if(!e) continue;
+    e.style.transform = px > 0 ? 'translateY(' + px + 'px)' : '';
+    e.style.transition = px > 0 ? 'none' : 'transform .2s ease';
+  }
+}
+function ptrPlace(){
+  var b = ptrBox(); if(!b) return;
+  try{
+    var h = document.querySelector('#app header');
+    var y = h ? Math.round(h.getBoundingClientRect().bottom) : 0;
+    b.style.top = Math.round((y > 0 ? y : 60) + 8) + 'px';
+  }catch(e){}
+}
 function ptrPaint(){
   var b = ptrBox(); if(!b) return;
-  var h = Math.min(58, PTR.pull);
-  b.style.height = h + 'px';
-  b.style.opacity = PTR.pull > 4 ? '1' : '0';
+  if(PTR.pull > 4 && !b.dataset.placed){ ptrPlace(); b.dataset.placed = '1'; }
+  var k = Math.min(1, PTR.pull / 46);
+  b.style.opacity = PTR.pull > 4 ? String(Math.min(1, 0.35 + k * 0.65)) : '0';
+  b.style.transform = 'translateX(-50%) translateY(' + Math.round(-8 + k * 8) + 'px)';
   b.classList.toggle('ready', PTR.pull >= 46);
+  ptrShift(Math.round(Math.min(46, PTR.pull)));
   var t = ptrTxt(); if(t) t.textContent = PTR.pull >= 46 ? 'سيب عشان يتحدّث' : 'اسحب للتحديث';
   var sp = b.querySelector('.ptrs');
   if(sp && !b.classList.contains('busy')) sp.style.transform = 'rotate(' + Math.round(PTR.pull*3) + 'deg)';
@@ -2840,7 +2858,9 @@ function ptrPaint(){
 function ptrReset(){
   var b = ptrBox(); if(!b) return;
   b.classList.remove('busy','ready');
-  b.style.height = '0px'; b.style.opacity = '0';
+  b.style.opacity = '0'; b.style.transform = 'translateX(-50%) translateY(-8px)';
+  b.dataset.placed = '';
+  ptrShift(0);
   var sp = b.querySelector('.ptrs'); if(sp) sp.style.transform = '';
 }
 function ptrFinish(ok){
@@ -2854,7 +2874,9 @@ function ptrRun(){
   if(PTR.busy) return;
   PTR.busy = true;
   var b = ptrBox(); if(!b) return;
-  b.style.height = '58px'; b.style.opacity = '1';
+  ptrPlace();
+  ptrShift(46);
+  b.style.opacity = '1'; b.style.transform = 'translateX(-50%) translateY(0px)';
   b.classList.add('busy'); b.classList.remove('ready');
   var t = ptrTxt(); if(t) t.textContent = 'بيتم التحديث…';
   var once = false;
