@@ -758,6 +758,9 @@ html[data-theme="dark"] #view-radar .rdchip b{color:#E0BE55}
         <div class="row">
           <div class="tx"><div class="k">التشغيل التلقائي بعد الريستارت</div><div class="v">على شاومي وأوبو وفيفو لازم تسمح لـSFD Driver تبدأ لوحدها</div></div>
           <a class="go" href="#" id="autoGo">فتح</a></div>
+        <div class="row">
+          <div class="tx"><div class="k">الموقع دائمًا (للتتبع)</div><div class="v">من إعدادات التطبيق اختار «الموقع: السماح دائمًا» عشان العميل يشوف مسار الأوردر والتطبيق في الخلفية</div></div>
+          <a class="go" href="#" id="locAllGo">فتح</a></div>
       </div>
       <div id="crashBox" style="display:none">
         <div class="sect">آخر خطأ في التطبيق</div>
@@ -1977,6 +1980,9 @@ async function act(status){
     await apiPatch('/orders/' + id, patch);
     S.orders[id] = {...o, ...patch};
     if(status==='picked'||status==='delivered'){ S.orders[id].hasPhoto=false; S.orders[id].photoLocked=true; }
+    /* نقطة فورية مع لحظة الاستلام، والتسليم بيوقف التتبع */
+    if(status==='picked'){ try{ sendTrackPoint(S.loc, true); }catch(e){} }
+    if(status==='delivered'){ try{ TRACK_AT = 0; }catch(e){} }
     $('#detail').classList.remove('on');
     if(status==='delivered') toast('تم تسليم الطلب ✓ — اتحوّل لسجل التسليم');
     if(status==='accepted') toast('تم قبول الطلب ✓');
@@ -1987,6 +1993,27 @@ async function act(status){
     alert(actionErrText(e, status));
     loadOrders();
   }
+}
+
+/* ============ تتبع الطلب النشط (يقراه تطبيق العميل) ============ */
+const TRACK_EVERY = 12000;
+let TRACK_AT = 0, TRACK_SENT = 0, TRACK_ERR = 0;
+function trackOrder(){
+  const list = allOrders().filter(function(o){ return o && mine(o) && (o.status === 'picked' || o.status === 'accepted'); });
+  const p = list.filter(function(o){ return o.status === 'picked'; });
+  return (p[0] || list[0] || null);
+}
+function sendTrackPoint(pos, force){
+  const o = trackOrder();
+  if(!o) return Promise.resolve(null);
+  const t = Date.now();
+  if(!force && (t - TRACK_AT) < TRACK_EVERY) return Promise.resolve(null);
+  const p = pos || S.loc;
+  if(!p || typeof p.lat !== 'number' || typeof p.lng !== 'number') return Promise.resolve(null);
+  TRACK_AT = t;
+  const args = {p_token:S.token, p_order:o.id, p_lat:+p.lat.toFixed(6), p_lng:+p.lng.toFixed(6)};
+  if(p.acc) args.p_acc = Math.round(p.acc);
+  return rpc('driver_push_location', args).then(function(r){ TRACK_SENT++; return r; }).catch(function(){ TRACK_ERR++; return null; });
 }
 
 /* ============ location ============ */
@@ -2003,6 +2030,7 @@ function startLocation(){
       lastSeen: now(),
       online: true
     }).catch(()=>{});
+    try{ sendTrackPoint(S.loc, false); }catch(e){}
     render(); checkGate();
   };
   const fail = (e) => {
@@ -2377,6 +2405,7 @@ function startApp(sm){ try{ offlineBanner(); }catch(e){}
     setInterval(loadConfig, 10000);
     setInterval(loadOrders, 7000);
     setInterval(function(){ if(S.view === 'ann') loadAnn(); }, 15000);
+    setInterval(function(){ try{ if(S.token && trackOrder()) sendTrackPoint(null, false); }catch(e){} }, 12000);
   });
   step('gate', checkGate);
   if(!sm) step('gateTimer', function(){ setInterval(checkGate, 4000); });
@@ -2882,6 +2911,10 @@ document.getElementById('battGo').addEventListener('click', function(e){
 document.getElementById('autoGo').addEventListener('click', function(e){
   e.preventDefault();
   try{ if(window.TamaraNative && window.TamaraNative.askAutostart) window.TamaraNative.askAutostart(); else alert('ده بيشتغل في تطبيق الأندرويد بس.'); }catch(err){}
+});
+document.getElementById('locAllGo').addEventListener('click', function(e){
+  e.preventDefault();
+  try{ location.href = 'tamara://settings/app'; }catch(err){}
 });
 function renderCrash(){
   var box = document.getElementById('crashBox'); if(!box) return;
