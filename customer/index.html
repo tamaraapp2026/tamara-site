@@ -306,6 +306,7 @@ nav.tabs button.on .ind{width:16px;height:3px;border-radius:2px;background:var(-
     <div class="row">
       <img class="lg" src="../brand/speedforce-logo-white.svg" alt="Speed Force">
       <div class="sp"></div>
+      <img id="hdrAv" class="hide" alt="" style="width:34px;height:34px;border-radius:50%;object-fit:cover;border:1.5px solid rgba(255,255,255,.35);margin-inline-end:8px">
       <button class="icobtn" id="btnCart" aria-label="السلة">
         <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h2.2l2.4 11.2h11.3l2.1-8H5.1"/></svg>
         <span class="cnt hide" id="cartCnt">0</span>
@@ -338,6 +339,8 @@ nav.tabs button.on .ind{width:16px;height:3px;border-radius:2px;background:var(-
         <div style="width:74px;height:74px;border-radius:24px;background:var(--dark);color:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;margin:0 auto 12px" id="avLetter">ب</div>
         <div style="font-weight:900;font-size:17px" id="acName">—</div>
         <div style="font-size:13px;color:var(--muted);font-weight:700;margin-top:3px" id="acPhone">—</div>
+        <button class="btn ghost" id="phBtn" style="width:auto;margin:14px auto 0;padding:9px 18px;font-size:13px">📷 <span id="phBtnTx">تغيير الصورة</span></button>
+        <input type="file" id="phFile" accept="image/*" class="hide">
       </div>
       <div class="card">
         <div class="line"><div class="nm">رقم تاني<small id="acPhone2">—</small></div></div>
@@ -489,6 +492,7 @@ const ST_DYN = function(o){
 };
 const KIND = {restaurant:'مطاعم', cafe:'كافيهات', grocery:'بقالة', pharmacy:'صيدلية', bakery:'حلواني', other:'محلات'};
 const ERR_MSG = {
+  PHOTOBIG:'الصورة كبيرة — اختار صورة أصغر من 5 ميجا.', PHOTOBAD:'الملف مش صورة مقروءة — جرّب صورة JPG أو PNG.',
   NET:'مفيش نت — جرّب تاني.', BADPHONE:'رقم الموبايل مش صح — اكتب 11 رقم يبدأ بـ 01.',
   NEEDNAME:'اكتب اسمك الأول.', NOLOGIN:'سجّل دخولك الأول.',
   BADORDER:'العنوان مطلوب عشان نوصلك.', SHOPOFF:'المحل مقفول دلوقتي — جرّب محل تاني.',
@@ -535,6 +539,9 @@ function lang(){ try{ return localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'a
 function isEN(){ return lang() === 'en'; }
 function L(ar, en){ return isEN() ? en : ar; }
 const CUST_EN = {
+"تغيير الصورة":"Change photo","بنظبط الصورة…":"Optimising…","تم تحديث صورتك ✓":"Photo updated ✓",
+"الصورة كبيرة — أقصى حجم ٥ ميجا.":"Image is too large — 5 MB max.","الملف مش صورة — اختار صورة JPG أو PNG.":"That is not an image — choose a JPG or PNG.",
+"الصورة كبيرة — اختار صورة أصغر من 5 ميجا.":"Image is too large — pick one under 5 MB.","الملف مش صورة مقروءة — جرّب صورة JPG أو PNG.":"Not a readable image — try a JPG or PNG.",
 "🔒 دخول بالبصمة":"🔒 Fingerprint sign-in","🔒 دخول بالبصمة ":"🔒 Fingerprint sign-in ",
 "حرف كبير (A-Z)":"Uppercase (A-Z)","حرف صغير (a-z)":"Lowercase (a-z)","رمز زي @ # $ %":"Symbol like @ # $ %",
 "· إحنا بنوصلك لحد الباب":"· we deliver to your door","متابعة ›":"Track ›","تم":"Done",
@@ -1109,7 +1116,14 @@ function renderAccount(){
   const nm = (S.me && (S.me.name || S.me.nameShort)) || '';
   $('#acName').textContent = nm || '—';
   $('#acPhone').textContent = (S.me && S.me.phone) || '—';
-  $('#avLetter').textContent = nm.trim().charAt(0) || 'S';
+  const av = $('#avLetter');
+  const photo = (S.me && S.me.photo) || '';
+  if(av){
+    if(photo){ av.style.backgroundImage = 'url(' + photo + ')'; av.style.backgroundSize = 'cover'; av.style.backgroundPosition = 'center'; av.textContent = ''; }
+    else { av.style.backgroundImage = ''; av.textContent = nm.trim().charAt(0) || 'S'; }
+  }
+  const hd = $('#hdrAv');
+  if(hd){ if(photo){ hd.src = photo; hd.classList.remove('hide'); } else { hd.removeAttribute('src'); hd.classList.add('hide'); } }
   $('#acPhone2').textContent = (S.me && S.me.phone2) || 'مش مضاف';
   $('#acAddr').textContent = (S.me && S.me.address) || '—';
   const bio = !!credStored();
@@ -1696,6 +1710,54 @@ document.querySelectorAll('nav.tabs button').forEach(function(b){
     }, {enableHighAccuracy:true, timeout:12000, maximumAge:60000});
   });
 })();
+
+
+/* ---------- صورة العميل ---------- */
+(function photoInit(){
+  const btn = document.getElementById('phBtn'), inp = document.getElementById('phFile');
+  if(!btn || !inp) return;
+  btn.addEventListener('click', function(){ inp.click(); });
+  inp.addEventListener('change', async function(){
+    const f = inp.files && inp.files[0];
+    inp.value = '';
+    if(!f) return;
+    if(!/^image\//.test(f.type)){ toast(L('الملف مش صورة — اختار صورة JPG أو PNG.','That is not an image — choose a JPG or PNG.')); return; }
+    if(f.size > 5 * 1024 * 1024){ toast(L('الصورة كبيرة — أقصى حجم ٥ ميجا.','Image is too large — 5 MB max.')); return; }
+    const tx = document.getElementById('phBtnTx');
+    if(tx) tx.textContent = L('بنظبط الصورة…','Optimising…');
+    try{
+      const data = await shrinkImage(f, 320, 0.82);
+      const me = await rpc('customer_set_photo', {p_token: S.token, p_photo: data});
+      S.me = me; saveSess(); renderAccount();
+      toast(L('تم تحديث صورتك ✓','Photo updated ✓'));
+    }catch(e){
+      toast(errText(e));
+    }finally{
+      if(tx) tx.textContent = L('تغيير الصورة','Change photo');
+    }
+  });
+})();
+function shrinkImage(file, size, quality){
+  return new Promise(function(resolve, reject){
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = function(){
+      try{
+        const side = Math.min(img.width, img.height);
+        const sx = (img.width - side) / 2, sy = (img.height - side) / 2;
+        const cv = document.createElement('canvas');
+        cv.width = size; cv.height = size;
+        const ctx = cv.getContext('2d');
+        ctx.fillStyle = '#091613'; ctx.fillRect(0, 0, size, size);
+        ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+        URL.revokeObjectURL(url);
+        resolve(cv.toDataURL('image/jpeg', quality));
+      }catch(e){ URL.revokeObjectURL(url); reject(e); }
+    };
+    img.onerror = function(){ URL.revokeObjectURL(url); reject(new Error('BADIMAGE')); };
+    img.src = url;
+  });
+}
 
 /* ---------- إقلاع ---------- */
 (function init(){
