@@ -2,12 +2,12 @@
   "app": {
     "versionCode": 46,
     "versionName": "1.43",
-    "url": "https://tamaraapp2026.github.io/tamara-site/Tamara-Driver.apk",
+    "url": "https://tamaraapp2026.github.io/tamara-site/Tamara-Driver-1.43-vc46.apk",
     "minVersionCode": 12,
-    "publishedAt": "2026-12-11T02:29:04+02:00",
+    "publishedAt": "2026-12-11T02:29:09+02:00",
     "md5": "a4d6b2501ce0977d959b3fc55f358650",
     "bytes": 3484340,
-    "notes": "الفقاعة تظهر بس لما التطبيق في الخلفية"
+    "notes": "الفقاعة تظهر بس لما التطبيق في الخلفية + أصناف الطلب للمندوب + واتساب المطعم والعميل"
   },
   "dash": {
     "build": "2026-12-11.35",
