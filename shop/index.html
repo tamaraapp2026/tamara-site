@@ -151,7 +151,7 @@ header .new{background:var(--ink);color:#fff;padding:8px 12px;border-radius:11px
       <button data-f="done">مكتملة</button>
     </div>
     <div id="orders"></div>
-    <footer>Developed by Mr. Bassem Reda · COPYRIGHTS RESERVED © 2026</footer>
+    <footer>Developed by Mr. Bassem Reda · COPYRIGHTS RESERVED © 2026<span id="ver" style="display:block;font-size:10px;color:#C4C4C4;margin-top:2px"></span></footer>
   </div>
 </div>
 
@@ -233,6 +233,7 @@ async function rpc(fn, args){
 }
 
 /* ---------- تخزين الجلسة ---------- */
+const SHOP_BUILD = '2026-12-11.1';
 const K_USER = 'tamara_shop_user', K_TOKEN = 'tamara_shop_token';
 function keepOn(){ const el = document.getElementById('keep'); return el ? !!el.checked : (localStorage.getItem('tamara_shop_keep') !== '0'); }
 function store(k, v){
@@ -505,6 +506,8 @@ async function saveNewOrder(){
   }catch(err){ alert(errText(err)); }
   finally{ btn.disabled = false; btn.textContent = 'إرسال الطلب للبورد'; }
 }
+
+const verEl = document.getElementById('ver'); if(verEl) verEl.textContent = 'v' + SHOP_BUILD;
 
 /* ---------- أحداث ---------- */
 document.addEventListener('click', async function(e){
