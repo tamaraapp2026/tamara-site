@@ -1,7 +1,7 @@
 {
-  "name": "Speed Force · تطبيق العميل",
+  "name": "Speed Force · مفيش أسرع منه",
   "short_name": "Speed Force",
-  "description": "اطلب من محلات المحلة الكبرى — أسرع توصيل لباب البيت",
+  "description": "مفيش أسرع منه — من محلات المحلة الكبرى لباب البيت",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
