@@ -534,7 +534,6 @@ function renderShops(){
     const meta = [];
     if(s.area) meta.push(s.area);
     meta.push('توصيل ' + money(s.fee));
-    if(s.prepMins) meta.push('جاهز في ' + arNum(s.prepMins) + ' د');
     if(Number(s.minOrder) > 0) meta.push('أقل طلب ' + money(s.minOrder));
     const closed = (s.open === false);
     return '<div class="shop' + (closed ? ' closed' : '') + '" data-shop="' + esc(s.id) + '">'
