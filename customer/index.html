@@ -233,9 +233,51 @@ nav.tabs button.on .ind{width:16px;height:3px;border-radius:2px;background:var(-
 @keyframes sp{to{transform:rotate(360deg)}}
 .skel{background:linear-gradient(90deg,#EDEAE2 25%,#F6F4EE 50%,#EDEAE2 75%);background-size:200% 100%;animation:sk 1.2s infinite;border-radius:14px}
 @keyframes sk{to{background-position:-200% 0}}
+
+
+/* علامة المندوب: موتوسيكل صاروخي */
+.bike-wrap{width:46px;height:46px;display:grid;place-items:center;filter:drop-shadow(0 2px 5px rgba(9,22,19,.45))}
+.bike-rot{width:40px;height:40px;display:grid;place-items:center;transition:transform .55s cubic-bezier(.4,0,.2,1);transform-origin:50% 50%}
+@media (prefers-reduced-motion: reduce){ .bike-rot{transition:none} }
+
+/* ---------- شاشة الفتح + الحركة ---------- */
+#splash{position:fixed;inset:0;z-index:999998;background:#091613;display:grid;place-items:center;
+  transition:opacity .3s ease, visibility .3s ease}
+#splash.out{opacity:0;visibility:hidden;pointer-events:none}
+#splash .sp-in{position:relative;overflow:hidden;padding:8px 6px;border-radius:6px}
+#splash .sp-logo{width:min(66vw,300px);display:block;
+  animation:spIn .5s cubic-bezier(.2,.7,.2,1) both, spGlow 1.1s ease-in-out .18s}
+#splash .sp-shine{position:absolute;top:-10%;bottom:-10%;width:42%;left:0;
+  background:linear-gradient(100deg,transparent 0%,rgba(255,255,255,.0) 15%,rgba(255,255,255,.92) 50%,rgba(255,255,255,0) 85%);
+  transform:translateX(-170%) skewX(-18deg);mix-blend-mode:screen;
+  animation:spShine .8s cubic-bezier(.4,0,.2,1) .3s both}
+#splash .sp-bolt{position:absolute;width:54px;height:54px;opacity:0;filter:drop-shadow(0 0 14px rgba(255,205,10,.9));
+  animation:spBolt .62s ease-out .1s both}
+@keyframes spIn{from{opacity:0;transform:translateY(12px) scale(.965)}to{opacity:1;transform:none}}
+@keyframes spGlow{0%,100%{filter:drop-shadow(0 0 0 rgba(255,255,255,0))}45%{filter:drop-shadow(0 0 18px rgba(255,255,255,.55))}}
+@keyframes spShine{0%{transform:translateX(-170%) skewX(-18deg)}100%{transform:translateX(330%) skewX(-18deg)}}
+@keyframes spBolt{0%{opacity:0;transform:scale(.7) rotate(-8deg)}35%{opacity:1;transform:scale(1.06) rotate(0)}70%{opacity:.55}100%{opacity:0;transform:scale(1.2)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes sheetUp{from{transform:translateY(34px);opacity:.55}to{transform:none;opacity:1}}
+.sheet .panel{animation:sheetUp .26s cubic-bezier(.2,.8,.2,1)}
+.sheet .bg{animation:fadeUp .2s ease-out}
+section.fx{animation:fadeUp .24s cubic-bezier(.2,.8,.2,1)}
+.shop.fx{animation:fadeUp .2s cubic-bezier(.2,.8,.2,1)}
+@media (prefers-reduced-motion: reduce){
+  #splash .sp-logo, #splash .sp-shine, #splash .sp-bolt,
+  .sheet .panel, .sheet .bg, section.fx, .shop.fx{animation:none !important}
+  #splash{transition:none}
+}
 </style>
 </head>
 <body data-app="customer">
+<div id="splash" aria-hidden="true">
+  <div class="sp-in">
+    <img class="sp-logo" src="../brand/speedforce-logo-white.svg" alt="Speed Force">
+    <span class="sp-shine"></span>
+  </div>
+  <div class="sp-bolt"><svg viewBox="0 0 24 24" fill="#FFCD0A"><path d="M13 2 4.5 13.5H11l-1 8.5L19.5 10H13z"/></svg></div>
+</div>
 <button id="langBtn" onclick="setLang(isEN()?'ar':'en')" style="position:fixed;top:10px;inset-inline-end:10px;z-index:99999;background:rgba(9,22,19,.55);color:#fff;border:1.5px solid rgba(255,255,255,.25);border-radius:999px;padding:7px 14px;font-family:inherit;font-weight:800;font-size:12.5px;cursor:pointer;backdrop-filter:blur(6px)">English</button>
 
 <!-- ================= LOGIN ================= -->
@@ -860,6 +902,7 @@ function showScreen(id){
     if(el) el.classList.toggle('hide', k !== id);
   });
   window.scrollTo(0,0);
+  if(window.__sfdHideSplash) window.__sfdHideSplash();
 }
 const liPhone = $('#liPhone'), liPass = $('#liPass'), liErr = $('#liErr'), liBtn = $('#liBtn');
 liPhone.addEventListener('input', function(){ liPhone.value = liPhone.value.replace(/[^\d]/g,'').slice(0,11); });
@@ -1500,6 +1543,53 @@ function trkPin(path, bg){
     html:'<div style="width:36px;height:36px;border-radius:50%;background:'+bg+';border:2.5px solid #fff;box-shadow:0 4px 12px rgba(9,22,19,.35);display:grid;place-items:center">'
       + '<svg width="19" height="19" viewBox="0 0 24 24" fill="#fff"><path d="'+path+'"/></svg></div>'});
 }
+
+const BIKE_SVG = '<svg viewBox="0 0 64 64" width="40" height="40" xmlns="http://www.w3.org/2000/svg">'
+ + '<path d="M2 36 C8 36 11 33 14 29" stroke="#FF9400" stroke-width="5.4" stroke-linecap="round" fill="none"/>'
+ + '<path d="M4 44 C10 44 14 41 17 37" stroke="#E81E18" stroke-width="3.2" stroke-linecap="round" fill="none" opacity="0.8"/>'
+ + '<circle cx="17" cy="47" r="7.6" fill="none" stroke="#0B1F1A" stroke-width="4.6"/><circle cx="17" cy="47" r="2.2" fill="#0B1F1A"/>'
+ + '<circle cx="50" cy="47" r="7.6" fill="none" stroke="#0B1F1A" stroke-width="4.6"/><circle cx="50" cy="47" r="2.2" fill="#0B1F1A"/>'
+ + '<path d="M9 41 C14 30 24 25 36 25 L47 25 L47 32 L28 40 Z" fill="#E81E18"/>'
+ + '<path d="M47 25 L63 30 L47 35 Z" fill="#FF9400"/>'
+ + '<rect x="7.5" y="35.5" width="5.5" height="7.5" rx="2.4" fill="#091613"/>'
+ + '<path d="M0 27 h6" stroke="#091613" stroke-width="2.4" stroke-linecap="round" opacity="0.45"/>'
+ + '<path d="M1 32 h4" stroke="#091613" stroke-width="2" stroke-linecap="round" opacity="0.32"/>'
+ + '</svg>';
+function bikeIcon(){
+  return L.divIcon({className:'', iconSize:[46,46], iconAnchor:[23,23],
+    html:'<div class="bike-wrap"><div class="bike-rot" id="trkRot">' + BIKE_SVG + '</div></div>'});
+}
+function bearingDeg(a, b){
+  const toR = Math.PI/180;
+  const y = Math.sin((b.lng - a.lng)*toR) * Math.cos(b.lat*toR);
+  const x = Math.cos(a.lat*toR)*Math.sin(b.lat*toR) - Math.sin(a.lat*toR)*Math.cos(b.lat*toR)*Math.cos((b.lng-a.lng)*toR);
+  const br = Math.atan2(y, x)/toR;
+  return (br + 360) % 360;
+}
+function setBikeRotation(deg){
+  const el = document.getElementById('trkRot');
+  if(el) el.style.transform = 'rotate(' + Math.round(deg) + 'deg)';
+}
+function moveMarker(to, dur){
+  const m = TRK.dm;
+  if(!m){ return; }
+  const from = TRK.pos || to;
+  const dLat = Math.abs(to.lat - from.lat), dLng = Math.abs(to.lng - from.lng);
+  const moved = (dLat + dLng) > 0.000008;
+  if(moved) setBikeRotation(bearingDeg(from, to) - 90);
+  if(TRK.raf){ cancelAnimationFrame(TRK.raf); TRK.raf = null; }
+  if(!dur || !moved){ m.setLatLng([to.lat, to.lng]); TRK.pos = to; return; }
+  const t0 = performance.now();
+  const step = function(now){
+    const k = Math.min(1, (now - t0) / dur);
+    const e = k < 0.5 ? 2*k*k : 1 - Math.pow(-2*k + 2, 2)/2;
+    m.setLatLng([from.lat + (to.lat - from.lat)*e, from.lng + (to.lng - from.lng)*e]);
+    if(k < 1){ TRK.raf = requestAnimationFrame(step); }
+    else { TRK.raf = null; TRK.pos = to; }
+  };
+  TRK.raf = requestAnimationFrame(step);
+}
+
 function startTrackMap(o){
   const el = document.getElementById('trkMap');
   if(!el || !window.L) return;
@@ -1508,6 +1598,7 @@ function startTrackMap(o){
   TRK.map = L.map(el, {zoomControl:false, attributionControl:true, preferCanvas:true});
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'© OpenStreetMap'}).addTo(TRK.map);
   TRK.map.setView([30.7885, 31.0019], 13);
+  TRK.map.on('dragstart', function(){ TRK.userMoved = true; });
   setTimeout(function(){ if(TRK.map) TRK.map.invalidateSize(); }, 300);
   refreshTrack(true);
   TRK.timer = setInterval(function(){ refreshTrack(false); }, 8000);
@@ -1515,7 +1606,8 @@ function startTrackMap(o){
 function stopTrackMap(){
   if(TRK.timer){ clearInterval(TRK.timer); TRK.timer = null; }
   if(TRK.map){ try{ TRK.map.remove(); }catch(e){} }
-  TRK.map = null; TRK.dm = TRK.pm = TRK.sm = null; TRK.orderId = null;
+  TRK.map = null; TRK.dm = TRK.pm = TRK.sm = null; TRK.orderId = null; TRK.pos = null; TRK.userMoved = false;
+  if(TRK.raf){ cancelAnimationFrame(TRK.raf); TRK.raf = null; }
 }
 async function refreshTrack(first){
   if(!TRK.map || !TRK.orderId || !S.token) return;
@@ -1528,13 +1620,17 @@ async function refreshTrack(first){
   const drv  = (t.track && t.track.lat != null) ? [Number(t.track.lat), Number(t.track.lng)] : null;
   if(dest){ if(!TRK.pm) TRK.pm = L.marker(dest, {icon: trkPin(ICON_HOME, '#E81E18')}).addTo(TRK.map); else TRK.pm.setLatLng(dest); }
   if(shop){ if(!TRK.sm) TRK.sm = L.marker(shop, {icon: trkPin(ICON_SHOP, '#091613')}).addTo(TRK.map); else TRK.sm.setLatLng(shop); }
-  if(drv){ if(!TRK.dm) TRK.dm = L.marker(drv, {icon: trkPin(ICON_BIKE, '#FF9400')}).addTo(TRK.map); else TRK.dm.setLatLng(drv); }
+  if(drv){
+    const to = {lat: Number(drv[0]), lng: Number(drv[1])};
+    if(!TRK.dm){ TRK.dm = L.marker(drv, {icon: bikeIcon(), zIndexOffset: 500}).addTo(TRK.map); TRK.pos = to; setBikeRotation(0); }
+    else { moveMarker(to, first ? 0 : 1500); }
+  }
   const pts = (drv && dest) ? [drv, dest] : (dest ? [dest, shop].filter(Boolean) : [shop, drv].filter(Boolean));
   if(first && pts.length){
     if(pts.length === 1) TRK.map.setView(pts[0], 15);
     else TRK.map.fitBounds(L.latLngBounds(pts).pad(0.35), {maxZoom:16});
-  } else if(drv && TRK.dm){
-    TRK.map.panTo(drv, {animate:true, duration:0.6});
+  } else if(drv && TRK.dm && !TRK.userMoved){
+    TRK.map.panTo(drv, {animate:true, duration:0.8});
   }
   const dEl = document.getElementById('trkDist'), eEl = document.getElementById('trkEta'),
         aEl = document.getElementById('trkAge'), nEl = document.getElementById('trkDriver'),
@@ -1687,6 +1783,8 @@ function setTab(t){
     b.classList.toggle('on', b.dataset.tab === t);
   });
   if(t === 'orders') loadOrders();
+  const sec = document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1));
+  if(sec){ sec.classList.remove('fx'); void sec.offsetWidth; sec.classList.add('fx'); }
   window.scrollTo({top:0});
 }
 document.querySelectorAll('nav.tabs button').forEach(function(b){
@@ -1758,6 +1856,28 @@ function shrinkImage(file, size, quality){
     img.src = url;
   });
 }
+
+
+/* ---------- شاشة الفتح ---------- */
+(function splashInit(){
+  const sp = document.getElementById('splash');
+  if(!sp) return;
+  const t0 = performance.now();
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const demo = /splashdemo/.test(location.search);
+  const minShow = reduce ? 220 : 780;
+  let done = false;
+  window.__sfdHideSplash = function(){
+    if(done) return; done = true;
+    const wait = Math.max(0, minShow - (performance.now() - t0));
+    setTimeout(function(){
+      sp.classList.add('out');
+      setTimeout(function(){ if(sp.parentNode) sp.parentNode.removeChild(sp); }, 340);
+    }, wait);
+  };
+  if(demo){ window.__sfdHideSplash = function(){}; return; }
+  setTimeout(function(){ if(window.__sfdHideSplash) window.__sfdHideSplash(); }, 1500);
+})();
 
 /* ---------- إقلاع ---------- */
 (function init(){
