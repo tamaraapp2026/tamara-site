@@ -37,21 +37,21 @@ input,textarea{font-family:inherit;font-size:15px}
 .mono{font-variant-numeric:tabular-nums}
 
 /* ---------- login ---------- */
-#login{min-height:100vh;background:var(--dark);display:flex;flex-direction:column;justify-content:center;padding:26px;position:relative;overflow:hidden}
-#login:before{content:"";position:absolute;inset:-40% -20% auto auto;width:420px;height:420px;border-radius:50%;
+#login,#signup,#verify{min-height:100vh;background:var(--dark);display:flex;flex-direction:column;justify-content:center;padding:26px;position:relative;overflow:hidden}
+#login:before,#signup:before,#verify:before{content:"";position:absolute;inset:-40% -20% auto auto;width:420px;height:420px;border-radius:50%;
   background:radial-gradient(circle at 30% 30%,rgba(255,148,0,.22),transparent 62%)}
-#login .wrap{position:relative;width:100%;max-width:380px;margin:0 auto}
-#login .lg{height:46px;display:block;margin:0 auto 26px}
-#login h1{color:#fff;font-size:24px;font-weight:800;margin:0 0 6px;text-align:center}
-#login p.s{color:#9FB2AC;font-size:13.5px;text-align:center;margin:0 0 26px;font-weight:500}
-#login .fld{background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:14px;padding:4px 14px;margin-bottom:12px;display:flex;align-items:center;gap:10px;transition:border-color .15s,background .15s}
-#login .fld:focus-within{border-color:var(--yellow);background:rgba(255,255,255,.1)}
-#login .fld span{color:#8FA6A0;font-size:13px;font-weight:700;flex:none}
-#login .fld input{flex:1;background:none;border:0;outline:none;color:#fff;padding:14px 0;font-size:16px;font-weight:700;letter-spacing:.5px}
-#login .fld input::placeholder{color:#5F7772;font-weight:500;letter-spacing:0}
-#login .btn{width:100%;margin-top:8px}
-#login .note{color:#6F8781;font-size:11.5px;text-align:center;margin-top:18px;line-height:1.7}
-#login .note b{color:#9FB2AC}
+#login .wrap,#signup .wrap,#verify .wrap{position:relative;width:100%;max-width:380px;margin:0 auto}
+#login .lg,#signup .lg,#verify .lg{height:46px;display:block;margin:0 auto 26px}
+#login h1,#signup h1,#verify h1{color:#fff;font-size:24px;font-weight:800;margin:0 0 6px;text-align:center}
+#login p.s,#signup p.s,#verify p.s{color:#9FB2AC;font-size:13.5px;text-align:center;margin:0 0 26px;font-weight:500}
+#login .fld,#signup .fld,#verify .fld{background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:14px;padding:4px 14px;margin-bottom:12px;display:flex;align-items:center;gap:10px;transition:border-color .15s,background .15s}
+#login .fld:focus-within,#signup .fld:focus-within,#verify .fld:focus-within{border-color:var(--yellow);background:rgba(255,255,255,.1)}
+#login .fld span,#signup .fld span,#verify .fld span{color:#8FA6A0;font-size:13px;font-weight:700;flex:none}
+#login .fld input,#signup .fld input,#verify .fld input,#signup .fld textarea{flex:1;background:none;border:0;outline:none;color:#fff;padding:14px 0;font-size:16px;font-weight:700;letter-spacing:.5px}
+#login .fld input::placeholder,#signup .fld input::placeholder,#signup .fld textarea::placeholder{color:#5F7772;font-weight:500;letter-spacing:0}
+#login .btn,#signup .btn,#verify .btn{width:100%;margin-top:8px}
+#login .note,#signup .note,#verify .note{color:#6F8781;font-size:11.5px;text-align:center;margin-top:18px;line-height:1.7}
+#login .note b,#signup .note b,#verify .note b{color:#9FB2AC}
 
 /* ---------- buttons / atoms ---------- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--grad);color:#fff;font-weight:800;font-size:15px;
@@ -235,10 +235,45 @@ nav.tabs button.on .ind{width:16px;height:3px;border-radius:2px;background:var(-
     <h1>اطلب أسرع</h1>
     <p class="s">من محلات المحلة الكبرى لحد باب البيت</p>
     <div class="fld"><span>+20</span><input id="liPhone" inputmode="numeric" autocomplete="tel" placeholder="رقم الموبايل" maxlength="11"></div>
-    <div class="fld hide" id="liNameWrap"><span>الاسم</span><input id="liName" placeholder="اسمك إيه؟" autocomplete="name"></div>
+    <div class="fld"><span>🔒</span><input id="liPass" type="password" placeholder="كلمة السر" autocomplete="current-password"></div>
     <button class="btn" id="liBtn">دخول</button>
+    <button class="btn ghost hide" id="liBio" style="width:100%;margin-top:10px;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14);color:#fff">🔒 دخول بالبصمة</button>
     <div class="err" id="liErr" style="color:#FF8A7A;font-size:13px;font-weight:700;margin-top:12px;min-height:18px;text-align:center"></div>
-    <p class="note">أول مرة تدخل، بنسألك اسمك بس.<br>مفيش كلمة سر — <b>الدخول برقم الموبايل</b>.</p>
+    <p class="note">لسه معندكش حساب؟ <b id="toSignup" style="color:var(--yellow);cursor:pointer">سجّل من هنا</b></p>
+  </div>
+</div>
+
+<!-- ================= SIGN UP ================= -->
+<div id="signup" class="hide">
+  <div class="wrap" style="padding-top:8px">
+    <button class="back" id="sgBack" style="width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;margin-bottom:14px">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:19px;height:19px"><path d="M9 6l6 6-6 6"/></svg>
+    </button>
+    <h1 style="text-align:right">حساب جديد</h1>
+    <p class="s" style="text-align:right;margin-bottom:18px">دقيقتين وتقدر تطلب من أي محل</p>
+    <div class="fld"><span>الاسم</span><input id="sgName" placeholder="الاسم رباعي — مثال: باسم رضا حلمي عطية" autocomplete="name"></div>
+    <div class="fld"><span>+20</span><input id="sgPhone" inputmode="numeric" placeholder="رقم الموبايل" maxlength="11" autocomplete="tel"></div>
+    <div class="fld"><span>+20</span><input id="sgPhone2" inputmode="numeric" placeholder="رقم تاني (اختياري)" maxlength="11"></div>
+    <div class="fld" style="align-items:flex-start"><span style="padding-top:15px">العنوان</span><textarea id="sgAddr" placeholder="الشارع، رقم العمارة، الدور، الشقة، وأي علامة" style="min-height:64px;padding:14px 0;background:none;border:0;outline:none;color:#fff;font-weight:700;resize:none;width:100%"></textarea></div>
+    <div class="fld"><span>🔒</span><input id="sgPass" type="password" placeholder="كلمة السر" autocomplete="new-password"></div>
+    <div id="pwRules" style="display:grid;gap:6px;margin:2px 2px 6px;font-size:12px;font-weight:700;color:#7E948E"></div>
+    <button class="btn" id="sgBtn">إنشاء الحساب</button>
+    <div class="err" id="sgErr" style="color:#FF8A7A;font-size:13px;font-weight:700;margin-top:12px;min-height:18px;text-align:center"></div>
+    <p class="note">هيبعتلك كود تحقق على الموبايل لتأكيد الرقم.</p>
+  </div>
+</div>
+
+<!-- ================= VERIFY CODE ================= -->
+<div id="verify" class="hide">
+  <div class="wrap">
+    <img class="lg" src="../brand/speedforce-logo-white.svg" alt="Speed Force" style="height:36px;margin-bottom:18px">
+    <h1>كود التحقق</h1>
+    <p class="s" id="vfSub">بعتنالك كود ٦ أرقام على موبايلك</p>
+    <div class="fld"><span>#</span><input id="vfCode" inputmode="numeric" placeholder="______" maxlength="6" style="letter-spacing:10px;text-align:center;font-size:22px"></div>
+    <button class="btn" id="vfBtn">تأكيد الرقم</button>
+    <div class="err" id="vfErr" style="color:#FF8A7A;font-size:13px;font-weight:700;margin-top:12px;min-height:18px;text-align:center"></div>
+    <p class="note" id="vfTimer">الكود صالح ٥ دقايق</p>
+    <p class="note"><b id="vfBack" style="color:var(--yellow);cursor:pointer">تعديل البيانات</b></p>
   </div>
 </div>
 
@@ -282,10 +317,12 @@ nav.tabs button.on .ind{width:16px;height:3px;border-radius:2px;background:var(-
         <div style="font-size:13px;color:var(--muted);font-weight:700;margin-top:3px" id="acPhone">—</div>
       </div>
       <div class="card">
+        <div class="line"><div class="nm">رقم تاني<small id="acPhone2">—</small></div></div>
+        <div class="line"><div class="nm">العنوان<small id="acAddr">—</small></div></div>
         <div class="line"><div class="nm">عدد طلباتي</div><div class="val" id="acOrders">0</div></div>
         <div class="line"><div class="nm">الدفع</div><div class="val">عند الاستلام</div></div>
-        <div class="line"><div class="nm">المنطقة</div><div class="val">المحلة الكبرى</div></div>
       </div>
+      <button class="btn ghost" id="bioBtn" style="width:100%;margin-bottom:10px">تفعيل الدخول بالبصمة</button>
       <button class="btn ghost" id="btnOut" style="width:100%">تسجيل الخروج</button>
       <p style="text-align:center;color:#A8A39A;font-size:11px;font-weight:700;margin:18px 0 0">Speed Force · تطبيق العميل <span id="ver"></span></p>
     </section>
@@ -439,56 +476,252 @@ function toast(m){
 /* ---------- الحالة ---------- */
 const S = {me:null, shops:[], cart:null, shop:null, tab:'home', q:'', cat:'all', orders:[], openOrder:null, poll:null, loading:false};
 
-function saveMe(){ try{ localStorage.setItem('sfd_cust', JSON.stringify(S.me)); }catch(e){} }
-function loadMe(){ try{ return JSON.parse(localStorage.getItem('sfd_cust') || 'null'); }catch(e){ return null; } }
+function saveSess(){ try{ localStorage.setItem('sfd_cust_sess', JSON.stringify({token:S.token, customer:S.me})); }catch(e){} }
+function loadSess(){ try{ return JSON.parse(localStorage.getItem('sfd_cust_sess') || 'null'); }catch(e){ return null; } }
+function clearSess(){ try{ localStorage.removeItem('sfd_cust_sess'); localStorage.removeItem('sfd_cust_cred'); }catch(e){} }
 function saveCart(){ try{ localStorage.setItem('sfd_cart', JSON.stringify(S.cart)); }catch(e){} }
 function loadCart(){ try{ return JSON.parse(localStorage.getItem('sfd_cart') || 'null'); }catch(e){ return null; } }
 
-/* ---------- الدخول ---------- */
-const liPhone = $('#liPhone'), liName = $('#liName'), liErr = $('#liErr'), liBtn = $('#liBtn');
-liPhone.addEventListener('input', function(){
-  liPhone.value = liPhone.value.replace(/[^\d]/g, '').slice(0, 11);
-});
+/* ---------- شاشات الدخول ---------- */
+function showScreen(id){
+  ['login','signup','verify'].forEach(function(k){
+    var el = document.getElementById(k);
+    if(el) el.classList.toggle('hide', k !== id);
+  });
+  window.scrollTo(0,0);
+}
+const liPhone = $('#liPhone'), liPass = $('#liPass'), liErr = $('#liErr'), liBtn = $('#liBtn');
+liPhone.addEventListener('input', function(){ liPhone.value = liPhone.value.replace(/[^\d]/g,'').slice(0,11); });
+
 async function doLogin(){
   const ph = (liPhone.value || '').trim();
-  const nm = (liName.value || '').trim();
+  const pw = (liPass.value || '');
   liErr.textContent = '';
-  if(!/^01\d{9}$/.test(ph)){ liErr.textContent = 'اكتب رقم موبايل صح: 11 رقم يبدأ بـ 01'; return; }
+  if(!/^01\d{9}$/.test(ph)){ liErr.textContent = 'اكتب رقم موبايل صح: ١١ رقم يبدأ بـ ٠١'; return; }
+  if(!pw){ liErr.textContent = 'اكتب كلمة السر'; return; }
   liBtn.disabled = true; liBtn.innerHTML = '<span class="spin"></span> لحظة…';
   try{
-    const r = await rpc('customer_login', {p_phone: ph, p_name: nm || null});
-    S.me = {phone: r.phone, name: r.name || ''};
-    saveMe(); startApp();
+    const r = await rpc('customer_login', {p_phone: ph, p_pass: pw});
+    S.token = r.token; S.me = r.customer; saveSess();
+    liPass.value = '';
+    startApp();
   }catch(e){
-    if(String(e.code) === 'NEEDNAME' || /NEEDNAME/.test(String(e.message))){
-      $('#liNameWrap').classList.remove('hide');
-      liErr.textContent = 'أول مرة تدخل — اكتب اسمك فوق وبعدين اضغط دخول.';
-      liName.focus();
-    } else {
-      liErr.textContent = errText(e);
-    }
+    const c = String(e.code || '');
+    if(c === 'LOCKED') liErr.textContent = 'الحساب مقفول ١٥ دقيقة بعد ٥ محاولات غلط.';
+    else if(c === 'BADLOGIN') liErr.textContent = 'الرقم أو كلمة السر غلط.';
+    else if(c === 'UNVERIFIED') liErr.textContent = 'الرقم ده لسه مش متأكد — سجّل من جديد.';
+    else liErr.textContent = errText(e);
   }finally{
     liBtn.disabled = false; liBtn.textContent = 'دخول';
   }
 }
 liBtn.addEventListener('click', doLogin);
-[liPhone, liName].forEach(function(el){ el.addEventListener('keydown', function(e){ if(e.key === 'Enter') doLogin(); }); });
+[liPhone, liPass].forEach(function(el){ el.addEventListener('keydown', function(e){ if(e.key === 'Enter') doLogin(); }); });
+
+/* ---------- تسجيل جديد ---------- */
+const sgName = $('#sgName'), sgPhone = $('#sgPhone'), sgPhone2 = $('#sgPhone2'),
+      sgAddr = $('#sgAddr'), sgPass = $('#sgPass'), sgErr = $('#sgErr'), sgBtn = $('#sgBtn');
+[sgPhone, sgPhone2].forEach(function(el){
+  el.addEventListener('input', function(){ el.value = el.value.replace(/[^\d]/g,'').slice(0,11); });
+});
+const PW_RULES = [
+  {k:'len', t:'٨ حروف على الأقل', f:function(s){ return s.length >= 8; }},
+  {k:'up',  t:'حرف كبير (A-Z)', f:function(s){ return /[A-Z]/.test(s); }},
+  {k:'low', t:'حرف صغير (a-z)', f:function(s){ return /[a-z]/.test(s); }},
+  {k:'num', t:'رقم (0-9)', f:function(s){ return /[0-9]/.test(s); }},
+  {k:'sym', t:'رمز زي @ # $ %', f:function(s){ return /[^A-Za-z0-9]/.test(s); }},
+  {k:'en',  t:'حروف إنجليزي بس', f:function(s){ return s.length > 0 && !/[^ -~]/.test(s); }}
+];
+function pwMissing(s){
+  return PW_RULES.filter(function(r){ return !r.f(s); }).map(function(r){ return r.t; });
+}
+function renderPwRules(){
+  const s = sgPass.value || '';
+  $('#pwRules').innerHTML = PW_RULES.map(function(r){
+    const ok = r.f(s);
+    return '<div style="display:flex;align-items:center;gap:7px;color:' + (ok ? '#7FE8BE' : '#7E948E') + '">'
+      + '<span style="width:15px;height:15px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;'
+      + 'background:' + (ok ? 'rgba(127,232,190,.18)' : 'rgba(255,255,255,.08)') + ';font-size:10px">' + (ok ? '✓' : '•') + '</span>'
+      + r.t + '</div>';
+  }).join('');
+}
+sgPass.addEventListener('input', renderPwRules);
+renderPwRules();
+
+let PENDING = null;
+function sgCollect(){
+  return {
+    name: (sgName.value || '').trim(),
+    phone: (sgPhone.value || '').trim(),
+    phone2: (sgPhone2.value || '').trim(),
+    address: (sgAddr.value || '').trim(),
+    password: sgPass.value || ''
+  };
+}
+async function sgStart(){
+  const p = sgCollect();
+  sgErr.textContent = '';
+  if(p.name.split(/\s+/).filter(Boolean).length < 4){ sgErr.textContent = 'الاسم لازم يكون رباعي (٤ كلمات).'; return; }
+  if(!/^01\d{9}$/.test(p.phone)){ sgErr.textContent = 'رقم الموبايل لازم ١١ رقم يبدأ بـ ٠١.'; return; }
+  if(p.phone2 && !/^01\d{9}$/.test(p.phone2)){ sgErr.textContent = 'الرقم التاني مش صح — سيب الخانة فاضية أو اكتب ١١ رقم.'; return; }
+  if(p.address.length < 10){ sgErr.textContent = 'اكتب عنوان مفصل: الشارع ورقم العمارة والدور.'; return; }
+  const miss = pwMissing(p.password);
+  if(miss.length){ sgErr.textContent = 'كلمة السر ناقصها: ' + miss.join(' + '); return; }
+  sgBtn.disabled = true; sgBtn.innerHTML = '<span class="spin"></span> بنجهّز الكود…';
+  try{
+    const r = await rpc('customer_signup_start', {p: p});
+    PENDING = {p: p, otpId: r.otpId, expiresAt: Date.now() + (r.expiresInSec || 300) * 1000};
+    $('#vfSub').textContent = 'بعتنالك كود ٦ أرقام على ' + p.phone;
+    $('#vfCode').value = ''; $('#vfErr').textContent = '';
+    showScreen('verify');
+    startTimer();
+    setTimeout(function(){ $('#vfCode').focus(); }, 250);
+  }catch(e){
+    const c = String(e.code || '');
+    if(c === 'EXISTS') sgErr.textContent = 'الرقم ده متسجل قبل كده — ادخل بكلمة السر.';
+    else if(c === 'TOOSOON') sgErr.textContent = 'استنى دقيقة قبل ما تطلب كود جديد.';
+    else if(c === 'TOOMANY') sgErr.textContent = 'طلبت كود كتير — استنى ربع ساعة.';
+    else sgErr.textContent = errText(e);
+  }finally{
+    sgBtn.disabled = false; sgBtn.textContent = 'إنشاء الحساب';
+  }
+}
+sgBtn.addEventListener('click', sgStart);
+$('#toSignup').addEventListener('click', function(){ sgErr.textContent=''; showScreen('signup'); });
+$('#sgBack').addEventListener('click', function(){ showScreen('login'); });
+$('#vfBack').addEventListener('click', function(){ showScreen('signup'); });
+
+/* ---------- كود التحقق ---------- */
+let TIMER = null;
+function startTimer(){
+  clearInterval(TIMER);
+  const tick = function(){
+    if(!PENDING){ clearInterval(TIMER); return; }
+    const left = Math.max(0, Math.floor((PENDING.expiresAt - Date.now()) / 1000));
+    const m = Math.floor(left / 60), s = left % 60;
+    $('#vfTimer').textContent = left > 0
+      ? 'الكود صالح ' + arNum(m) + ':' + arNum((s < 10 ? '0' : '') + s) + ' — لو خلص اطلب كود جديد'
+      : 'الكود انتهت صلاحيته — ارجع واطلب كود جديد';
+    if(left <= 0) clearInterval(TIMER);
+  };
+  tick(); TIMER = setInterval(tick, 1000);
+}
+const vfCode = $('#vfCode'), vfErr = $('#vfErr'), vfBtn = $('#vfBtn');
+vfCode.addEventListener('input', function(){ vfCode.value = vfCode.value.replace(/[^\d]/g,'').slice(0,6); });
+async function vfVerify(){
+  if(!PENDING){ showScreen('signup'); return; }
+  vfErr.textContent = '';
+  const code = (vfCode.value || '').trim();
+  if(code.length !== 6){ vfErr.textContent = 'اكتب الـ٦ أرقام كلهم.'; return; }
+  vfBtn.disabled = true; vfBtn.innerHTML = '<span class="spin"></span> بنأكد…';
+  try{
+    const p = Object.assign({}, PENDING.p, {code: code});
+    const r = await rpc('customer_signup_verify', {p: p});
+    S.token = r.token; S.me = r.customer; saveSess();
+    PENDING = null; clearInterval(TIMER);
+    sgPass.value = ''; renderPwRules();
+    toast('تم إنشاء الحساب ✓');
+    startApp();
+  }catch(e){
+    const c = String(e.code || '');
+    if(c === 'EXPIRED') vfErr.textContent = 'الكود انتهت صلاحيته — ارجع واطلب كود جديد.';
+    else if(c === 'BADCODE') vfErr.textContent = 'الكود غلط' + (e.details ? ' — فاضل ' + arNum(e.details) + ' محاولات' : '') + '.';
+    else if(c === 'TOOMANYTRIES') vfErr.textContent = 'محاولات كتير غلط — اطلب كود جديد.';
+    else if(c === 'NOCODE') vfErr.textContent = 'مفيش كود شغّال — اطلب كود جديد.';
+    else vfErr.textContent = errText(e);
+  }finally{
+    vfBtn.disabled = false; vfBtn.textContent = 'تأكيد الرقم';
+  }
+}
+vfBtn.addEventListener('click', vfVerify);
+vfCode.addEventListener('keydown', function(e){ if(e.key === 'Enter') vfVerify(); });
+
+/* ---------- البصمة (قفل سريع على الجهاز) ---------- */
+function b64(buf){ let s=''; const b=new Uint8Array(buf); for(let i=0;i<b.length;i++) s+=String.fromCharCode(b[i]); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
+function unb64(str){ str=str.replace(/-/g,'+').replace(/_/g,'/'); const p=str.padEnd(Math.ceil(str.length/4)*4,'='); const bin=atob(p); const a=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) a[i]=bin.charCodeAt(i); return a; }
+function credStored(){ try{ return JSON.parse(localStorage.getItem('sfd_cust_cred') || 'null'); }catch(e){ return null; } }
+async function bioAvailable(){
+  try{
+    if(!window.PublicKeyCredential) return false;
+    return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+  }catch(e){ return false; }
+}
+async function enableBio(){
+  if(!S.me) return;
+  if(!(await bioAvailable())){ toast('الجهاز ده مش بيدعم البصمة'); return; }
+  try{
+    const cred = await navigator.credentials.create({publicKey:{
+      challenge: crypto.getRandomValues(new Uint8Array(32)),
+      rp:{ name:'Speed Force', id: location.hostname },
+      user:{ id: crypto.getRandomValues(new Uint8Array(16)), name: S.me.phone, displayName: S.me.name || S.me.phone },
+      pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
+      authenticatorSelection:{ authenticatorAttachment:'platform', userVerification:'required', residentKey:'preferred' },
+      timeout:60000, attestation:'none'
+    }});
+    if(!cred) return;
+    localStorage.setItem('sfd_cust_cred', JSON.stringify({ id: b64(cred.rawId), phone: S.me.phone }));
+    renderAccount(); toast('البصمة اتفعّلت على الجهاز ده ✓');
+  }catch(e){ toast('مش اتقفلت — جرّب تاني'); }
+}
+function disableBio(){
+  try{ localStorage.removeItem('sfd_cust_cred'); }catch(e){}
+  renderAccount(); toast('البصمة اتلغت');
+}
+async function bioLogin(){
+  const c = credStored(); const sess = loadSess();
+  if(!c || !sess || !sess.token){ showScreen('login'); return; }
+  liErr.textContent = '';
+  try{
+    const res = await navigator.credentials.get({publicKey:{
+      challenge: crypto.getRandomValues(new Uint8Array(32)),
+      allowCredentials:[{ type:'public-key', id: unb64(c.id) }],
+      userVerification:'required', timeout:60000
+    }});
+    if(!res) return;
+    S.token = sess.token;
+    try{
+      S.me = await rpc('customer_me', {p_token:S.token});
+      startApp();
+    }catch(e){ clearSess(); showScreen('login'); liErr.textContent = 'الجلسة انتهت — ادخل بكلمة السر.'; }
+  }catch(e){ liErr.textContent = 'البصمة مااتقبلتش — ادخل بكلمة السر.'; }
+}
+$('#liBio').addEventListener('click', bioLogin);
 
 /* ---------- تشغيل ---------- */
 function startApp(){
-  $('#login').classList.add('hide');
+  showScreen('none');
+  document.getElementById('login').classList.add('hide');
+  document.getElementById('signup').classList.add('hide');
+  document.getElementById('verify').classList.add('hide');
   $('#app').classList.remove('hide');
-  $('#whoName').textContent = (S.me.name || '').split(' ')[0] || 'يا فندم';
-  $('#acName').textContent = S.me.name || '—';
-  $('#acPhone').textContent = S.me.phone || '—';
-  $('#avLetter').textContent = (S.me.name || 'S').trim().charAt(0);
+  const nm = S.me.name || S.me.nameShort || '';
+  $('#whoName').textContent = nm.split(' ')[0] || 'يا فندم';
+  renderAccount();
   $('#ver').textContent = 'v' + BUILD;
   loadShops(); loadOrders();
 }
-$('#btnOut').addEventListener('click', function(){
+function renderAccount(){
+  const nm = (S.me && (S.me.name || S.me.nameShort)) || '';
+  $('#acName').textContent = nm || '—';
+  $('#acPhone').textContent = (S.me && S.me.phone) || '—';
+  $('#avLetter').textContent = nm.trim().charAt(0) || 'S';
+  $('#acPhone2').textContent = (S.me && S.me.phone2) || 'مش مضاف';
+  $('#acAddr').textContent = (S.me && S.me.address) || '—';
+  const bio = !!credStored();
+  const b = $('#bioBtn');
+  if(b){ b.textContent = bio ? 'إلغاء البصمة' : 'تفعيل الدخول بالبصمة'; b.dataset.on = bio ? '1' : ''; }
+}
+async function logout(){
   if(!confirm('تسجيل الخروج؟')) return;
-  S.me = null; try{ localStorage.removeItem('sfd_cust'); }catch(e){}
+  const t = S.token;
+  S.token = null; S.me = null; clearSess();
+  try{ if(t) await rpc('customer_logout', {p_token:t}); }catch(e){}
   location.reload();
+}
+
+$('#btnOut').addEventListener('click', logout);
+$('#bioBtn').addEventListener('click', function(){
+  if(credStored()) disableBio(); else enableBio();
 });
 
 /* ---------- المحلات ---------- */
@@ -728,7 +961,7 @@ async function placeOrder(){
     const o = await rpc('customer_place_order', {p:{
       phone: ph, name: nm, shopId: S.cart.shopId, address: addr, notes: notes, items: items
     }});
-    S.me.name = nm; saveMe();
+    if(S.me){ S.me.name = nm; saveSess(); }
     S.cart = null; saveCart();
     closeSheet('checkSheet');
     syncCartBar();
@@ -814,14 +1047,14 @@ function orderLines(o){
 async function cancelOrder(o){
   if(!confirm('إلغاء الطلب رقم ' + o.code + '؟')) return;
   try{
-    const r = await rpc('customer_cancel_order', {p_phone: S.me.phone, p_order: o.id});
+    const r = await rpc('customer_cancel_order', {p_token: S.token, p_order: o.id});
     renderTrack(r); loadOrders(); toast('تم إلغاء الطلب');
   }catch(e){ toast(errText(e)); }
 }
 $('#trackClose').addEventListener('click', function(){ closeSheet('trackSheet'); });
 function pollOrder(){
   if(!S.openOrder || !$('#trackSheet').classList.contains('open')) return;
-  rpc('customer_orders', {p_phone: S.me.phone}).then(function(list){
+  rpc('customer_orders', {p_token: S.token}).then(function(list){
     const o = (list || []).filter(function(x){ return x.id === S.openOrder.id; })[0];
     if(o && o.status !== S.openOrder.status){ renderTrack(o); loadOrders(); }
   }).catch(function(){});
@@ -833,7 +1066,7 @@ async function loadOrders(){
   const box = $('#ordersList');
   if(!S.orders.length) box.innerHTML = '<div class="skel" style="height:96px"></div>';
   try{
-    S.orders = await rpc('customer_orders', {p_phone: S.me.phone}) || [];
+    S.orders = await rpc('customer_orders', {p_token: S.token}) || [];
   }catch(e){ S.orders = []; }
   renderOrders();
 }
@@ -882,14 +1115,20 @@ document.querySelectorAll('nav.tabs button').forEach(function(b){
 (function init(){
   S.cart = loadCart();
   if(S.cart && S.cart.shopId) syncCartBar();
-  const me = loadMe();
-  if(me && me.phone){
-    S.me = me;
-    rpc('customer_login', {p_phone: me.phone}).then(function(r){
-      S.me = {phone: r.phone, name: r.name || me.name || ''}; saveMe(); startApp();
-    }).catch(function(){ startApp(); });
+  const sess = loadSess();
+  const cred = credStored();
+  bioAvailable().then(function(ok){
+    if(ok && cred && sess && sess.token) $('#liBio').classList.remove('hide');
+  });
+  if(sess && sess.token){
+    S.token = sess.token; S.me = sess.customer || null;
+    rpc('customer_me', {p_token: S.token}).then(function(me){
+      S.me = me; saveSess(); startApp();
+    }).catch(function(){
+      S.token = null; S.me = null; clearSess(); showScreen('login');
+    });
   } else {
-    $('#login').classList.remove('hide');
+    showScreen('login');
   }
 })();
 </script>
