@@ -66,6 +66,30 @@ header .live.off i{background:var(--bad);animation:none}
 .hint2{font-size:11px;color:#9A9A9A;line-height:1.8;margin-top:6px}
 #itemSheet{position:fixed;inset:0;background:rgba(10,10,10,.45);display:none;z-index:120;padding:14px;overflow-y:auto}
 #itemSheet.on{display:block}
+
+/* ---------- فاتورة للطباعة ---------- */
+#invoice{display:none}
+.inv{width:100%;max-width:320px;margin:0 auto;color:#000;font-family:'Cairo',Tahoma,Arial,sans-serif}
+.inv .nm{font-size:19px;font-weight:800;text-align:center;line-height:1.5}
+.inv .ttl{font-size:13px;font-weight:700;text-align:center;color:#333;margin-top:2px}
+.inv .hr{border-top:1px dashed #000;margin:10px 0}
+.inv .meta{display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;line-height:1.9}
+.inv table{width:100%;border-collapse:collapse;font-size:12.5px}
+.inv th{font-size:11.5px;font-weight:800;text-align:right;border-bottom:1px solid #000;padding:5px 0}
+.inv td{padding:5px 0;border-bottom:1px dotted #bbb;vertical-align:top}
+.inv td.n{text-align:center;width:26px}
+.inv td.q{text-align:center;width:34px}
+.inv td.p{text-align:left;width:70px;white-space:nowrap}
+.inv .sum{margin-top:9px;font-size:13px}
+.inv .sum div{display:flex;justify-content:space-between;padding:3px 0}
+.inv .sum .gt{border-top:1px solid #000;margin-top:4px;padding-top:6px;font-size:15.5px;font-weight:800}
+.inv .ft{margin-top:14px;text-align:center;font-size:10.5px;color:#444;line-height:1.9}
+@media print{
+  @page{size:auto;margin:8mm}
+  html,body{background:#fff !important;height:auto !important;overflow:visible !important}
+  body>*{display:none !important}
+  #invoice{display:block !important}
+}
 html,body{overscroll-behavior-y:contain}
 #ptr{position:fixed;top:calc(66px + env(safe-area-inset-top));left:50%;margin-left:-19px;width:38px;height:38px;border-radius:50%;background:#fff;border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.14);display:flex;align-items:center;justify-content:center;color:#444;z-index:60;opacity:0;transform:translateY(-46px);transition:opacity .15s, transform .12s;pointer-events:none}
 #ptr.spin svg{animation:ptrspin .8s linear infinite}
@@ -134,6 +158,7 @@ header .new{background:var(--ink);color:#fff;padding:8px 12px;border-radius:11px
 </style>
 </head>
 <body>
+<div id="invoice" dir="rtl"></div>
 
 <div id="login">
   <div class="box">
@@ -283,7 +308,7 @@ async function rpc(fn, args){
 }
 
 /* ---------- تخزين الجلسة ---------- */
-const SHOP_BUILD = '2026-12-11.7';
+const SHOP_BUILD = '2026-12-11.8';
 const K_USER = 'tamara_shop_user', K_TOKEN = 'tamara_shop_token';
 function keepOn(){ const el = document.getElementById('keep'); return el ? !!el.checked : (localStorage.getItem('tamara_shop_keep') !== '0'); }
 function store(k, v){
@@ -485,7 +510,7 @@ function card(o){
     + '<div class="money"><span>الطلب <b>' + money(o.amount) + '</b> ج.م</span><span>التوصيل <b>' + money(o.fee) + '</b> ج.م</span><span>الإجمالي <b>' + money(total) + '</b> ج.م</span></div>'
     + (o.status === 'held' ? '<div style="margin-top:8px;font-size:11.5px;font-weight:700;color:#A15C00">الطلب محفوظ عند الإدارة لحد ما توافق على نزوله للمناديب.</div>' : '')
     + (b === 'done' ? '' : '<div><span class="prep' + (p.ok ? ' ok' : '') + '">' + esc(p.t) + '</span></div>')
-    + '<div class="acts">' + readyBtn
+    + '<div class="acts">' + '<button class="btn ghost" data-print="' + esc(o.id) + '" style="display:inline-flex;align-items:center;gap:6px">' + printIcon(15) + ' فاتورة</button>' + readyBtn
     + (o.phone ? '<a class="btn ghost" href="tel:' + esc(o.phone) + '">اتصال بالعميل</a>' : '')
     + (o.phone ? '<a class="btn ghost" href="' + esc(waLink(o.phone, 'مرحبًا، بخصوص طلبك رقم ' + (o.code || '') + ' من ' + ((S.shop && S.shop.name) || ''))) + '" target="_blank" rel="noopener" style="color:#128C4A;border-color:#BFE8D2;display:inline-flex;align-items:center;gap:6px">' + waIcon(15) + ' واتساب العميل</a>' : '')
     + (o.driverPhone ? '<a class="btn ghost" href="' + esc(waLink(o.driverPhone, 'مرحبًا، بخصوص طلب رقم ' + (o.code || '') + ' من ' + ((S.shop && S.shop.name) || ''))) + '" target="_blank" rel="noopener" style="color:#128C4A;border-color:#BFE8D2;display:inline-flex;align-items:center;gap:6px">' + waIcon(15) + ' واتساب المندوب</a>' : '')
@@ -500,6 +525,55 @@ function itemsHtml(o){
     const q = Number(i.qty) || 1, pr = Number(i.price) || 0;
     return '<div style="display:flex;justify-content:space-between;gap:8px"><span>' + arNum(q) + '× ' + esc(i.name || '') + '</span><span>' + money(q * pr) + ' ج.م</span></div>';
   }).join('') + '</div>';
+}
+
+/* ---------- طباعة فاتورة ---------- */
+function printIcon(sz){
+  return '<svg viewBox="0 0 24 24" width="' + (sz||15) + '" height="' + (sz||15) + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>';
+}
+function invoiceHtml(o){
+  const shopName = (S.shop && S.shop.name) || 'المطعم';
+  const dt = o.createdAt ? new Date(o.createdAt) : new Date();
+  const dateStr = dt.toLocaleDateString('ar-EG', {day:'2-digit', month:'2-digit', year:'numeric'});
+  const timeStr = dt.toLocaleTimeString('ar-EG', {hour:'2-digit', minute:'2-digit'});
+  const amount = Number(o.amount) || 0, fee = Number(o.fee) || 0, total = amount + fee;
+  const arr = o.items || [];
+  let rows = '';
+  arr.forEach(function(it, idx){
+    const q = Number(it.qty) || 1, pr = Number(it.price) || 0;
+    rows += '<tr><td class="n">' + arNum(idx + 1) + '</td><td>' + esc(it.name || '') + '</td>'
+      + '<td class="q">' + arNum(q) + '</td><td class="p">' + money(pr) + '</td><td class="p">' + money(q * pr) + '</td></tr>';
+  });
+  if(!rows){
+    rows = '<tr><td class="n">' + arNum(1) + '</td><td>قيمة الطلب</td><td class="q">' + arNum(1) + '</td>'
+      + '<td class="p">' + money(amount) + '</td><td class="p">' + money(amount) + '</td></tr>';
+  }
+  return '<div class="inv">'
+    + '<div class="nm">' + esc(shopName) + '</div>'
+    + '<div class="ttl">فاتورة طلب</div>'
+    + '<div class="hr"></div>'
+    + '<div class="meta"><span>رقم الطلب: #' + esc(o.code || '') + '</span><span>' + esc(timeStr) + '</span></div>'
+    + '<div class="meta"><span>التاريخ: ' + esc(dateStr) + '</span><span>' + (o.customer ? 'العميل: ' + esc(o.customer) : '') + '</span></div>'
+    + (o.address ? '<div class="meta" style="font-weight:600;font-size:11.5px"><span>العنوان: ' + esc(o.address) + '</span></div>' : '')
+    + '<div class="hr"></div>'
+    + '<table><thead><tr><th style="width:26px">#</th><th>الصنف</th><th style="width:34px;text-align:center">الكمية</th><th style="width:70px;text-align:left">السعر</th><th style="width:70px;text-align:left">الإجمالي</th></tr></thead>'
+    + '<tbody>' + rows + '</tbody></table>'
+    + '<div class="sum">'
+    + '<div><span>قيمة الطلب</span><span>' + money(amount) + ' ج.م</span></div>'
+    + '<div><span>التوصيل</span><span>' + money(fee) + ' ج.م</span></div>'
+    + '<div class="gt"><span>الإجمالي</span><span>' + money(total) + ' ج.م</span></div>'
+    + '</div>'
+    + '<div class="ft">شكراً لتعاملكم معنا<br>TAMARA</div>'
+    + '</div>';
+}
+function printInvoice(o){
+  if(!o){ alert('الطلب غير موجود'); return; }
+  const box = document.getElementById('invoice');
+  box.innerHTML = invoiceHtml(o);
+  let done = false;
+  const after = function(){ if(done) return; done = true; box.innerHTML = ''; };
+  window.addEventListener('afterprint', after, {once:true});
+  setTimeout(function(){ try{ window.print(); }catch(e){ alert('تعذر فتح نافذة الطباعة على هذا الجهاز'); } after(); }, 60);
 }
 
 /* ---------- سحب لتحت = تحديث ---------- */
@@ -737,6 +811,13 @@ document.addEventListener('click', async function(e){
     S.filter = f.dataset.f;
     document.querySelectorAll('[data-f]').forEach(function(b){ b.classList.toggle('on', b.dataset.f === S.filter); });
     render();
+    return;
+  }
+  const pr = e.target.closest('[data-print]');
+  if(pr){
+    const oid = pr.dataset.print;
+    const o = (S.orders || []).filter(function(x){ return x.id === oid; })[0];
+    printInvoice(o);
     return;
   }
   const cn = e.target.closest('[data-cancel]');
