@@ -70,6 +70,7 @@ header .live.off i{background:var(--bad);animation:none}
 /* ---------- فاتورة للطباعة ---------- */
 #invoice{display:none}
 .inv{width:100%;max-width:320px;margin:0 auto;color:#000;font-family:'Cairo',Tahoma,Arial,sans-serif}
+.inv bdi{unicode-bidi:isolate}
 .inv .nm{font-size:19px;font-weight:800;text-align:center;line-height:1.5}
 .inv .ttl{font-size:13px;font-weight:700;text-align:center;color:#333;margin-top:2px}
 .inv .hr{border-top:1px dashed #000;margin:10px 0}
@@ -308,7 +309,7 @@ async function rpc(fn, args){
 }
 
 /* ---------- تخزين الجلسة ---------- */
-const SHOP_BUILD = '2026-12-11.8';
+const SHOP_BUILD = '2026-12-11.9';
 const K_USER = 'tamara_shop_user', K_TOKEN = 'tamara_shop_token';
 function keepOn(){ const el = document.getElementById('keep'); return el ? !!el.checked : (localStorage.getItem('tamara_shop_keep') !== '0'); }
 function store(k, v){
@@ -534,34 +535,36 @@ function printIcon(sz){
 function invoiceHtml(o){
   const shopName = (S.shop && S.shop.name) || 'المطعم';
   const dt = o.createdAt ? new Date(o.createdAt) : new Date();
-  const dateStr = dt.toLocaleDateString('ar-EG', {day:'2-digit', month:'2-digit', year:'numeric'});
-  const timeStr = dt.toLocaleTimeString('ar-EG', {hour:'2-digit', minute:'2-digit'});
+  const pad = function(n){ return (n < 10 ? '0' : '') + n; };
+  const dateStr = '<bdi dir="ltr">' + arNum(pad(dt.getDate()) + '/' + pad(dt.getMonth() + 1) + '/' + dt.getFullYear()) + '</bdi>';
+  const h24 = dt.getHours(), h12 = (h24 % 12) || 12;
+  const timeStr = '<bdi dir="ltr">' + arNum(pad(h12) + ':' + pad(dt.getMinutes())) + '</bdi> ' + (h24 < 12 ? 'ص' : 'م');
   const amount = Number(o.amount) || 0, fee = Number(o.fee) || 0, total = amount + fee;
   const arr = o.items || [];
   let rows = '';
   arr.forEach(function(it, idx){
     const q = Number(it.qty) || 1, pr = Number(it.price) || 0;
     rows += '<tr><td class="n">' + arNum(idx + 1) + '</td><td>' + esc(it.name || '') + '</td>'
-      + '<td class="q">' + arNum(q) + '</td><td class="p">' + money(pr) + '</td><td class="p">' + money(q * pr) + '</td></tr>';
+      + '<td class="q">' + arNum(q) + '</td><td class="p"><bdi dir="ltr">' + money(pr) + '</bdi></td><td class="p"><bdi dir="ltr">' + money(q * pr) + '</bdi></td></tr>';
   });
   if(!rows){
     rows = '<tr><td class="n">' + arNum(1) + '</td><td>قيمة الطلب</td><td class="q">' + arNum(1) + '</td>'
-      + '<td class="p">' + money(amount) + '</td><td class="p">' + money(amount) + '</td></tr>';
+      + '<td class="p"><bdi dir="ltr">' + money(amount) + '</bdi></td><td class="p"><bdi dir="ltr">' + money(amount) + '</bdi></td></tr>';
   }
   return '<div class="inv">'
     + '<div class="nm">' + esc(shopName) + '</div>'
     + '<div class="ttl">فاتورة طلب</div>'
     + '<div class="hr"></div>'
-    + '<div class="meta"><span>رقم الطلب: #' + esc(o.code || '') + '</span><span>' + esc(timeStr) + '</span></div>'
-    + '<div class="meta"><span>التاريخ: ' + esc(dateStr) + '</span><span>' + (o.customer ? 'العميل: ' + esc(o.customer) : '') + '</span></div>'
+    + '<div class="meta"><span>رقم الطلب: <bdi dir="ltr">#' + esc(o.code || '') + '</bdi></span><span>' + timeStr + '</span></div>'
+    + '<div class="meta"><span>التاريخ: ' + dateStr + '</span><span>' + (o.customer ? 'العميل: ' + esc(o.customer) : '') + '</span></div>'
     + (o.address ? '<div class="meta" style="font-weight:600;font-size:11.5px"><span>العنوان: ' + esc(o.address) + '</span></div>' : '')
     + '<div class="hr"></div>'
     + '<table><thead><tr><th style="width:26px">#</th><th>الصنف</th><th style="width:34px;text-align:center">الكمية</th><th style="width:70px;text-align:left">السعر</th><th style="width:70px;text-align:left">الإجمالي</th></tr></thead>'
     + '<tbody>' + rows + '</tbody></table>'
     + '<div class="sum">'
-    + '<div><span>قيمة الطلب</span><span>' + money(amount) + ' ج.م</span></div>'
-    + '<div><span>التوصيل</span><span>' + money(fee) + ' ج.م</span></div>'
-    + '<div class="gt"><span>الإجمالي</span><span>' + money(total) + ' ج.م</span></div>'
+    + '<div><span>قيمة الطلب</span><span><bdi dir="ltr">' + money(amount) + '</bdi> ج.م</span></div>'
+    + '<div><span>التوصيل</span><span><bdi dir="ltr">' + money(fee) + '</bdi> ج.م</span></div>'
+    + '<div class="gt"><span>الإجمالي</span><span><bdi dir="ltr">' + money(total) + '</bdi> ج.م</span></div>'
     + '</div>'
     + '<div class="ft">شكراً لتعاملكم معنا<br>TAMARA</div>'
     + '</div>';
