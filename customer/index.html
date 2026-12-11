@@ -236,6 +236,7 @@ nav.tabs button.on .ind{width:16px;height:3px;border-radius:2px;background:var(-
 </style>
 </head>
 <body data-app="customer">
+<button id="langBtn" onclick="setLang(isEN()?'ar':'en')" style="position:fixed;top:10px;inset-inline-end:10px;z-index:99999;background:rgba(9,22,19,.55);color:#fff;border:1.5px solid rgba(255,255,255,.25);border-radius:999px;padding:7px 14px;font-family:inherit;font-weight:800;font-size:12.5px;cursor:pointer;backdrop-filter:blur(6px)">English</button>
 
 <!-- ================= LOGIN ================= -->
 <div id="login">
@@ -468,8 +469,8 @@ const BUILD = '2026-12-11.01';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const arNum = v => String(v).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[+d]);
-const money = n => arNum((Number(n) || 0).toLocaleString('en-US', {maximumFractionDigits:2})) + ' ج.م';
+const arNum = v => { const t = String(v); return isEN() ? t : t.replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[+d]); };
+const money = n => arNum((Number(n) || 0).toLocaleString('en-US', {maximumFractionDigits:2})) + (isEN() ? ' EGP' : ' ج.م');
 
 const ST = {new:'قيد الانتظار', held:'بانتظار موافقة الإدارة', accepted:'قيد التجهيز', picked:'جاري التوصيل', delivered:'تم التسليم', rejected:'مرفوض'};
 const ST_PILL = {new:'warn', held:'info', accepted:'info', picked:'info', delivered:'ok', rejected:'bad'};
@@ -528,6 +529,312 @@ function toast(m){
 }
 
 /* ---------- الحالة ---------- */
+/* ================= اللغة: عربي / إنجليزي ================= */
+const LANG_KEY = 'sfd_cust_lang';
+function lang(){ try{ return localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'ar'; }catch(e){ return 'ar'; } }
+function isEN(){ return lang() === 'en'; }
+function L(ar, en){ return isEN() ? en : ar; }
+const CUST_EN = {
+"المبلغ محسوب عندنا ومش بيتعدّل. بعد التحويل اكتب رقم العملية تحت، والأوردر هيستنى تأكيد الدفع.":"The amount is set by us and can't be changed. After the transfer, enter the transaction reference below; the order waits for payment confirmation.",
+"هنطلب إذن الموقع من المتصفح. لو ضغطت «السماح» المندوب هيشوف مكانك بالظبط ويوصل أسرع.":"We'll ask the browser for your location. If you tap Allow, the courier sees exactly where you are and arrives faster.",
+"مش عرفنا نجيب موقعك. لو رفضت الإذن، اكتب العنوان بالتفصيل وهنوصلك عادي.":"We couldn't get your location. If you declined, just write the address in detail and we'll still deliver.",
+"المتصفح مش بيدعم تحديد الموقع — اكتب العنوان بالتفصيل وهنوصلك.":"This browser doesn't support location — write the address in detail and we'll deliver.",
+"استلمنا بياناتك، وهيتراجع طلبك ويتفعّل حسابك في أقرب وقت.":"We received your details. Your request will be reviewed and your account activated shortly.",
+"الشارع، رقم العمارة، الدور، الشقة، وأي علامة تسهّل الوصول":"Street, building number, floor, flat, and any landmark",
+"طريقة الدفع دي لسه مش مفعّلة — اختار كاش عند الاستلام.":"This payment method isn't active yet — choose cash on delivery.",
+"حدد موقعك على الخريطة (اختياري — بيسهّل وصول المندوب)":"Pin your location (optional — helps the courier find you)",
+"الرقم التاني مش صح — سيب الخانة فاضية أو اكتب ١١ رقم.":"Second number is invalid — leave it empty or enter 11 digits.",
+"اكتب العنوان بالتفصيل — الشارع ورقم العمارة والدور.":"Write the address in detail — street, building number and floor.",
+"الدفع عند الاستلام — بتدفع للمندوب لما يوصلك.":"Cash on delivery — you pay the courier when it arrives.",
+"رقم الموبايل مش صح — اكتب 11 رقم يبدأ بـ 01.":"Invalid mobile number — enter 11 digits starting with 01.",
+"اكتب عنوان مفصل: الشارع ورقم العمارة والدور.":"Write a detailed address: street, building number and floor.",
+"الموقع بيتحدّث كل ٨ ثواني من موبايل المندوب.":"Location updates every 8 seconds from the courier's phone.",
+"هيبعتلك كود تحقق على الموبايل لتأكيد الرقم.":"We'll send a verification code to your mobile.",
+"مثال: 0123456789 أو رقم العملية من المحفظة":"e.g. 0123456789 or the wallet transaction reference",
+"الكود انتهت صلاحيته — ارجع واطلب كود جديد.":"The code expired — go back and request a new one.",
+"مش ممكن تلغي الطلب بعد ما المندوب استلمه.":"You can't cancel after the courier picks it up.",
+"المحفظة دي مش مفعّلة — اختار طريقة تانية.":"This wallet isn't active — choose another method.",
+"الرقم ده متسجل قبل كده — ادخل بكلمة السر.":"This number is already registered — sign in with your password.",
+"الحساب مقفول ١٥ دقيقة بعد ٥ محاولات غلط.":"Account locked for 15 minutes after 5 wrong attempts.",
+"الاسم رباعي — مثال: باسم رضا حلمي عطية":"Full four-part name — e.g. Bassem Reda Helmy Attia",
+"هتتفعّل قريبًا — لسه بنربط بوابة الدفع":"Coming soon — we're still connecting the payment gateway",
+"اكتب رقم موبايل صح: ١١ رقم يبدأ بـ ٠١":"Enter a valid mobile: 11 digits starting with 01",
+"الرقم ده لسه مش متأكد — سجّل من جديد.":"This number isn't verified yet — sign up again.",
+"فيه صنف خلص من المحل — حدّث القائمة.":"An item just sold out — refresh the menu.",
+"رقم الموبايل لازم ١١ رقم يبدأ بـ ٠١.":"Mobile must be 11 digits starting with 01.",
+"رقم الموبايل لازم 11 رقم يبدأ بـ 01.":"Mobile must be 11 digits starting with 01.",
+"اكتب رقم عملية التحويل بعد ما تحوّل.":"Enter the transfer reference after you transfer.",
+"مثلاً: بدون بصل، أو اتصل قبل الوصول":"e.g. no onions, or call before arriving",
+"المحل مقفول دلوقتي — جرّب محل تاني.":"This shop is closed — try another one.",
+"الحد الأدنى للطلب من المحل ده أكبر.":"This shop's minimum order is higher.",
+"البصمة مااتقبلتش — ادخل بكلمة السر.":"Fingerprint didn't work — sign in with your password.",
+"استنى دقيقة قبل ما تطلب كود جديد.":"Wait a minute before requesting a new code.",
+"محاولات كتير غلط — اطلب كود جديد.":"Too many wrong attempts — request a new code.",
+"الاسم لازم يكون رباعي (٤ كلمات).":"Name must be four parts (4 words).",
+"بعتنالك كود ٦ أرقام على موبايلك":"We sent a 6-digit code to your mobile",
+"طلبت كود كتير — استنى ربع ساعة.":"Too many code requests — wait 15 minutes.",
+"مفيش كود شغّال — اطلب كود جديد.":"No active code — request a new one.",
+"الجلسة انتهت — ادخل بكلمة السر.":"Session ended — sign in with your password.",
+"قريبًا — لسه الأرقام متسجّلتش":"Coming soon — no numbers added yet",
+"المندوب لسه مابدأش يبعت موقعه":"The courier hasn't started sharing location",
+"دقيقتين وتقدر تطلب من أي محل":"Two minutes and you can order from any shop",
+"البصمة اتفعّلت على الجهاز ده":"Fingerprint enabled on this device",
+"اختار محل من الرئيسية وابدأ.":"Pick a shop from Home to start.",
+"المندوب هيشوفه على الخريطة.":"The courier will see it on the map.",
+"ادخل بالموبايل وكلمة السر.":"Sign in with your mobile and password.",
+"إكرامية للمندوب (اختياري)":"Courier tip (optional)",
+"العنوان مطلوب عشان نوصلك.":"Address is required so we can deliver.",
+"الجهاز ده مش بيدعم البصمة":"This device doesn't support fingerprint",
+"اتأكد من النت وجرّب تاني.":"Check your connection and try again.",
+"مفيش محلات مفتوحة دلوقتي.":"No shops open right now.",
+"تواصل مع الإدارة للمزيد.":"Contact management for more.",
+"الطريقة دي لسه مش مفعّلة":"This method isn't active yet",
+"ملاحظات للمحل (اختياري)":"Notes for the shop (optional)",
+"اكتب رقم عملية التحويل.":"Enter the transfer reference.",
+"الرقم أو كلمة السر غلط.":"Wrong number or password.",
+"بتدفع للمندوب لما يوصلك":"Pay the courier on arrival",
+"بانتظار موافقة الإدارة":"Waiting for management approval",
+"بعنالك كود ٦ أرقام على":"We sent a 6-digit code to",
+"تمت الموافقة على حسابك":"Your account was approved",
+"المحل لسه مضافش أصناف.":"This shop hasn't added items yet.",
+"بنحدّث الحالة لوحدنا…":"Updating status automatically…",
+"إحنا بنوصلك لحد الباب":"We deliver to your door",
+"اكتب إيميل صح — مثال:":"Enter a valid email — e.g.",
+"اكتب الـ٦ أرقام كلهم.":"Enter all 6 digits.",
+"مش اتقفلت — جرّب تاني":"Didn't close — try again",
+"مش قادر أجيب المحلات.":"Couldn't load the shops.",
+"دوّر على محل أو صنف…":"Search a shop or item…",
+"تفعيل الدخول بالبصمة":"Enable fingerprint sign-in",
+"مفيش نت — جرّب تاني.":"No connection — try again.",
+"حصل خطأ — جرّب تاني.":"Something went wrong — try again.",
+"لو خلص اطلب كود جديد":"If it expired, request a new code",
+"مفيش نتايج للبحث ده.":"No results for this search.",
+"تم إرسال الطلب للمحل":"Order sent to the shop",
+"بانتظار تأكيد الدفع":"Waiting for payment confirmation",
+"الحساب اتفعّل. اضغط":"Account activated. Tap",
+"جرّب تاني بعد شوية.":"Try again in a moment.",
+"المندوب استلم الطلب":"Courier picked up the order",
+"المندوب على الخريطة":"Courier on the map",
+"رقم تاني (اختياري)":"Second number (optional)",
+"الكود صالح ٥ دقايق":"Code valid for 5 minutes",
+"طلبك تحت المراجعة":"Your request is under review",
+"رقم عملية التحويل":"Transfer reference",
+"إرسال الطلب للمحل":"Send order to the shop",
+"سجّل دخولك الأول.":"Sign in first.",
+"كلمة السر ناقصها:":"Password is missing:",
+"انسخ الرقم بإيدك:":"Copy the number manually:",
+"المحل بيجهّز طلبك":"The shop is preparing your order",
+"لسه معندكش حساب؟":"Don't have an account yet?",
+"عندي حساب — دخول":"I have an account — sign in",
+"العنوان بالتفصيل":"Full address",
+"فيزا / ماستركارد":"Visa / Mastercard",
+"كاش عند الاستلام":"Cash on delivery",
+"اكتب اسمك الأول.":"Enter your name first.",
+"٨ حروف على الأقل":"At least 8 characters",
+"آخر تحديث للموقع":"Last location update",
+"محفظة إلكترونية":"e-Wallet",
+"الطلب مش موجود.":"Order not found.",
+"حروف إنجليزي بس":"English letters only",
+"تم إنشاء الحساب":"Account created",
+"محافظ إلكترونية":"e-Wallets",
+"المسافة الباقية":"Distance left",
+"إكرامية للمندوب":"Courier tip",
+"لسه معملتش طلب.":"No orders yet.",
+"تعديل البيانات":"Edit details",
+"بيانات التوصيل":"Delivery details",
+"اكتب كلمة السر":"Enter your password",
+"تم إلغاء الطلب":"Order cancelled",
+"تم تحديد موقعك":"Location set",
+"مفيش أسرع منه":"Nothing is faster",
+"بنجهّز الكود…":"Preparing the code…",
+"تسجيل الخروج؟":"Sign out?",
+"التجهيز حوالي":"Prep about",
+"عند الاستلام)":"on delivery)",
+"رقم الموبايل":"Mobile number",
+"دخول بالبصمة":"Fingerprint sign-in",
+"إنشاء الحساب":"Create account",
+"عند الاستلام":"on delivery",
+"تسجيل الخروج":"Sign out",
+"تطبيق العميل":"Customer app",
+"متابعة الطلب":"Track order",
+"قيد الانتظار":"Pending",
+"جاري التوصيل":"Out for delivery",
+"الطلب اترفض.":"Order rejected.",
+"البصمة اتلغت":"Fingerprint removed",
+"إلغاء البصمة":"Remove fingerprint",
+"بنبعت للمحل…":"Sending to the shop…",
+"حوّل بالظبط:":"Transfer exactly:",
+"تفاصيل الطلب":"Order details",
+"سجّل من هنا":"Sign up here",
+"تأكيد الرقم":"Verify number",
+"تأكيد الطلب":"Confirm order",
+"طريقة الدفع":"Payment method",
+"قيد التجهيز":"Preparing",
+"الدفع اتأكد":"Payment confirmed",
+"الدفع مرفوض":"Payment rejected",
+"السلة فاضية":"Cart is empty",
+"الطلب اتلغى":"Order cancelled",
+"إلغاء الطلب":"Cancel order",
+"كود التحقق":"Verification code",
+"عدد طلباتي":"Orders count",
+"قيمة الطلب":"Order value",
+"تم التسليم":"Delivered",
+"حرف كبير (":"Uppercase (",
+"حرف صغير (":"Lowercase (",
+"الكود صالح":"Code valid",
+"اكتب اسمك.":"Enter your name.",
+"كلمة السر":"Password",
+"حساب جديد":"New account",
+"رقم (0-9)":"Digit (0-9)",
+"الكود غلط":"Wrong code",
+"الموبايل:":"Mobile:",
+"رقم تاني:":"Second number:",
+"تحويل على":"Transfer to",
+"رقم تاني":"Second number",
+"الرئيسية":"Home",
+"الإجمالي":"Total",
+"الموبايل":"Mobile",
+"الإيميل:":"Email:",
+"العنوان:":"Address:",
+"تم النسخ":"Copied",
+"الإيميل":"Email",
+"العنوان":"Address",
+"المحلات":"Shops",
+"التوصيل":"Delivery",
+"كافيهات":"Cafés",
+"محاولات":"attempts",
+"مش مضاف":"not set",
+"أقل طلب":"Min order",
+"جاهز في":"Ready in",
+"الأصناف":"Items",
+"طلب رقم":"Order no.",
+"المندوب":"Courier",
+"بنحمّل…":"Loading…",
+"ملاحظات":"Notes",
+"طلباتي":"My orders",
+"صيدلية":"Pharmacy",
+"حلواني":"Bakery",
+"رمز زي":"symbol like",
+"بنأكد…":"Confirming…",
+"الاسم:":"Name:",
+"محوّل)":"transferred)",
+"متابعة":"Track",
+"الاسم":"Name",
+"السلة":"Cart",
+"أهلاً":"Hi",
+"الدفع":"Payment",
+"حسابي":"Account",
+"مرفوض":"Rejected",
+"مطاعم":"Restaurants",
+"بقالة":"Groceries",
+"محلات":"Shops",
+"لحظة…":"One moment…",
+"توصيل":"Delivery",
+"مقفول":"Closed",
+"باسم:":"Name:",
+"طلب +":"+ Order",
+"حوالي":"About",
+"دقيقة":"min",
+"اتصال":"Call",
+"دخول":"Sign in",
+"رجوع":"Back",
+"اسمك":"Your name",
+"بدون":"None",
+"مبلغ":"Amount",
+"فاضل":"left",
+"الكل":"All",
+"الآن":"now",
+"ساعة":"hr",
+"صنف":"item",
+"محل":"shop",
+"نسخ":"Copy",
+"منذ":"ago",
+"طلب":"order"
+};
+const CUST_FRAG = [
+  ["إلغاء الطلب رقم ", "Cancel order "],
+  ["طلب رقم ", "Order no. "],
+  ["التجهيز حوالي ", "Prep about "],
+  ["حوالي ", "About "],
+  ["أقل طلب ", "Min order "],
+  ["جاهز في ", "Ready in "],
+  ["تحويل على ", "Transfer to "],
+  [" ج.م", " EGP"],
+  [" دقيقة", " min"],
+  [" د", " min"],
+  [" ساعة", " hr"],
+  [" كم", " km"]
+];
+function tr(s){
+  if(s === null || s === undefined) return s;
+  const str = String(s), t = str.trim();
+  if(!t) return str;
+  if(CUST_EN[t] !== undefined) return str.replace(t, CUST_EN[t]);
+  let out = str;
+  CUST_FRAG.forEach(function(p){ if(out.indexOf(p[0]) >= 0) out = out.split(p[0]).join(p[1]); });
+  return out;
+}
+function toLatinDigits(s){ return String(s).replace(/[٠-٩]/g, function(d){ return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); }).replace(/٫/g, '.').replace(/٬/g, ','); }
+function translateDom(){
+  if(!isEN()) return;
+  const skip = {SCRIPT:1, STYLE:1, TEXTAREA:1};
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const nodes = []; let n;
+  while(n = walker.nextNode()){
+    const p = n.parentNode;
+    if(p && skip[p.tagName]) continue;
+    if(p && p.id === 'langBtn') continue;
+    const v = n.nodeValue;
+    if(!v) continue;
+    if(/[\u0600-\u06FF]/.test(v) || /[٠-٩]/.test(v)) nodes.push(n);
+  }
+  nodes.forEach(function(nd){
+    const raw = nd.nodeValue;
+    if(!raw || !raw.trim()) return;
+    const out = toLatinDigits(tr(raw));
+    if(out !== raw) nd.nodeValue = out;
+  });
+  document.querySelectorAll('[placeholder],[title],[aria-label]').forEach(function(el){
+    ['placeholder','title','aria-label'].forEach(function(a){
+      const v = (el.getAttribute(a) || '');
+      if(!v) return;
+      const t = v.trim();
+      if(CUST_EN[t] !== undefined) el.setAttribute(a, CUST_EN[t]);
+      else if(/[\u0600-\u06FF]/.test(v)) el.setAttribute(a, toLatinDigits(tr(v)));
+    });
+  });
+}
+function applyLang(){
+  const en = isEN();
+  document.documentElement.setAttribute('dir', en ? 'ltr' : 'rtl');
+  document.documentElement.setAttribute('lang', en ? 'en' : 'ar');
+  document.title = en ? 'Speed Force · Customer app' : 'Speed Force · تطبيق العميل';
+  const b = document.getElementById('langBtn');
+  if(b){ b.textContent = en ? 'عربي' : 'English'; b.setAttribute('title', en ? 'التبديل للعربية' : 'Switch to English'); }
+  if(en) translateDom();
+}
+function setLang(l){
+  try{ localStorage.setItem(LANG_KEY, l === 'en' ? 'en' : 'ar'); }catch(e){}
+  location.reload();
+}
+(function(){
+  const _a = window.alert, _c = window.confirm;
+  window.alert = function(m){ return _a(tr(m)); };
+  window.confirm = function(m){ return _c(tr(m)); };
+})();
+(function(){
+  try{
+    const obs = new MutationObserver(function(){
+      if(!isEN()) return;
+      if(obs._t) return;
+      obs._t = setTimeout(function(){ obs._t = null; translateDom(); }, 40);
+    });
+    const start = function(){ obs.observe(document.body, {childList:true, subtree:true}); };
+    if(document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+  }catch(e){}
+})();
+/* ================= نهاية الترجمة ================= */
+
 const S = {me:null, shops:[], cart:null, shop:null, tab:'home', q:'', cat:'all', orders:[], openOrder:null, poll:null, loading:false, geo:null};
 
 function saveSess(){ try{ localStorage.setItem('sfd_cust_sess', JSON.stringify({token:S.token, customer:S.me})); }catch(e){} }
@@ -862,7 +1169,7 @@ function renderShops(){
     const meta = [];
     if(s.area) meta.push(s.area);
     meta.push('توصيل ' + money(s.fee));
-    if(Number(s.minOrder) > 0) meta.push('أقل طلب ' + money(s.minOrder));
+    if(Number(s.minOrder) > 0) meta.push(L('أقل طلب ','Min order ') + money(s.minOrder));
     const closed = (s.open === false);
     return '<div class="shop' + (closed ? ' closed' : '') + '" data-shop="' + esc(s.id) + '">'
       + (closed ? '<span class="badge">مقفول</span>' : '')
@@ -892,7 +1199,7 @@ function openShop(id){
   const bits = [];
   if(s.area) bits.push(s.area);
   bits.push('توصيل ' + money(s.fee));
-  if(s.prepMins) bits.push('جاهز في ' + arNum(s.prepMins) + ' د');
+  if(s.prepMins) bits.push(L('جاهز في ','Ready in ') + arNum(s.prepMins) + L(' د',' min'));
   if(Number(s.minOrder) > 0) bits.push('أقل طلب ' + money(s.minOrder));
   $('#shopSub').textContent = bits.join(' · ');
   renderShopItems();
@@ -1086,7 +1393,7 @@ function payItem(kind, id, icon, title, sub, off){
 function renderPay(){
   const ws = S.wallets || [];
   let html = payItem('cash', '', '💵', 'كاش عند الاستلام', 'بتدفع للمندوب لما يوصلك', false);
-  ws.forEach(function(w){ html += payItem('wallet', w.id, '📱', w.label, 'تحويل على ' + w.number, false); });
+  ws.forEach(function(w){ html += payItem('wallet', w.id, '📱', w.label, L('تحويل على ','Transfer to ') + w.number, false); });
   html += payItem('card', '', '💳', 'فيزا / ماستركارد', 'هتتفعّل قريبًا — لسه بنربط بوابة الدفع', true);
   if(!ws.length) html += payItem('wallet', '', '📱', 'محافظ إلكترونية', 'قريبًا — لسه الأرقام متسجّلتش', true);
   $('#payMethods').innerHTML = html;
@@ -1218,12 +1525,12 @@ async function refreshTrack(first){
   if(nEl) nEl.textContent = t.driver ? (t.driver.name + (t.driver.vehicle ? ' · ' + t.driver.vehicle : '')) : '—';
   if(cEl){ if(t.driver && t.driver.phone){ cEl.href = 'tel:' + t.driver.phone; cEl.classList.remove('hide'); } else { cEl.classList.add('hide'); } }
   if(dEl) dEl.textContent = (t.distanceKm != null) ? (arNum(t.distanceKm) + ' كم') : '—';
-  if(eEl) eEl.textContent = (t.etaMin != null) ? ('حوالي ' + arNum(t.etaMin) + ' دقيقة') : '—';
+  if(eEl) eEl.textContent = (t.etaMin != null) ? (L('حوالي ','About ') + arNum(t.etaMin) + L(' دقيقة',' min')) : '—';
   if(aEl){
     if(t.ageSec == null) aEl.textContent = 'المندوب لسه مابدأش يبعت موقعه';
     else if(t.ageSec < 45) aEl.textContent = 'الآن';
-    else if(t.ageSec < 3600) aEl.textContent = 'منذ ' + arNum(Math.round(t.ageSec/60)) + ' دقيقة';
-    else aEl.textContent = 'منذ ' + arNum(Math.round(t.ageSec/3600)) + ' ساعة';
+    else if(t.ageSec < 3600) aEl.textContent = isEN() ? (arNum(Math.round(t.ageSec/60)) + ' min ago') : ('منذ ' + arNum(Math.round(t.ageSec/60)) + ' دقيقة');
+    else aEl.textContent = isEN() ? (arNum(Math.round(t.ageSec/3600)) + ' hr ago') : ('منذ ' + arNum(Math.round(t.ageSec/3600)) + ' ساعة');
   }
 }
 
@@ -1246,7 +1553,9 @@ function fmtTime(ts){
   const d = new Date(Number(ts));
   if(isNaN(d.getTime())) return '';
   const h = d.getHours(), m = d.getMinutes();
-  return arNum((h % 12 === 0 ? 12 : h % 12)) + ':' + arNum(m < 10 ? '0' + m : m) + (h < 12 ? ' ص' : ' م');
+  const h12 = (h % 12 === 0 ? 12 : h % 12), mm = (m < 10 ? '0' + m : String(m));
+  if(isEN()) return h12 + ':' + mm + (h < 12 ? ' AM' : ' PM');
+  return arNum(h12) + ':' + arNum(mm) + (h < 12 ? ' ص' : ' م');
 }
 function renderTrack(o){
   stopTrackMap();
@@ -1262,9 +1571,9 @@ function renderTrack(o){
     return;
   }
   body.innerHTML = '<div class="track">'
-    + '<div class="code">طلب رقم <b>' + esc(o.code) + '</b> · ' + fmtTime(o.createdAt) + '</div>'
+    + '<div class="code">' + L('طلب رقم ','Order no. ') + '<b>' + esc(o.code) + '</b> · ' + fmtTime(o.createdAt) + '</div>'
     + '<div class="st">' + esc(ST_DYN(o)) + '</div>'
-    + '<div class="sh">' + esc(o.shop) + (o.prepMins ? ' · التجهيز حوالي ' + arNum(o.prepMins) + ' دقيقة' : '') + '</div>'
+    + '<div class="sh">' + esc(o.shop) + (o.prepMins ? L(' · التجهيز حوالي ',' · prep about ') + arNum(o.prepMins) + L(' دقيقة',' min') : '') + '</div>'
     + '<div class="steps">' + steps.map(function(s, ix){
         const cls = s.d ? 'done' : (ix === curIdx ? 'now' : '');
         return '<div class="step ' + cls + '"><div class="dot">' + (s.d ? OK_ICON : '') + '</div>'
@@ -1301,7 +1610,7 @@ function orderLines(o){
     + '<div class="tot big"><span>الإجمالي' + (o.payment === 'wallet' ? ' (محوّل)' : ' (عند الاستلام)') + '</span><span>' + money(o.total) + '</span></div>';
 }
 async function cancelOrder(o){
-  if(!confirm('إلغاء الطلب رقم ' + o.code + '؟')) return;
+  if(!confirm(L('إلغاء الطلب رقم ','Cancel order ') + o.code + L('؟','?'))) return;
   try{
     const r = await rpc('customer_cancel_order', {p_token: S.token, p_order: o.id});
     renderTrack(r); loadOrders(); toast('تم إلغاء الطلب');
@@ -1387,6 +1696,7 @@ document.querySelectorAll('nav.tabs button').forEach(function(b){
 
 /* ---------- إقلاع ---------- */
 (function init(){
+  try{ applyLang(); }catch(e){}
   S.cart = loadCart();
   if(S.cart && S.cart.shopId) syncCartBar();
   const sess = loadSess();
