@@ -419,22 +419,11 @@ nav.tabs button.on .ind{width:16px;height:3px;border-radius:2px;background:var(-
         <input id="ckNotes" placeholder="مثلاً: بدون بصل، أو اتصل قبل الوصول">
       </div>
       <label style="display:block;font-size:12.5px;font-weight:800;margin:16px 2px 8px;color:#3B3A36">طريقة الدفع</label>
-      <div id="payMethods" style="display:grid;gap:8px">
-        <button type="button" class="pay on" data-pay="cash">
-          <span class="pi">💵</span>
-          <span class="pn">كاش عند الاستلام<small>بتدفع للمندوب لما يوصلك</small></span>
-          <span class="pc">✓</span>
-        </button>
-        <button type="button" class="pay off" data-pay="card">
-          <span class="pi">💳</span>
-          <span class="pn">فيزا / ماستركارد<small>هتتفعّل قريبًا — لسه بنربط بوابة الدفع</small></span>
-          <span class="pc">🔒</span>
-        </button>
-        <button type="button" class="pay off" data-pay="wallet">
-          <span class="pi">📱</span>
-          <span class="pn">محفظة إلكترونية<small>فودافون كاش · إنستاباي · وغيرها — قريبًا</small></span>
-          <span class="pc">🔒</span>
-        </button>
+      <div id="payMethods" style="display:grid;gap:8px"></div>
+      <div id="walletBox" class="hide" style="background:#FFF9E6;border:1.5px solid #F3E4AE;border-radius:14px;padding:12px 14px;margin-top:10px;font-size:13px;font-weight:700;color:#7A5B00;line-height:1.9"></div>
+      <div id="payRefWrap" class="hide" style="margin-top:10px">
+        <label style="display:block;font-size:12.5px;font-weight:800;margin:0 2px 6px;color:#3B3A36">رقم عملية التحويل</label>
+        <input id="payRef" placeholder="مثال: 0123456789 أو رقم العملية من المحفظة" style="width:100%;background:#fff;border:1.5px solid var(--line);border-radius:13px;padding:14px;outline:none;font-weight:600">
       </div>
       <div class="cod">💵 <div>الدفع عند الاستلام — بتدفع للمندوب لما يوصلك.</div></div>
       <div class="err" id="ckErr" style="color:#B42318;font-size:13px;font-weight:700;margin-top:12px;min-height:18px"></div>
@@ -473,13 +462,24 @@ const ST = {new:'قيد الانتظار', held:'بانتظار موافقة ا�
 const ST_PILL = {new:'warn', held:'info', accepted:'info', picked:'info', delivered:'ok', rejected:'bad'};
 const STORE_ICON = '<svg viewBox="0 0 24 24"><path d="M3 9.5 4.6 4h14.8L21 9.5"/><path d="M4.5 9.5V20h15V9.5"/><path d="M9.5 20v-5.5h5V20"/></svg>';
 const PAY_TXT = function(p){ return p === 'card' ? 'فيزا / ماستركارد' : (p === 'wallet' ? 'محفظة إلكترونية' : 'كاش عند الاستلام'); };
+const PAYST_TXT = function(o){
+  if(o.paymentStatus === 'pending') return 'بانتظار تأكيد الدفع';
+  if(o.paymentStatus === 'confirmed') return 'الدفع اتأكد';
+  if(o.paymentStatus === 'rejected') return 'الدفع مرفوض';
+  return '';
+};
+const ST_DYN = function(o){
+  if(o.paymentStatus === 'pending') return 'بانتظار تأكيد الدفع';
+  if(o.paymentStatus === 'rejected') return 'الدفع مرفوض';
+  return ST[o.status] || o.status;
+};
 const KIND = {restaurant:'مطاعم', cafe:'كافيهات', grocery:'بقالة', pharmacy:'صيدلية', bakery:'حلواني', other:'محلات'};
 const ERR_MSG = {
   NET:'مفيش نت — جرّب تاني.', BADPHONE:'رقم الموبايل مش صح — اكتب 11 رقم يبدأ بـ 01.',
   NEEDNAME:'اكتب اسمك الأول.', NOLOGIN:'سجّل دخولك الأول.',
   BADORDER:'العنوان مطلوب عشان نوصلك.', SHOPOFF:'المحل مقفول دلوقتي — جرّب محل تاني.',
   ITEMGONE:'فيه صنف خلص من المحل — حدّث القائمة.', MINORDER:'الحد الأدنى للطلب من المحل ده أكبر.',
-  BADTRANSITION:'مش ممكن تلغي الطلب بعد ما المندوب استلمه.', PAYNOTREADY:'طريقة الدفع دي لسه مش مفعّلة — اختار كاش عند الاستلام.', NOTFOUND:'الطلب مش موجود.'
+  BADTRANSITION:'مش ممكن تلغي الطلب بعد ما المندوب استلمه.', NEEDREF:'اكتب رقم عملية التحويل.', BADWALLET:'المحفظة دي مش مفعّلة — اختار طريقة تانية.', PAYNOTREADY:'طريقة الدفع دي لسه مش مفعّلة — اختار كاش عند الاستلام.', NOTFOUND:'الطلب مش موجود.'
 };
 function errText(e){
   const c = String((e && e.code) || ''), m = String((e && e.message) || e || '');
@@ -1020,6 +1020,9 @@ $('#ctGo').addEventListener('click', function(){
   $('#ckFee').textContent = money(t.fee);
   $('#ckTotal').textContent = money(t.total);
   openSheet('checkSheet');
+  S.pay = S.pay || 'cash'; S.payId = null;
+  renderPay();
+  rpc('public_wallets', {}).then(function(ws){ S.wallets = ws || []; renderPay(); }).catch(function(){});
   setTimeout(function(){ $('#ckAddr').focus(); }, 250);
 });
 $('#ckPhone').addEventListener('input', function(){ $('#ckPhone').value = $('#ckPhone').value.replace(/[^\d]/g, '').slice(0, 11); });
@@ -1036,6 +1039,7 @@ async function placeOrder(){
   if(nm.length < 2){ err.textContent = 'اكتب اسمك.'; return; }
   if(!/^01\d{9}$/.test(ph)){ err.textContent = 'رقم الموبايل لازم 11 رقم يبدأ بـ 01.'; return; }
   if(addr.length < 8){ err.textContent = 'اكتب العنوان بالتفصيل — الشارع ورقم العمارة والدور.'; return; }
+  if(S.pay === 'wallet' && !($('#payRef').value || '').trim()){ err.textContent = 'اكتب رقم عملية التحويل بعد ما تحوّل.'; return; }
   const btn = $('#ckGo');
   btn.disabled = true; btn.innerHTML = '<span class="spin"></span> بنبعت للمحل…';
   try{
@@ -1059,11 +1063,41 @@ async function placeOrder(){
     btn.disabled = false; btn.textContent = 'إرسال الطلب للمحل';
   }
 }
+function payItem(kind, id, icon, title, sub, off){
+  const on = (S.pay || 'cash') === kind && (S.payId || null) === (id || null);
+  return '<button type="button" class="pay' + (off ? ' off' : '') + (on ? ' on' : '') + '" data-pay="' + kind + '" data-pid="' + (id || '') + '">'
+    + '<span class="pi">' + icon + '</span>'
+    + '<span class="pn">' + title + '<small>' + sub + '</small></span>'
+    + '<span class="pc">' + (off ? '🔒' : (on ? '✓' : '')) + '</span></button>';
+}
+function renderPay(){
+  const ws = S.wallets || [];
+  let html = payItem('cash', '', '💵', 'كاش عند الاستلام', 'بتدفع للمندوب لما يوصلك', false);
+  ws.forEach(function(w){ html += payItem('wallet', w.id, '📱', w.label, 'تحويل على ' + w.number, false); });
+  html += payItem('card', '', '💳', 'فيزا / ماستركارد', 'هتتفعّل قريبًا — لسه بنربط بوابة الدفع', true);
+  if(!ws.length) html += payItem('wallet', '', '📱', 'محافظ إلكترونية', 'قريبًا — لسه الأرقام متسجّلتش', true);
+  $('#payMethods').innerHTML = html;
+  renderWalletBox();
+}
+function currentWallet(){
+  if((S.pay || 'cash') !== 'wallet' || !S.payId) return null;
+  return (S.wallets || []).filter(function(w){ return w.id === S.payId; })[0] || null;
+}
+function renderWalletBox(){
+  const w = currentWallet();
+  const box = $('#walletBox'), refW = $('#payRefWrap');
+  if(!w){ box.classList.add('hide'); refW.classList.add('hide'); return; }
+  box.classList.remove('hide'); refW.classList.remove('hide');
+  box.innerHTML = '<div>حوّل <b>' + money(cartTotals().total) + '</b> على:</div>'
+    + '<div style="font-size:16px;font-weight:900;letter-spacing:.5px" dir="ltr">' + esc(w.number) + '</div>'
+    + '<div>باسم: <b>' + esc(w.holder || '—') + '</b></div>'
+    + '<div style="margin-top:6px;font-size:11.5px">بعد التحويل اكتب رقم العملية تحت، والأوردر هيستنى تأكيد الدفع.</div>';
+}
 $('#payMethods').addEventListener('click', function(e){
   const b = e.target.closest('[data-pay]'); if(!b) return;
-  if(b.classList.contains('off')){ toast('الطريقة دي هتتفعّل بعد ربط بوابة الدفع'); return; }
-  document.querySelectorAll('#payMethods .pay').forEach(function(x){ x.classList.toggle('on', x === b); });
-  S.pay = b.dataset.pay;
+  if(b.classList.contains('off')){ toast('الطريقة دي لسه مش مفعّلة'); return; }
+  S.pay = b.dataset.pay; S.payId = b.dataset.pid || null;
+  renderPay();
 });
 $('#ckGo').addEventListener('click', placeOrder);
 
@@ -1104,7 +1138,7 @@ function renderTrack(o){
   }
   body.innerHTML = '<div class="track">'
     + '<div class="code">طلب رقم <b>' + esc(o.code) + '</b> · ' + fmtTime(o.createdAt) + '</div>'
-    + '<div class="st">' + esc(ST[st] || st) + '</div>'
+    + '<div class="st">' + esc(ST_DYN(o)) + '</div>'
     + '<div class="sh">' + esc(o.shop) + (o.prepMins ? ' · التجهيز حوالي ' + arNum(o.prepMins) + ' دقيقة' : '') + '</div>'
     + '<div class="steps">' + steps.map(function(s, ix){
         const cls = s.d ? 'done' : (ix === curIdx ? 'now' : '');
@@ -1115,7 +1149,7 @@ function renderTrack(o){
     + '<div class="card"><h3>التوصيل</h3>'
       + '<div class="line"><div class="nm">الاسم<small>' + esc(o.customer) + '</small></div></div>'
       + '<div class="line"><div class="nm">الموبايل<small>' + esc(o.phone) + '</small></div></div>'
-      + '<div class="line"><div class="nm">طريقة الدفع<small>' + PAY_TXT(o.payment) + '</small></div></div>'
+      + '<div class="line"><div class="nm">طريقة الدفع<small>' + PAY_TXT(o.payment) + (o.paymentRef ? ' · ' + esc(String(o.paymentRef).split(':').pop()) : '') + (PAYST_TXT(o) ? ' · ' + PAYST_TXT(o) : '') + '</small></div></div>'
       + '<div class="line"><div class="nm">العنوان<small>' + esc(o.address) + '</small></div></div>'
       + (o.notes ? '<div class="line"><div class="nm">ملاحظات<small>' + esc(o.notes) + '</small></div></div>' : '')
     + '</div>'
@@ -1170,7 +1204,7 @@ function renderOrders(){
   box.innerHTML = S.orders.map(function(o){
     const items = (o.items || []).map(function(i){ return arNum(i.qty) + '× ' + esc(i.name); }).join(' · ');
     return '<div class="ord" data-ord="' + esc(o.id) + '">'
-      + '<div class="h"><div class="cd">' + esc(o.code) + '</div><span class="pill ' + (ST_PILL[o.status] || '') + '">' + esc(ST[o.status] || o.status) + '</span><div class="sp"></div><div style="font-size:11px;color:#A8A39A;font-weight:700">' + fmtTime(o.createdAt) + '</div></div>'
+      + '<div class="h"><div class="cd">' + esc(o.code) + '</div><span class="pill ' + (o.paymentStatus === 'pending' ? 'warn' : (ST_PILL[o.status] || '')) + '">' + esc(ST_DYN(o)) + '</span><div class="sp"></div><div style="font-size:11px;color:#A8A39A;font-weight:700">' + fmtTime(o.createdAt) + '</div></div>'
       + '<div class="sh">' + esc(o.shop) + '</div>'
       + '<div class="it">' + items + '</div>'
       + '<div class="f"><div class="v">' + money(o.total) + '</div><div class="sp"></div><span style="font-size:11.5px;color:#A8A39A;font-weight:700">متابعة ›</span></div>'

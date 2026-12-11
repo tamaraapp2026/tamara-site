@@ -481,6 +481,18 @@ header .brandNarrow{display:none;flex:none}
         </div>
         <div id="custList"></div>
       </div>
+      <div class="panel" style="margin-top:14px">
+        <div class="ph"><h3>تحويلات بانتظار تأكيد الدفع</h3><div class="sp"></div>
+          <span class="hint">طلبات العميل اللي دفعوا بمحفظة — بتتأكد هنا قبل ما تنزل للمناديب.</span>
+        </div>
+        <div id="payList"></div>
+      </div>
+      <div class="panel" style="margin-top:14px">
+        <div class="ph"><h3>أرقام المحافظ</h3><div class="sp"></div>
+          <span class="hint">اللي بيظهر للعميل في شاشة الدفع. أي محفظة من غير رقم أو مقفولة مش هتظهر.</span>
+        </div>
+        <div id="walletList"></div>
+      </div>
     </div>
 
     <div id="pgShops" class="hide">
@@ -1138,6 +1150,7 @@ async function refresh(){
     if(S.page==='support'){ renderThreads(); if(S.chatDriver) refreshChat(); }
     if(S.page==='shifts'){ loadExtensions().then(renderExtensions); }
     if(S.page==='settings'){ loadAlertLog(); }
+    if(S.page==='cust'){ renderPendingPayments(); }
   }catch(e){
     const c = String((e&&e.code)||'');
     if(c === 'AUTH' || c === 'PGRST301' || c === 'BLOCKED' || c === 'DISABLED'){ alert(errText(e)); clearK(); location.reload(); return; }
@@ -1360,6 +1373,74 @@ function renderCustReqs(){
       + '</div>';
   }).join('');
 }
+/* ---------- تحويلات بانتظار التأكيد ---------- */
+function renderPendingPayments(){
+  const box = document.getElementById('payList'); if(!box) return;
+  const list = Object.values(S.orders || {}).filter(function(o){ return o && o.payment === 'wallet' && o.paymentStatus === 'pending'; });
+  if(!list.length){ box.innerHTML = '<div class="hint" style="padding:16px">مفيش تحويلات مستنية تأكيد.</div>'; return; }
+  box.innerHTML = list.map(function(o){
+    const ref = String(o.paymentRef || '').split(':');
+    const walletId = ref[0], txref = ref.slice(1).join(':');
+    return '<div style="border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 14px">'
+      + '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">'
+      + '<b>#' + esc(o.code) + '</b><span style="font-weight:800">' + esc(o.customer || '') + '</span>'
+      + '<span class="hint">' + esc(o.phone || '') + '</span>'
+      + '<b style="margin-inline-start:auto">' + Number(o.amount||0) + ' + ' + Number(o.fee||0) + ' = ' + (Number(o.amount||0)+Number(o.fee||0)) + ' ج.م</b></div>'
+      + '<div style="margin-top:8px;font-size:13px">المحفظة: <b>' + esc(walletId) + '</b> · رقم العملية: <b dir="ltr">' + esc(txref || '—') + '</b></div>'
+      + '<div class="hint" style="margin-top:4px">' + esc(o.address || '') + '</div>'
+      + '<div style="display:flex;gap:8px;margin-top:12px">'
+      + '<button class="btn sm" data-pay-ok="' + esc(o.id) + '">تأكيد التحويل ونزول الطلب</button>'
+      + '<button class="btn ghost sm" data-pay-no="' + esc(o.id) + '">رفض التحويل</button></div></div>';
+  }).join('');
+}
+async function decidePay(id, ok){
+  const note = ok ? null : (prompt('سبب الرفض (اختياري):') || null);
+  try{
+    await rpc('staff_confirm_payment', {p_token:S.token, p_order:id, p_ok:ok, p_note:note});
+    if(typeof toast === 'function') toast(ok ? 'تم تأكيد الدفع — الطلب نزل للمناديب' : 'تم رفض التحويل');
+    if(typeof refresh === 'function') refresh();
+    renderPendingPayments();
+  }catch(e){ alert(errText(e)); }
+}
+document.addEventListener('click', function(e){
+  const ok = e.target.closest('[data-pay-ok]'), no = e.target.closest('[data-pay-no]');
+  if(ok){ decidePay(ok.getAttribute('data-pay-ok'), true); return; }
+  if(no){ decidePay(no.getAttribute('data-pay-no'), false); return; }
+});
+
+/* ---------- أرقام المحافظ ---------- */
+async function loadWallets(){
+  try{ S.wallets = await rpc('staff_wallets', {p_token:S.token}) || []; }catch(e){ S.wallets = S.wallets || []; }
+  renderWallets();
+}
+function renderWallets(){
+  const box = document.getElementById('walletList'); if(!box) return;
+  const list = S.wallets || [];
+  box.innerHTML = list.map(function(w){
+    return '<div style="display:grid;grid-template-columns:120px 1fr 1fr 90px;gap:8px;align-items:center;padding:8px 14px" data-w="' + esc(w.id) + '">'
+      + '<b style="font-size:13px">' + esc(w.label) + '</b>'
+      + '<input class="wnum" dir="ltr" placeholder="الرقم / عنوان إنستاباي" value="' + esc(w.number || '') + '" style="padding:9px 11px;border:1.5px solid var(--line);border-radius:10px;font-size:13px">'
+      + '<input class="wholder" placeholder="اسم المستلم" value="' + esc(w.holder || '') + '" style="padding:9px 11px;border:1.5px solid var(--line);border-radius:10px;font-size:13px">'
+      + '<button class="btn sm ' + (w.active ? '' : 'ghost') + '" data-wsave="' + esc(w.id) + '">' + (w.active ? 'مفعّل ✓' : 'مقفول') + '</button>'
+      + '</div>';
+  }).join('') || '<div class="hint" style="padding:16px">لا توجد محافظ.</div>';
+}
+document.addEventListener('click', async function(e){
+  const b = e.target.closest('[data-wsave]'); if(!b) return;
+  const id = b.getAttribute('data-wsave');
+  const row = document.querySelector('[data-w="' + id + '"]');
+  if(!row) return;
+  const number = row.querySelector('.wnum').value.trim();
+  const holder = row.querySelector('.wholder').value.trim();
+  const w = (S.wallets || []).filter(function(x){ return x.id === id; })[0] || {};
+  const active = number ? !w.active : false;
+  try{
+    await rpc('staff_wallet_save', {p_token:S.token, p:{id:id, number:number, holder:holder, active:active}});
+    if(typeof toast === 'function') toast(active ? 'تم الحفظ — المحفظة ظاهرة للعملاء' : 'تم الحفظ — المحفظة مقفولة');
+    loadWallets();
+  }catch(err){ alert(errText(err)); }
+});
+
 async function decideCust(id, approve){
   const note = approve ? null : (prompt('سبب الرفض (اختياري):') || null);
   try{
@@ -1388,7 +1469,7 @@ function goPage(pg){
   if(pg==='support'){ renderThreads(); if(!S.chatDriver && (S.threads||[]).length) openThread(S.threads[0].driverId); }
   if(pg==='shifts'){ loadShifts().then(renderShifts); }
   if(pg==='req'){ loadExtensions().then(function(){ renderExtensions(); reqBadge(); }); }
-  if(pg==='cust'){ loadCustReqs(); }
+  if(pg==='cust'){ loadCustReqs(); loadWallets(); renderPendingPayments(); }
   if(pg==='shops'){ loadShops(); }
   if(pg==='ann'){ loadAnn(); }
   if(pg==='areas'){ initAreaMap(); renderAreas(); loadZone(); }
