@@ -46,6 +46,11 @@ header .live.off{color:var(--bad)}
 header .live.off i{background:var(--bad);animation:none}
 @keyframes pulse{50%{opacity:.3}}
 .out{font-size:11.5px;font-weight:700;border:1.5px solid var(--line);padding:7px 11px;border-radius:10px;background:#fff}
+.obar{position:sticky;top:calc(60px + env(safe-area-inset-top));z-index:49;display:flex;align-items:center;gap:10px;padding:9px 16px;background:#E7F7EE;color:#0E7A3D;border-bottom:1px solid #CFEEDC;font-size:12px;font-weight:800}
+.obar .t{flex:1;line-height:1.5}
+.obar button{border:0;border-radius:10px;padding:8px 12px;font:inherit;font-size:11.5px;font-weight:800;background:#0E7A3D;color:#fff;white-space:nowrap}
+.obar.closed{background:#FEECEB;color:#B42318;border-bottom-color:#F7CFCB}
+.obar.closed button{background:#B42318}
 .wrap{padding:14px 14px 28px;max-width:620px;margin:0 auto}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:13px}
 .stat{background:#fff;border:1px solid var(--line);border-radius:15px;padding:12px 13px}
@@ -134,6 +139,7 @@ header .new{background:var(--ink);color:#fff;padding:8px 12px;border-radius:11px
     <button class="new" id="newOrderBtn">+ طلب</button>
     <button class="out" id="logoutBtn">خروج</button>
   </header>
+  <div class="obar" id="openBar"><span class="t" id="openTxt">المطعم مفتوح — بيوصلك طلبات جديدة</span><button id="openBtn">إغلاق المطعم</button></div>
   <div class="wrap">
     <div id="todayBar" style="font-size:11.5px;color:#8A8A8A;font-weight:700;margin-bottom:10px;display:flex;gap:10px;flex-wrap:wrap">
       <span id="todayDate"></span><span id="todayTime"></span>
@@ -202,7 +208,8 @@ const ERR_MSG = {
   NOTFOUND: 'الطلب غير موجود — اعمل تحديث.',
   BADJSON: 'رد غير متوقع من السيرفر — حاول مرة أخرى.',
   BADORDER: 'اسم العميل والعنوان والمبلغ مطلوبين.',
-  BADTRANSITION: 'لا يمكن إلغاء الطلب بعد قبول المندوب له.'
+  BADTRANSITION: 'لا يمكن إلغاء الطلب بعد قبول المندوب له.',
+  SHOPCLOSED: 'المطعم مقفول — افتحه الأول عشان تقدر تبعت طلبات.'
 };
 function errText(e){
   const code = String((e && e.code) || '');
@@ -233,7 +240,7 @@ async function rpc(fn, args){
 }
 
 /* ---------- تخزين الجلسة ---------- */
-const SHOP_BUILD = '2026-12-11.2';
+const SHOP_BUILD = '2026-12-11.3';
 const K_USER = 'tamara_shop_user', K_TOKEN = 'tamara_shop_token';
 function keepOn(){ const el = document.getElementById('keep'); return el ? !!el.checked : (localStorage.getItem('tamara_shop_keep') !== '0'); }
 function store(k, v){
@@ -297,6 +304,32 @@ function start(){
   setInterval(clock, 1000);
   clock();
 }
+function renderOpen(){
+  const bar = document.getElementById('openBar');
+  if(!bar) return;
+  const open = !S.shop || S.shop.open !== false;
+  bar.classList.toggle('closed', !open);
+  document.getElementById('openTxt').textContent = open
+    ? 'المطعم مفتوح — بيوصلك طلبات جديدة'
+    : 'المطعم مقفول — مش بيوصلك طلبات جديدة';
+  document.getElementById('openBtn').textContent = open ? 'إغلاق المطعم' : 'فتح المطعم';
+}
+async function toggleOpen(){
+  const open = !S.shop || S.shop.open !== false;
+  const msg = open
+    ? 'تقفل المطعم دلوقتي؟ مش هتقدر تبعت طلبات جديدة لحد ما تفتحه تاني. الطلبات اللي ماشية هتكمّل عادي.'
+    : 'تفتح المطعم؟ هتقدر تستقبل وتبعت طلبات جديدة.';
+  if(!confirm(msg)) return;
+  const btn = document.getElementById('openBtn');
+  btn.disabled = true;
+  try{
+    const r = await rpc('shop_set_open', {p_token:S.token, p_open: !open});
+    S.shop.open = (r && r.open !== false);
+    renderOpen();
+    toast(S.shop.open ? 'المطعم اتفتح — بيوصلك طلبات' : 'المطعم اتقفل — مش بيوصلك طلبات جديدة');
+  }catch(err){ alert(errText(err)); }
+  finally{ btn.disabled = false; }
+}
 function clock(){
   const d = new Date();
   const dd = $('#todayDate'), tt = $('#todayTime');
@@ -309,7 +342,8 @@ async function refresh(){
   if(!S.token) return;
   try{
     const me = await rpc('shop_me', {p_token:S.token});
-    S.shop = {id: me.shopId, name: me.name, area: me.area, fee: me.fee, prepMins: me.prepMins};
+    S.shop = {id: me.shopId, name: me.name, area: me.area, fee: me.fee, prepMins: me.prepMins, open: me.open !== false};
+    renderOpen();
     $('#shopName').textContent = me.name || '—';
     const arr = await rpc('shop_orders', {p_token:S.token}) || [];
     S.orders = arr;
@@ -543,7 +577,11 @@ document.addEventListener('click', async function(e){
   }
 });
 $('#logoutBtn').addEventListener('click', function(){ clearK(); location.reload(); });
-$('#newOrderBtn').addEventListener('click', openNewOrder);
+$('#newOrderBtn').addEventListener('click', function(){
+  if(S.shop && S.shop.open === false){ alert('المطعم مقفول — افتحه الأول من الشريط اللي فوق عشان تقدر تبعت طلبات.'); return; }
+  openNewOrder();
+});
+$('#openBtn').addEventListener('click', toggleOpen);
 $('#sheetClose').addEventListener('click', closeSheet);
 $('#oAddItem').addEventListener('click', function(){ itemRowJs('', '', 1); });
 document.getElementById('oPick').addEventListener('change', function(e){
