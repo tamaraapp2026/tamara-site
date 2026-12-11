@@ -946,6 +946,11 @@ async function doLogin(){
     const r = await rpc('customer_login', {p_phone: ph, p_pass: pw});
     S.token = r.token; S.me = r.customer; saveSess();
     try{ localStorage.setItem(LASTPHONE, (r.customer && r.customer.phone) || ph); }catch(e){}
+    try{
+      const bc = credStored();
+      const nbx = SFDB();
+      if(nbx && bc && bc.phone && r.customer && bc.phone !== r.customer.phone){ nbx.call('disable').catch(function(){}); localStorage.removeItem('sfd_cust_cred'); }
+    }catch(e){}
     liPass.value = '';
     startApp();
   }catch(e){
@@ -1123,54 +1128,58 @@ $('#pdLogin').addEventListener('click', function(){ clearInterval(PENDTIMER); sh
 function b64(buf){ let s=''; const b=new Uint8Array(buf); for(let i=0;i<b.length;i++) s+=String.fromCharCode(b[i]); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
 function unb64(str){ str=str.replace(/-/g,'+').replace(/_/g,'/'); const p=str.padEnd(Math.ceil(str.length/4)*4,'='); const bin=atob(p); const a=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) a[i]=bin.charCodeAt(i); return a; }
 const BIO_SERVER = 'sfd-customer';
-function SFDB(){ try{ return (window.SFDBio && typeof window.SFDBio.status === 'function') ? window.SFDBio : null; }catch(e){ return null; } }
-function NB(){ try{ return (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.NativeBiometric) || null; }catch(e){ return null; } }
+
+/* ---- جسر البصمة: رسائل فقط، ومقصور على نطاقنا والـmain frame (من ناحية التطبيق) ---- */
+const SFDB_BRIDGE = {
+  seq: 0, pending: {}, ready: false,
+  init: function(){
+    try{
+      if(!window.SFDBio || typeof window.SFDBio.postMessage !== 'function') return false;
+      window.SFDBio.onmessage = function(e){
+        let m; try{ m = JSON.parse(e.data); }catch(err){ return; }
+        const p = SFDB_BRIDGE.pending[m.id];
+        if(!p) return;
+        delete SFDB_BRIDGE.pending[m.id];
+        if(m.ok) p.resolve(m.value); else p.reject(m.error || 'error');
+      };
+      this.ready = true;
+      return true;
+    }catch(e){ return false; }
+  },
+  call: function(op, args){
+    return new Promise(function(resolve, reject){
+      if(!SFDB_BRIDGE.ready && !SFDB_BRIDGE.init()){ reject('no_bridge'); return; }
+      const id = ++SFDB_BRIDGE.seq;
+      SFDB_BRIDGE.pending[id] = {resolve: resolve, reject: reject};
+      try{ window.SFDBio.postMessage(JSON.stringify({id: id, op: op, args: args || {}})); }
+      catch(e){ delete SFDB_BRIDGE.pending[id]; reject('no_bridge'); return; }
+      setTimeout(function(){ if(SFDB_BRIDGE.pending[id]){ delete SFDB_BRIDGE.pending[id]; reject('timeout'); } }, 90000);
+    });
+  }
+};
+function SFDB(){ try{ return (window.SFDBio && typeof window.SFDBio.postMessage === 'function') ? SFDB_BRIDGE : null; }catch(e){ return null; } }
 function isNativeApp(){
   try{
-    if(window.SFDBio) return true;
+    if(SFDB()) return true;
     if(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) return true;
     const ua = navigator.userAgent || '';
     return /SFDApp|; wv\)/i.test(ua);
   }catch(e){ return false; }
 }
-function appVersionText(){ const nb = SFDB(); if(nb){ try{ return nb.appVersion(); }catch(e){} } return ''; }
 function credStored(){ try{ return JSON.parse(localStorage.getItem('sfd_cust_cred') || 'null'); }catch(e){ return null; } }
 
-/* الجسر الأصلي للبصمة (Android Keystore) */
-let BIO_WAIT = null;
-window.__sfdBioCb = function(kind, payload){
-  const w = BIO_WAIT; BIO_WAIT = null;
-  if(!w) return;
-  if(kind === 'enabled' || kind === 'disabled') w.resolve(kind);
-  else if(kind === 'token') w.resolve(payload);
-  else w.reject(payload || 'error');
-};
-function bioCall(fn, a1, a2){
-  return new Promise(function(resolve, reject){
-    const nb = SFDB();
-    if(!nb){ reject('no_bridge'); return; }
-    BIO_WAIT = {resolve:resolve, reject:reject};
-    try{
-      if(a2 !== undefined) nb[fn](a1, a2);
-      else if(a1 !== undefined) nb[fn](a1);
-      else nb[fn]();
-    }catch(e){ BIO_WAIT = null; reject(String(e)); }
-    setTimeout(function(){ if(BIO_WAIT){ BIO_WAIT = null; reject('timeout'); } }, 90000);
-  });
-}
 function bioErrText(code){
   const c = String(code || '');
-  if(c === 'security_update_required') return TXT('الموبايل محتاج تحديث أمان من الشركة المصنّعة قبل ما البصمة تشتغل.','This phone needs a manufacturer security update before biometrics can work.');
-  if(c === 'unsupported') return TXT('الموبايل ده مش بيدعم بصمة آمنة للتطبيقات.','This phone does not support secure biometrics for apps.');
-  if(c === 'keystore_error') return TXT('مفتاح التشفير على الموبايل مش قادر يشتغل — جرّب تقفل التطبيق وتفتحه تاني. لو كررت، قوللي.','The encryption key on the phone could not be used — restart the app and try again. If it repeats, tell me.');
-  if(c === 'not_fragment_activity') return TXT('مشكلة داخلية في التطبيق — بلّغني.','Internal app error — tell me.');
   if(c === 'none_enrolled') return TXT('مفيش بصمة مسجّلة على الموبايل — سجّل بصمة من إعدادات الجهاز، أو استخدم الرمز السريع.','No fingerprint is set up on this phone — add one in Settings, or use the quick PIN.');
   if(c === 'no_hardware') return TXT('الموبايل ده مش بيدعم البصمة — استخدم الرمز السريع أو كلمة السر.','This phone has no biometric hardware — use the quick PIN or your password.');
   if(c === 'no_credentials' || c === 'key_missing') return TXT('مفيش بصمة متفعّلة على التطبيق ده — فعّلها من حسابي أول، أو ادخل بالرمز السريع.','Biometrics are not enabled in this app yet — enable them in Account, or use the quick PIN.');
-  if(c === 'key_invalidated') return TXT('البصمة اتغيرت على الموبايل — لازم تفعّلها تاني من حسابي.','Your fingerprints changed on this phone — enable biometrics again in Account.');
+  if(c === 'key_invalidated') return TXT('بصمات الموبايل اتغيرت، فالمفتاح اتلغى — فعّل البصمة تاني من حسابي.','Your phone fingerprints changed, so the key was invalidated — enable biometrics again in Account.');
   if(c.indexOf('cancelled') === 0) return TXT('البصمة اتلغت — تقدر تدخل بالرمز السريع أو كلمة السر.','Biometric prompt cancelled — use the quick PIN or your password.');
   if(c === 'decrypt_failed' || c === 'encrypt_failed') return TXT('حصلت مشكلة في تشفير البصمة — فعّلها تاني من حسابي.','There was a problem with the biometric key — enable it again in Account.');
   if(c === 'timeout') return TXT('البصمة مااستجابتش — جرّب تاني أو استخدم الرمز السريع.','The biometric prompt did not respond — try again or use the quick PIN.');
+  if(c === 'security_update_required') return TXT('الموبايل محتاج تحديث أمان من الشركة المصنّعة قبل ما البصمة تشتغل.','This phone needs a manufacturer security update before biometrics can work.');
+  if(c === 'unsupported') return TXT('الموبايل ده مش بيدعم بصمة آمنة للتطبيقات.','This phone does not support secure biometrics for apps.');
+  if(c === 'keystore_error') return TXT('مفتاح التشفير على الموبايل مش قادر يشتغل — اقفل التطبيق وافتحه تاني، ولو كرر قوللي.','The phone encryption key could not be used — restart the app and try again; if it repeats, tell me.');
   if(c === 'no_bridge'){
     if(isNativeApp()) return TXT('نسختك من التطبيق قديمة ومفيهاش البصمة — حدّث التطبيق لآخر نسخة الأول.','Your app build is older and has no biometrics — update the app to the latest version first.');
     return TXT('البصمة مش متاحة في المتصفح — استخدم الرمز السريع أو كلمة السر.','Biometrics are not available in the browser — use the quick PIN or your password.');
@@ -1179,7 +1188,7 @@ function bioErrText(code){
 }
 async function bioAvailable(){
   const nb = SFDB();
-  if(nb){ try{ const st = String(nb.status() || ''); return st.indexOf('ok') === 0; }catch(e){ return false; } }
+  if(nb){ try{ const st = String(await nb.call('status')); return st.indexOf('ok') === 0; }catch(e){ return false; } }
   const cap = NB();
   if(cap){ try{ const r = await cap.isAvailable({ useFallback:false }); return !!(r && r.isAvailable); }catch(e){ return false; } }
   try{
@@ -1193,11 +1202,11 @@ async function enableBio(){
   if(!nb && isNativeApp()){ toast(bioErrText('no_bridge')); return; }
   if(nb){
     let st = 'unsupported';
-    try{ st = String(nb.status() || ''); }catch(e){}
+    try{ st = String(await nb.call('status')); }catch(e){ st = String(e); }
     if(st.indexOf('ok') !== 0){ toast(bioErrText(st)); return; }
     toast(TXT('هنطلب بصمتك دلوقتي…','Asking for your fingerprint…'));
     try{
-      await bioCall('enable', S.token, S.me.phone || '');
+      await nb.call('enable', {token: S.token, phone: (S.me && S.me.phone) || ''});
       localStorage.setItem('sfd_cust_cred', JSON.stringify({ native:true, phone: S.me.phone }));
       renderAccount(); toast(TXT('البصمة اتفعّلت على الجهاز ده ✓','Biometrics enabled on this device ✓'));
     }catch(err){
@@ -1235,7 +1244,7 @@ async function enableBio(){
 }
 function disableBio(){
   const nb = SFDB();
-  if(nb){ try{ nb.disable(); }catch(e){} }
+  if(nb){ nb.call('disable').catch(function(){}); }
   const cap = NB();
   if(cap){ try{ cap.deleteCredentials({ server: BIO_SERVER }); }catch(e){} }
   try{ localStorage.removeItem('sfd_cust_cred'); }catch(e){}
@@ -1245,20 +1254,21 @@ async function bioLogin(){
   const c = credStored();
   liErr.textContent = '';
   const nb = SFDB();
-  if(!nb && isNativeApp()){ liErr.textContent = bioErrText('no_bridge'); toast(bioErrText('no_bridge')); return; }
+  if(!nb && isNativeApp()){ const m = bioErrText('no_bridge'); liErr.textContent = m; toast(m); return; }
   if(nb){
     let has = false;
-    try{ has = nb.hasSaved(); }catch(e){}
+    try{ has = await nb.call('hasSaved'); }catch(e){}
     if(!has){ liErr.textContent = bioErrText('no_credentials'); openPinSheet('login'); return; }
     try{
-      const token = await bioCall('login');
+      const token = await nb.call('login');
       const me = await rpc('customer_me', {p_token: token});
       S.token = token; S.me = me; saveSess();
       try{ localStorage.setItem(LASTPHONE, (me && me.phone) || (c && c.phone) || ''); }catch(e){}
       startApp(); toast(TXT('أهلاً بيك ✓','Welcome back ✓'));
     }catch(err){
-      liErr.textContent = bioErrText(err);
-      toast(bioErrText(err));
+      const m = bioErrText(err);
+      liErr.textContent = m; toast(m);
+      if(err === 'no_credentials' || err === 'key_invalidated') openPinSheet('login');
     }
     return;
   }
@@ -1272,8 +1282,8 @@ async function bioLogin(){
       try{ localStorage.setItem(LASTPHONE, (me && me.phone) || creds.username || ''); }catch(e){}
       startApp(); toast(TXT('أهلاً بيك ✓','Welcome back ✓'));
     }catch(e){
-      const msg = bioErrText(e && e.code ? e.code : 'cancelled');
-      liErr.textContent = msg; toast(msg);
+      const m = bioErrText(e && e.code ? e.code : 'cancelled');
+      liErr.textContent = m; toast(m);
     }
     return;
   }
@@ -1323,22 +1333,29 @@ function renderAccount(){
   if(hd){ if(photo){ hd.src = photo; hd.classList.remove('hide'); } else { hd.removeAttribute('src'); hd.classList.add('hide'); } }
   $('#acPhone2').textContent = (S.me && S.me.phone2) || 'مش مضاف';
   $('#acAddr').textContent = (S.me && S.me.address) || '—';
+  if(SFDB()){ SFDB().call('hasSaved').then(function(has){ const b2 = document.getElementById('bioBtn'); if(b2){ b2.textContent = has ? TXT('إلغاء البصمة','Remove biometrics') : TXT('تفعيل الدخول بالبصمة','Enable biometric sign-in'); b2.dataset.on = has ? '1' : ''; } }).catch(function(){}); }
   const pinTx = document.getElementById('pinBtnTx');
   if(pinTx) pinTx.textContent = (S.me && S.me.hasPin) ? TXT('تغيير الرمز السريع','Change PIN') : TXT('تعيين رمز سريع','Set a quick PIN');
   const dg = document.getElementById('diagLine');
+  const nbD = SFDB();
   if(dg){
-    const nbD = SFDB();
-    const ver = nbD ? (function(){ try{ return nbD.appVersion(); }catch(e){ return '?'; } })() : '';
-    const bridge = nbD ? TXT('موجود','present') : TXT('مش موجود','missing');
-    const bioState = nbD ? (function(){ try{ return nbD.status(); }catch(e){ return '?'; } })() : '-';
-    const detail = nbD ? (function(){ try{ return nbD.statusDetail(); }catch(e){ return ''; } })() : '';
-    const modeTxt = nbD ? (function(){ try{ return nbD.mode(); }catch(e){ return ''; } })() : '';
-    dg.textContent = TXT('الإصدار: ','Version: ') + (ver || TXT('ويب','web'))
-      + ' · ' + TXT('الجسر: ','bridge: ') + bridge
-      + ' · ' + TXT('البصمة: ','bio: ') + bioState
-      + (modeTxt ? (' · ' + TXT('النمط: ','mode: ') + modeTxt) : '')
-      + (detail ? ('\n' + detail) : '');
     dg.style.whiteSpace = 'pre-line';
+    if(!nbD){
+      dg.textContent = TXT('الإصدار: ','Version: ') + TXT('ويب','web') + ' · ' + TXT('الجسر: ','bridge: ') + TXT('مش موجود','missing');
+    } else {
+      Promise.all([
+        nbD.call('appVersion').catch(function(){ return '?'; }),
+        nbD.call('status').catch(function(){ return '?'; }),
+        nbD.call('statusDetail').catch(function(){ return ''; }),
+        nbD.call('mode').catch(function(){ return ''; })
+      ]).then(function(r){
+        dg.textContent = TXT('الإصدار: ','Version: ') + (r[0] || '?')
+          + ' · ' + TXT('الجسر: ','bridge: ') + TXT('موجود','present')
+          + ' · ' + TXT('البصمة: ','bio: ') + r[1]
+          + (r[3] ? (' · ' + TXT('النمط: ','mode: ') + r[3]) : '')
+          + (r[2] ? ('\n' + r[2]) : '');
+      });
+    }
   }
   let bio = !!credStored();
   const nbB = SFDB();
@@ -2127,7 +2144,7 @@ function shrinkImage(file, size, quality){
   const cred = credStored();
   (function(){
     const nb = SFDB();
-    if(nb){ let has=false; try{ has = nb.hasSaved(); }catch(e){} if(has) $('#liBio').classList.remove('hide'); return; }
+    if(nb){ nb.call('hasSaved').then(function(has){ if(has) $('#liBio').classList.remove('hide'); }).catch(function(){}); return; }
     bioAvailable().then(function(ok){
       const nativeOk = !!NB() && !!cred;
       if(ok && (nativeOk || (cred && sess && sess.token))) $('#liBio').classList.remove('hide');

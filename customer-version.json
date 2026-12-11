@@ -1,11 +1,11 @@
 {
   "app": "customer",
-  "versionCode": 6,
-  "versionName": "1.5",
-  "url": "https://tamaraapp2026.github.io/tamara-site/SFD-Customer-1.5-vc6.apk",
+  "versionCode": 7,
+  "versionName": "1.6",
+  "url": "https://tamaraapp2026.github.io/tamara-site/SFD-Customer-1.6-vc7.apk",
   "minVersionCode": 1,
-  "publishedAt": "2026-12-11T19:51:00+02:00",
-  "md5": "2a68e62a5651aa8f6605a66c0891a80b",
-  "bytes": 4175026,
-  "notes": "بصمة native بمسارين (تشفير قوي / مصادقة فقط) + رسائل سبب واضحة + سطر تشخيص في حسابي"
+  "publishedAt": "2026-12-11T20:48:00+02:00",
+  "md5": "ca9a9a932777b9b7a4beefa392cd2378",
+  "bytes": 4176879,
+  "notes": "تقوية أمان جسر البصمة: WebMessageListener بمصدر محدد وmain frame فقط + منع التنقل خارج نطاقنا"
 }
