@@ -1,13 +1,13 @@
 {
   "app": {
-    "versionCode": 57,
-    "versionName": "1.54",
-    "url": "https://tamaraapp2026.github.io/tamara-site/SFD-Driver-1.54-vc57.apk",
+    "versionCode": 58,
+    "versionName": "1.55",
+    "url": "https://tamaraapp2026.github.io/tamara-site/SFD-Driver-1.55-vc58.apk",
     "minVersionCode": 12,
-    "publishedAt": "2026-12-11T12:44:16+02:00",
-    "md5": "f622643f51e8f43739c8d9aac36b34f8",
-    "bytes": 4022960,
-    "notes": "تتبع المندوب للطلب النشط (driver_push_location) + الموقع دائمًا في الخلفية"
+    "publishedAt": "2026-12-11T12:54:42+02:00",
+    "md5": "9d21efb4d9b46c635b3dffa3dcb418eb",
+    "bytes": 4024247,
+    "notes": "شاشة فتح متحركة بهوية SFD + انتقالات خفيفة بين الشاشات + ثيم داكن عند الإقلاع"
   },
   "dash": {
     "build": "2026-12-11.44",
