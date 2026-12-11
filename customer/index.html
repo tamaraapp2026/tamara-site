@@ -100,9 +100,10 @@ h2.sec small{font-size:12px;color:var(--muted);font-weight:600}
 .shop .av{width:62px;height:62px;border-radius:18px;flex:none;display:flex;align-items:center;justify-content:center;
   font-weight:900;font-size:26px;line-height:1;color:#fff;background:var(--dark);overflow:hidden}
 .shop .av img{width:100%;height:100%;object-fit:cover}
+.shop .av svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .shop .info{flex:1;min-width:0}
 .shop .nm{font-weight:800;font-size:15.5px;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.shop .meta{font-size:12px;color:var(--muted);font-weight:600;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.shop .meta{font-size:12px;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .shop .meta i{width:3px;height:3px;background:#C9C4B8;border-radius:50%;display:block}
 .shop .go{width:34px;height:34px;border-radius:11px;background:#F3F0E9;display:flex;align-items:center;justify-content:center;flex:none}
 .shop .go svg{width:16px;height:16px;stroke:var(--ink);transform:rotate(180deg)}
@@ -393,6 +394,7 @@ const money = n => arNum((Number(n) || 0).toLocaleString('en-US', {maximumFracti
 
 const ST = {new:'قيد الانتظار', held:'بانتظار موافقة الإدارة', accepted:'قيد التجهيز', picked:'جاري التوصيل', delivered:'تم التسليم', rejected:'مرفوض'};
 const ST_PILL = {new:'warn', held:'info', accepted:'info', picked:'info', delivered:'ok', rejected:'bad'};
+const STORE_ICON = '<svg viewBox="0 0 24 24"><path d="M3 9.5 4.6 4h14.8L21 9.5"/><path d="M4.5 9.5V20h15V9.5"/><path d="M9.5 20v-5.5h5V20"/></svg>';
 const KIND = {restaurant:'مطاعم', cafe:'كافيهات', grocery:'بقالة', pharmacy:'صيدلية', bakery:'حلواني', other:'محلات'};
 const ERR_MSG = {
   NET:'مفيش نت — جرّب تاني.', BADPHONE:'رقم الموبايل مش صح — اكتب 11 رقم يبدأ بـ 01.',
@@ -529,18 +531,17 @@ function renderShops(){
   }
   box.innerHTML = list.map(function(s){
     const color = /^#[0-9a-f]{6}$/i.test(String(s.color || '')) ? s.color : '#091613';
-    const letter = String(s.name || 'S').trim().charAt(0);
     const meta = [];
-    if(s.area) meta.push(esc(s.area));
+    if(s.area) meta.push(s.area);
     meta.push('توصيل ' + money(s.fee));
     if(s.prepMins) meta.push('جاهز في ' + arNum(s.prepMins) + ' د');
     if(Number(s.minOrder) > 0) meta.push('أقل طلب ' + money(s.minOrder));
     const closed = (s.open === false);
     return '<div class="shop' + (closed ? ' closed' : '') + '" data-shop="' + esc(s.id) + '">'
       + (closed ? '<span class="badge">مقفول</span>' : '')
-      + '<div class="av" style="background:' + color + '">' + (s.logo ? '<img src="' + esc(s.logo) + '" alt="">' : esc(letter)) + '</div>'
+      + '<div class="av" style="background:' + color + '">' + (s.logo ? '<img src="' + esc(s.logo) + '" alt="">' : STORE_ICON) + '</div>'
       + '<div class="info"><div class="nm">' + esc(s.name) + '</div><div class="meta">'
-      + meta.join('<i></i>') + '</div></div>'
+      + esc(meta.join(' · ')) + '</div></div>'
       + '<div class="go"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></div>'
       + '</div>';
   }).join('');
