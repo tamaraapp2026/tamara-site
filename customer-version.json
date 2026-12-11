@@ -1,0 +1,11 @@
+{
+  "app": "customer",
+  "versionCode": 2,
+  "versionName": "1.1",
+  "url": "https://tamaraapp2026.github.io/tamara-site/SFD-Customer-1.1-vc2.apk",
+  "minVersionCode": 1,
+  "publishedAt": "2026-12-11T12:56:00+02:00",
+  "md5": "782a133522405f6709b75d51d9b723fc",
+  "bytes": 87381,
+  "notes": "splash animation, courier map, profile photo, quick PIN, in-app update"
+}
