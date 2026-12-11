@@ -1,13 +1,13 @@
 {
   "app": {
-    "versionCode": 48,
-    "versionName": "1.45",
-    "url": "https://tamaraapp2026.github.io/tamara-site/Tamara-Driver-1.45-vc48.apk",
+    "versionCode": 49,
+    "versionName": "1.46",
+    "url": "https://tamaraapp2026.github.io/tamara-site/Tamara-Driver-1.46-vc49.apk",
     "minVersionCode": 12,
-    "publishedAt": "2026-12-11T02:46:38+02:00",
-    "md5": "16594a9214a46e5c949c7b20979fc79e",
-    "bytes": 3489511,
-    "notes": "تاب الرادار: خريطة بحث دوّارة عن الأوردرات القريبة، بيظهر لما المندوب ميكونش معاه أوردر"
+    "publishedAt": "2026-12-11T03:00:50+02:00",
+    "md5": "bbed6a0495aae7c5bf10667291e30457",
+    "bytes": 3711119,
+    "notes": "الرادار بقى على خريطة حقيقية: شوارع المحلة الكبرى الحقيقية، مركز الرادار من الـGPS، والنقاط على المسافات الحقيقية"
   },
   "dash": {
     "build": "2026-12-11.38",

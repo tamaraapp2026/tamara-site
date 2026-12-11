@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="theme-color" content="#0B0B0B">
+<link rel="stylesheet" href="maplibre-gl.css">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -523,8 +524,11 @@ html[data-theme="dark"] .of{color:#E0BE55}
 #view-radar .rds{font-size:11.5px;color:var(--muted);font-weight:700;margin-top:3px}
 #view-radar .rdref{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 13px;font-size:12px;font-weight:800;color:var(--ink);box-shadow:var(--sh-sm)}
 #view-radar .rdwrap{position:relative;border-radius:24px;overflow:hidden;background:#07100F;
-  border:1px solid rgba(126,226,255,.20);box-shadow:0 20px 44px -26px rgba(0,0,0,.85)}
-#view-radar canvas{display:block;width:100%;height:54vh;min-height:310px}
+  border:1px solid rgba(126,226,255,.20);box-shadow:0 20px 44px -26px rgba(0,0,0,.85);
+  height:54vh;min-height:310px}
+#view-radar #rdMap{position:absolute;inset:0}
+#view-radar #rdMap canvas{outline:none}
+#view-radar #rdCanvas{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}
 #view-radar .rdbadge{position:absolute;top:11px;right:11px;display:flex;align-items:center;gap:6px;font-size:10.5px;font-weight:800;
   color:#7FE3FF;background:rgba(7,24,26,.74);border:1px solid rgba(126,226,255,.30);border-radius:99px;padding:6px 10px}
 #view-radar .rdbadge i{width:7px;height:7px;border-radius:50%;background:#3DDC97;box-shadow:0 0 0 0 rgba(61,220,151,.6);animation:rdPulse 1.6s infinite}
@@ -629,6 +633,7 @@ html[data-theme="dark"] #view-radar .rdchip b{color:#E0BE55}
         <button class="rdref" id="rdRef" type="button">تحديث</button>
       </div>
       <div class="rdwrap">
+        <div id="rdMap"></div>
         <canvas id="rdCanvas"></canvas>
         <div class="rdbadge"><i></i> بحث نشط</div>
         <div class="rdlegend"><span class="dotc me"></span> موقعك <span class="dotc ord"></span> أوردر متاح</div>
@@ -815,6 +820,7 @@ html[data-theme="dark"] #view-radar .rdchip b{color:#E0BE55}
     <button class="btn ghost" id="gateNet" style="margin-top:10px">فتح إعدادات الإنترنت</button>
   </div>
 </div>
+<script src="maplibre-gl.js"></script>
 <script>
 /* ============ config ============ */
 const STATUS = {new:'قيد الانتظار',accepted:'مقبول',picked:'تم الاستلام',delivered:'تم التسليم',rejected:'مرفوض'};
@@ -2853,9 +2859,10 @@ function wireSafeBox(){
 if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wireSafeBox); else wireSafeBox();
 window.addEventListener('error', function(ev){ bootErr('window', ev.error || ev.message); });
 
-/* ============ الرادار: بحث عن أوردرات قريبة ============ */
-var RD_MAX_KM = 5;
-var rdRaf = 0, rdAngle = -Math.PI/2, rdLast = 0, rdBg = null, rdBgKey = '';
+/* ============ الرادار: خريطة حقيقية + بحث عن أوردرات قريبة ============ */
+var rdMaxKm = 2, rdRaf = 0, rdAngle = -Math.PI/2, rdLast = 0;
+var rdMap = null, rdMapReady = false, rdMapFailed = false;
+
 function myActiveOrders(){
   return allOrders().filter(function(o){ return mine(o) && (o.status === 'accepted' || o.status === 'picked'); });
 }
@@ -2874,6 +2881,51 @@ function rdOrders(){
   out.sort(function(a,b){ return a.km - b.km; });
   return out;
 }
+/* ===== الخريطة ===== */
+function rdMapEnsure(){
+  if(rdMap || rdMapFailed) return;
+  var box = document.getElementById('rdMap'); if(!box) return;
+  if(typeof maplibregl === 'undefined'){ rdMapFailed = true; return; }
+  if(!S.loc) return;
+  try{
+    var rect = box.getBoundingClientRect();
+    var Rcss = Math.max(80, Math.min(rect.width, rect.height)/2 - 8);
+    var cosLat = Math.cos(S.loc.lat * Math.PI/180);
+    var z = Math.log2(78271.51696 * cosLat * Rcss / (2.5*1000));
+    z = Math.max(11, Math.min(16.5, z));
+    rdMap = new maplibregl.Map({
+      container: box,
+      style: 'https://tiles.openfreemap.org/styles/dark',
+      center: [S.loc.lng, S.loc.lat],
+      zoom: z,
+      interactive: false,
+      attributionControl: false,
+      fadeDuration: 0
+    });
+    rdMap.on('load', function(){ rdMapReady = true; });
+    rdMap.on('error', function(){ /* أخطاء بلاطات مش قاتلة */ });
+  }catch(e){ rdMapFailed = true; rdMap = null; }
+}
+function rdMapFollow(){
+  if(!rdMap || !S.loc) return;
+  try{
+    var c = rdMap.getCenter();
+    if(Math.abs(c.lat - S.loc.lat) > 0.00025 || Math.abs(c.lng - S.loc.lng) > 0.00025){
+      rdMap.jumpTo({ center: [S.loc.lng, S.loc.lat] });
+    }
+  }catch(e){}
+}
+function rdMapResize(){ try{ if(rdMap) rdMap.resize(); }catch(e){} }
+function rdPxPerKm(){
+  if(!rdMap || !S.loc) return 0;
+  try{
+    var a = rdMap.project([S.loc.lng, S.loc.lat]);
+    var b = rdMap.project([S.loc.lng, S.loc.lat + 0.01]);
+    var km = distM({lat:S.loc.lat,lng:S.loc.lng},{lat:S.loc.lat+0.01,lng:S.loc.lng})/1000;
+    var v = Math.abs(b.y - a.y) / km;
+    return isFinite(v) && v > 0 ? v : 0;
+  }catch(e){ return 0; }
+}
 function rdStop(){ if(rdRaf){ try{ cancelAnimationFrame(rdRaf); }catch(e){} rdRaf = 0; } }
 function rdStart(){ if(!rdRaf){ rdLast = 0; rdRaf = requestAnimationFrame(rdTick); } }
 function rdTick(ts){
@@ -2883,75 +2935,44 @@ function rdTick(ts){
   rdLast = ts;
   rdAngle += dt * 0.0021;
   if(rdAngle > Math.PI*2) rdAngle -= Math.PI*2;
+  rdMapFollow();
   try{ rdDraw(cv, ts); }catch(e){ bootErr('radarDraw', e); rdStop(); return; }
   rdRaf = requestAnimationFrame(rdTick);
 }
-function rdMulberry(a){
-  return function(){
-    a |= 0; a = a + 0x6D2B79F5 | 0;
-    var t = Math.imul(a ^ a >>> 15, 1 | a);
-    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
-    return ((t ^ t >>> 14) >>> 0) / 4294967296;
-  };
-}
-function rdBgCanvas(w, h, dpr){
-  var key = w + 'x' + h;
-  if(rdBg && rdBgKey === key) return rdBg;
-  var c = document.createElement('canvas'); c.width = w; c.height = h;
-  var x = c.getContext('2d');
-  var g = x.createRadialGradient(w*0.5, h*0.46, 0, w*0.5, h*0.46, Math.max(w,h)*0.78);
-  g.addColorStop(0, '#0D1E22'); g.addColorStop(0.55, '#08161A'); g.addColorStop(1, '#04090B');
-  x.fillStyle = g; x.fillRect(0, 0, w, h);
-  var rnd = rdMulberry(778899);
-  var bs = 30*dpr, bx, by;
-  for(bx = 0; bx < w; bx += bs){
-    for(by = 0; by < h; by += bs){
-      if(rnd() < 0.45) continue;
-      var pad = 2*dpr;
-      x.fillStyle = 'rgba(140,210,225,' + (0.016 + rnd()*0.02).toFixed(3) + ')';
-      x.fillRect(bx+pad, by+pad, Math.max(2, bs-2*pad-rnd()*5*dpr), Math.max(2, bs-2*pad-rnd()*5*dpr));
-    }
-  }
-  var y = 6*dpr, i = 0;
-  while(y < h){
-    x.fillStyle = 'rgba(150,215,230,' + (i%3===0 ? '0.060' : '0.032') + ')';
-    x.fillRect(0, y, w, (i%3===0 ? 3.2 : 1.6)*dpr);
-    y += (i%3===0 ? 78 : 44)*dpr + rnd()*9*dpr; i++;
-  }
-  var xx = 8*dpr; i = 0;
-  while(xx < w){
-    x.fillStyle = 'rgba(150,215,230,' + (i%3===0 ? '0.055' : '0.030') + ')';
-    x.fillRect(xx, 0, (i%3===0 ? 3.2 : 1.6)*dpr, h);
-    xx += (i%3===0 ? 86 : 52)*dpr + rnd()*9*dpr; i++;
-  }
-  x.save(); x.translate(w*0.5, h*0.5); x.rotate(-0.52);
-  x.fillStyle = 'rgba(150,215,230,0.055)'; x.fillRect(-w, -4*dpr, w*2, 8*dpr);
-  x.restore();
-  rdBg = c; rdBgKey = key; return c;
-}
 function rdDraw(cv, ts){
-  var r = cv.getBoundingClientRect();
+  var rect = cv.getBoundingClientRect();
   var dpr = Math.min(2, window.devicePixelRatio || 1);
-  var w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
-  if(!w || !h) return;
-  if(cv.width !== w || cv.height !== h){ cv.width = w; cv.height = h; rdBg = null; }
+  var W = Math.round(rect.width), H = Math.round(rect.height);
+  if(!W || !H) return;
+  if(cv.width !== Math.round(W*dpr) || cv.height !== Math.round(H*dpr)){
+    cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr);
+  }
   var c = cv.getContext('2d');
-  c.clearRect(0, 0, w, h);
-  c.drawImage(rdBgCanvas(w, h, dpr), 0, 0);
-  var cx = w/2, cy = h/2, R = Math.min(w, h)/2 - 10*dpr;
-  var scale = R / RD_MAX_KM;
-  c.save();
-  c.strokeStyle = 'rgba(126,226,255,0.16)'; c.lineWidth = 1*dpr;
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c.clearRect(0, 0, W, H);
+  var cx = W/2, cy = H/2, R = Math.min(W, H)/2 - 8;
+  var ppk = rdPxPerKm();
+  if(ppk > 0) rdMaxKm = Math.round((R/ppk)*10)/10;
+  var scale = ppk > 0 ? ppk : R / Math.max(0.2, rdMaxKm);
+
+  // تعتيم خفيف على الخريطة عشان شكل الرادار
+  var vg = c.createRadialGradient(cx, cy, R*0.58, cx, cy, Math.max(W, H)*0.82);
+  vg.addColorStop(0, 'rgba(3,10,12,0)');
+  vg.addColorStop(1, 'rgba(3,10,12,0.74)');
+  c.fillStyle = vg; c.fillRect(0, 0, W, H);
+
+  // حلقات المدى
+  c.strokeStyle = 'rgba(126,226,255,0.22)'; c.lineWidth = 1;
   for(var i = 1; i <= 4; i++){ c.beginPath(); c.arc(cx, cy, R*i/4, 0, Math.PI*2); c.stroke(); }
-  c.strokeStyle = 'rgba(126,226,255,0.09)';
+  c.strokeStyle = 'rgba(126,226,255,0.12)';
   c.beginPath();
   c.moveTo(cx-R, cy); c.lineTo(cx+R, cy);
   c.moveTo(cx, cy-R); c.lineTo(cx, cy+R);
   c.stroke();
-  c.strokeStyle = 'rgba(126,226,255,0.30)'; c.lineWidth = 1.6*dpr;
+  c.strokeStyle = 'rgba(126,226,255,0.42)'; c.lineWidth = 1.6;
   c.beginPath(); c.arc(cx, cy, R, 0, Math.PI*2); c.stroke();
-  c.restore();
 
+  // المسح الدوّار
   var sweep = rdAngle, trail = Math.PI*0.9, steps = 34, s;
   for(s = 0; s < steps; s++){
     var a0 = sweep - trail*(s/steps), a1 = sweep - trail*((s+1)/steps);
@@ -2961,70 +2982,92 @@ function rdDraw(cv, ts){
   }
   c.beginPath(); c.moveTo(cx, cy);
   c.lineTo(cx + Math.cos(sweep)*R, cy + Math.sin(sweep)*R);
-  c.strokeStyle = 'rgba(190,255,235,0.75)'; c.lineWidth = 1.8*dpr; c.stroke();
+  c.strokeStyle = 'rgba(190,255,235,0.8)'; c.lineWidth = 1.8; c.stroke();
 
   var ph = ((ts || 0) % 2400) / 2400;
   c.beginPath(); c.arc(cx, cy, Math.max(1, R*ph), 0, Math.PI*2);
   c.strokeStyle = 'rgba(61,220,151,' + (0.30*(1-ph)).toFixed(3) + ')';
-  c.lineWidth = 1.4*dpr; c.stroke();
+  c.lineWidth = 1.4; c.stroke();
 
-  var list = rdOrders(), me = S.loc;
-  if(me){
-    var cosLat = Math.cos(me.lat * Math.PI/180), k;
-    for(k = 0; k < list.length; k++){
-      var it = list[k];
-      if(it.km > RD_MAX_KM) continue;
-      var dxkm = (it.lng - me.lng) * 111.32 * cosLat;
-      var dykm = (me.lat - it.lat) * 110.57;
-      var px = cx + dxkm*scale, py = cy - dykm*scale;
-      var ang = Math.atan2(py-cy, px-cx);
-      var diff = Math.abs(((ang - sweep + Math.PI*3) % (Math.PI*2)) - Math.PI);
-      var hot = diff < 0.45;
-      if(hot){
-        c.beginPath(); c.arc(px, py, 12*dpr, 0, Math.PI*2);
-        c.fillStyle = 'rgba(61,220,151,0.16)'; c.fill();
-      }
-      c.beginPath(); c.arc(px, py, (hot ? 4.6 : 3.4)*dpr, 0, Math.PI*2);
-      c.fillStyle = hot ? 'rgba(150,255,210,0.98)' : 'rgba(61,220,151,0.55)'; c.fill();
-      if(hot){ c.strokeStyle = 'rgba(255,255,255,0.85)'; c.lineWidth = 1.2*dpr; c.stroke(); }
+  // نقاط الأوردرات
+  var list = rdOrders(), k;
+  for(k = 0; k < list.length; k++){
+    var it = list[k];
+    var px, py;
+    if(rdMapReady){
+      try{ var pt = rdMap.project([it.lng, it.lat]); px = pt.x; py = pt.y; }catch(e){ px = null; }
     }
+    if(px === null || px === undefined){
+      var cosLat = Math.cos(S.loc.lat * Math.PI/180);
+      px = cx + (it.lng - S.loc.lng) * 111.32 * cosLat * scale;
+      py = cy - (it.lat - S.loc.lat) * 110.57 * scale;
+    }
+    if(it.km > rdMaxKm * 1.02) continue;
+    var ang = Math.atan2(py-cy, px-cx);
+    var diff = Math.abs(((ang - sweep + Math.PI*3) % (Math.PI*2)) - Math.PI);
+    var hot = diff < 0.45;
+    if(hot){
+      c.beginPath(); c.arc(px, py, 11, 0, Math.PI*2);
+      c.fillStyle = 'rgba(61,220,151,0.18)'; c.fill();
+    }
+    c.beginPath(); c.arc(px, py, hot ? 4.6 : 3.4, 0, Math.PI*2);
+    c.fillStyle = hot ? 'rgba(150,255,210,0.98)' : 'rgba(61,220,151,0.6)'; c.fill();
+    if(hot){ c.strokeStyle = 'rgba(255,255,255,0.9)'; c.lineWidth = 1.2; c.stroke(); }
   }
 
+  // موقعك
   var pul = 0.5 + 0.5*Math.sin((ts || 0)/420);
-  c.beginPath(); c.arc(cx, cy, (15 + 9*pul)*dpr, 0, Math.PI*2);
+  c.beginPath(); c.arc(cx, cy, 15 + 9*pul, 0, Math.PI*2);
   c.fillStyle = 'rgba(224,190,85,' + (0.08 + 0.10*(1-pul)).toFixed(3) + ')'; c.fill();
-  c.beginPath(); c.arc(cx, cy, 6.5*dpr, 0, Math.PI*2);
+  c.beginPath(); c.arc(cx, cy, 6.5, 0, Math.PI*2);
   c.fillStyle = '#E0BE55'; c.fill();
-  c.strokeStyle = 'rgba(255,255,255,0.9)'; c.lineWidth = 1.6*dpr; c.stroke();
+  c.strokeStyle = 'rgba(255,255,255,0.92)'; c.lineWidth = 1.6; c.stroke();
 
   var lbl = 'أنت هنا';
-  c.font = '800 ' + Math.round(10*dpr) + 'px Cairo, sans-serif';
+  c.font = '800 10px Cairo, sans-serif';
   c.textAlign = 'center'; c.textBaseline = 'middle';
-  var lw = c.measureText(lbl).width + 13*dpr, lh = 16*dpr, ly = cy + 34*dpr;
+  var lw = c.measureText(lbl).width + 13, lh = 16, ly = cy + 34;
   c.beginPath();
   if(c.roundRect){ c.roundRect(cx - lw/2, ly - lh/2, lw, lh, lh/2); } else { c.rect(cx - lw/2, ly - lh/2, lw, lh); }
   c.fillStyle = 'rgba(3,12,14,0.74)'; c.fill();
-  c.strokeStyle = 'rgba(224,190,85,0.40)'; c.lineWidth = 1*dpr; c.stroke();
-  c.fillStyle = 'rgba(255,255,255,0.94)'; c.fillText(lbl, cx, ly + 0.5*dpr);
+  c.strokeStyle = 'rgba(224,190,85,0.40)'; c.lineWidth = 1; c.stroke();
+  c.fillStyle = 'rgba(255,255,255,0.94)'; c.fillText(lbl, cx, ly + 0.5);
   c.textBaseline = 'alphabetic';
+
+  c.font = '600 8.5px Cairo, sans-serif';
+  try{ c.direction = 'ltr'; }catch(e){}
+  c.textAlign = 'left';
+  c.fillStyle = 'rgba(226,244,250,0.6)';
+  c.fillText('© OpenStreetMap · OpenFreeMap', 10, H - 9);
+  try{ c.direction = 'rtl'; }catch(e){}
+  if(!rdMapReady){
+    c.textAlign = 'right';
+    c.font = '700 9px Cairo, sans-serif';
+    c.fillStyle = 'rgba(255,214,140,0.9)';
+    c.fillText(rdMapFailed ? 'الخريطة مش متاحة على الجهاز ده' : 'الخريطة بتحمّل…', W - 10, 22);
+  }
+  c.textAlign = 'center';
 }
 function rdSub(){
   var el = document.getElementById('rdSub'); if(!el) return;
   var t;
-  if(navigator.onLine === false) t = 'مفيش نت — الرادار مش هيشوف أوردرات';
+  if(navigator.onLine === false) t = 'مفيش نت — الخريطة والبحث محتاجين اتصال';
   else if(S.locState !== 'ok' || !S.loc) t = 'بنحدد موقعك… لازم تسمح بالموقع عشان الرادار يشتغل';
   else {
-    var n = rdOrders().length;
-    t = n ? ('لقينا ' + arNum(n) + ' أوردر قريب منك') : 'بندوّر على أوردرات قريبة منك…';
+    var near = rdOrders().filter(function(x){ return x.km <= rdMaxKm; });
+    t = near.length ? ('لقينا ' + arNum(near.length) + ' أوردر جوه نطاق ' + arNum(rdMaxKm.toFixed(1)) + ' كم')
+                    : ('بندوّر على أوردرات قريبة منك… نطاق ' + arNum(rdMaxKm.toFixed(1)) + ' كم');
   }
   el.textContent = t;
 }
 function rdStats(){
   var el = document.getElementById('rdStats'); if(!el) return;
-  var list = rdOrders(), h = '';
-  h += '<div class="rdchip">نطاق البحث <b>' + arNum(RD_MAX_KM) + ' كم</b></div>';
-  h += '<div class="rdchip">أوردرات متاحة <b>' + arNum(list.length) + '</b></div>';
-  if(list.length) h += '<div class="rdchip">أقرب أوردر <b>' + arNum(list[0].km.toFixed(1)) + ' كم</b></div>';
+  var all = rdOrders();
+  var near = all.filter(function(x){ return x.km <= rdMaxKm; });
+  var h = '';
+  h += '<div class="rdchip">نطاق الرادار <b>' + arNum(rdMaxKm.toFixed(1)) + ' كم</b></div>';
+  h += '<div class="rdchip">أوردرات جوه النطاق <b>' + arNum(near.length) + '</b></div>';
+  if(all.length) h += '<div class="rdchip">أقرب أوردر <b>' + arNum(all[0].km.toFixed(1)) + ' كم</b></div>';
   el.innerHTML = h;
 }
 function renderRadar(){
@@ -3040,6 +3083,7 @@ function renderRadar(){
     toast('وصلك أوردر — الرادار اتقفل');
   }
   if(S.view !== 'radar' || !ok){ rdStop(); return; }
+  rdMapEnsure(); rdMapResize();
   rdSub(); rdStats(); rdStart();
 }
 
