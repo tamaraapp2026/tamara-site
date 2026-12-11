@@ -1199,15 +1199,16 @@ async function enableBio(){
     return;
   }
   if(!(await bioAvailable())){ toast(bioErrText('no_hardware')); return; }
+  toast(L('هنطلب بصمتك دلوقتي…','Asking for your fingerprint…'));
   try{
-    const cred = await navigator.credentials.create({publicKey:{
+    const cred = await Promise.race([navigator.credentials.create({publicKey:{
       challenge: crypto.getRandomValues(new Uint8Array(32)),
       rp:{ name:'Speed Force', id: location.hostname },
       user:{ id: crypto.getRandomValues(new Uint8Array(16)), name: S.me.phone, displayName: S.me.name || S.me.phone },
       pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
       authenticatorSelection:{ authenticatorAttachment:'platform', userVerification:'required', residentKey:'preferred' },
       timeout:60000, attestation:'none'
-    }});
+    }}), new Promise(function(_, rej){ setTimeout(function(){ rej('timeout'); }, 20000); })]);
     if(!cred) return;
     localStorage.setItem('sfd_cust_cred', JSON.stringify({ id: b64(cred.rawId), phone: S.me.phone }));
     renderAccount(); toast(L('البصمة اتفعّلت على الجهاز ده ✓','Biometrics enabled on this device ✓'));
@@ -1259,11 +1260,11 @@ async function bioLogin(){
   const sess = loadSess();
   if(!c || !sess || !sess.token){ showScreen('login'); return; }
   try{
-    const res = await navigator.credentials.get({publicKey:{
+    const res = await Promise.race([navigator.credentials.get({publicKey:{
       challenge: crypto.getRandomValues(new Uint8Array(32)),
       allowCredentials:[{ type:'public-key', id: unb64(c.id) }],
       userVerification:'required', timeout:60000
-    }});
+    }}), new Promise(function(_, rej){ setTimeout(function(){ rej('timeout'); }, 20000); })]);
     if(!res) return;
     S.token = sess.token;
     try{
