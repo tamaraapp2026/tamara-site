@@ -2208,7 +2208,7 @@ document.addEventListener('click', async (e) => {
   const shAccActBtn = e.target.closest('[data-shopaccactive]');
   if(shAccActBtn){ const p = shAccActBtn.dataset.shopaccactive.split('|'); setShopAccountActive(p[0], p[1] === '1'); return; }
   const shTogBtn = e.target.closest('[data-shoptoggle]'); if(shTogBtn){ toggleShop(shTogBtn.dataset.shoptoggle); return; }
-  const shTestBtn = e.target.closest('[data-shoptest]'); if(shTestBtn){ setShopTest(shTestBtn.dataset.shoptest, shTestBtn.dataset.on !== '1'); return; }
+  const shTestBtn = e.target.closest('[data-shoptest]'); if(shTestBtn){ const shs = shopById(shTestBtn.dataset.shoptest); setShopTest(shTestBtn.dataset.shoptest, !(shs && shs.isTest)); return; }
   const shDelBtn = e.target.closest('[data-shopdel]'); if(shDelBtn){ delShop(shDelBtn.dataset.shopdel); return; }
   const itAddBtn = e.target.closest('[data-itemadd]'); if(itAddBtn){ addItem(itAddBtn.dataset.itemadd); return; }
   const itSaveBtn = e.target.closest('[data-itemsave]'); if(itSaveBtn){ saveItemEdit(itSaveBtn.dataset.itemsave, itSaveBtn.dataset.shop); return; }
@@ -2612,7 +2612,7 @@ try{
 
 /* ===== ساعة القاهرة + تحديث اللوحة ===== */
 const TZ_CAIRO = 'Africa/Cairo';
-const DASH_BUILD = '2026-12-11.37';
+const DASH_BUILD = '2026-12-11.38';
 const VER_URL = 'https://tamaraapp2026.github.io/tamara-site/version.json';
 function cairoNow(){
   const now = new Date(), en = (lang() === 'en'), loc = en ? 'en-GB' : 'ar-EG';
