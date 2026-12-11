@@ -278,7 +278,7 @@ async function rpc(fn, args){
 }
 
 /* ---------- تخزين الجلسة ---------- */
-const SHOP_BUILD = '2026-12-11.5';
+const SHOP_BUILD = '2026-12-11.6';
 const K_USER = 'tamara_shop_user', K_TOKEN = 'tamara_shop_token';
 function keepOn(){ const el = document.getElementById('keep'); return el ? !!el.checked : (localStorage.getItem('tamara_shop_keep') !== '0'); }
 function store(k, v){
@@ -472,8 +472,7 @@ function card(o){
     + '<span class="chip ' + esc(o.status) + '">' + esc(st) + '</span>'
     + '<span class="spacer"></span><span class="when">' + when + '</span></div>'
     + '<div class="row"><span class="lbl">العميل</span><span><b>' + esc(o.customer || '—') + '</b></span></div>'
-    + (o.phone ? '<div class="row"><span class="lbl">الهاتف</span><a href="tel:' + esc(o.phone) + '" style="color:#1D4ED8;font-weight:700;text-decoration:none" dir="ltr">' + esc(o.phone) + '</a>'
-        + ' <a href="' + esc(waLink(o.phone, 'مرحبًا، بخصوص طلبك رقم ' + (o.code || '') + ' من ' + ((S.shop && S.shop.name) || ''))) + '" target="_blank" rel="noopener" aria-label="واتساب" style="color:#128C4A;display:inline-flex;align-items:center;margin-inline-start:6px">' + waIcon(15) + '</a></div>' : '')
+    + (o.phone ? '<div class="row"><span class="lbl">الهاتف</span><a href="tel:' + esc(o.phone) + '" style="color:#1D4ED8;font-weight:700;text-decoration:none" dir="ltr">' + esc(o.phone) + '</a></div>' : '')
     + (o.address ? '<div class="row"><span class="lbl">العنوان</span><span>' + esc(o.address) + '</span></div>' : '')
     + driverLine(o)
     + itemsHtml(o)
@@ -483,7 +482,8 @@ function card(o){
     + (b === 'done' ? '' : '<div><span class="prep' + (p.ok ? ' ok' : '') + '">' + esc(p.t) + '</span></div>')
     + '<div class="acts">' + readyBtn
     + (o.phone ? '<a class="btn ghost" href="tel:' + esc(o.phone) + '">اتصال بالعميل</a>' : '')
-    + (o.phone ? '<a class="btn ghost" href="' + esc(waLink(o.phone, 'مرحبًا، بخصوص طلبك رقم ' + (o.code || '') + ' من ' + ((S.shop && S.shop.name) || ''))) + '" target="_blank" rel="noopener" style="color:#128C4A;border-color:#BFE8D2;display:inline-flex;align-items:center;gap:6px">' + waIcon(15) + ' واتساب</a>' : '')
+    + (o.phone ? '<a class="btn ghost" href="' + esc(waLink(o.phone, 'مرحبًا، بخصوص طلبك رقم ' + (o.code || '') + ' من ' + ((S.shop && S.shop.name) || ''))) + '" target="_blank" rel="noopener" style="color:#128C4A;border-color:#BFE8D2;display:inline-flex;align-items:center;gap:6px">' + waIcon(15) + ' واتساب العميل</a>' : '')
+    + (o.driverPhone ? '<a class="btn ghost" href="' + esc(waLink(o.driverPhone, 'مرحبًا، بخصوص طلب رقم ' + (o.code || '') + ' من ' + ((S.shop && S.shop.name) || ''))) + '" target="_blank" rel="noopener" style="color:#128C4A;border-color:#BFE8D2;display:inline-flex;align-items:center;gap:6px">' + waIcon(15) + ' واتساب المندوب</a>' : '')
     + (((o.status === 'new' || o.status === 'held') && !o.driverId) ? '<button class="btn ghost" data-cancel="' + esc(o.id) + '">إلغاء الطلب</button>' : '')
     + '</div></div>';
 }
