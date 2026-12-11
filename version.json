@@ -1,13 +1,13 @@
 {
   "app": {
-    "versionCode": 53,
-    "versionName": "1.50",
-    "url": "https://tamaraapp2026.github.io/tamara-site/Tamara-Driver-1.50-vc53.apk",
+    "versionCode": 54,
+    "versionName": "1.51",
+    "url": "https://tamaraapp2026.github.io/tamara-site/Tamara-Driver-1.51-vc54.apk",
     "minVersionCode": 12,
-    "publishedAt": "2026-12-11T04:40:20+02:00",
-    "md5": "873d0fdf37e5132c2674617c2138e067",
-    "bytes": 4016403,
-    "notes": "نصوص الاسم في إشعارات الأندرويد بقت SFD Driver"
+    "publishedAt": "2026-12-11T04:46:33+02:00",
+    "md5": "a92f9cb3b6eb926acae28e2c262659f0",
+    "bytes": 4021316,
+    "notes": "أيقونة إشعارات SFD (البرق الأبيض) في كل إشعارات التطبيق + أيقونة كبيرة بلون العلامة"
   },
   "dash": {
     "build": "2026-12-11.43",
