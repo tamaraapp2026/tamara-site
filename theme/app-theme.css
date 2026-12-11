@@ -274,3 +274,75 @@ body[data-app]{
 [data-app="shop"] .itRow input{ border: 1.5px solid var(--sfd-line); border-radius: var(--sfd-radius-sm); }
 [data-app="shop"] .total b,
 [data-app="shop"] .money b{ font-family: var(--sfd-font-en); }
+
+/* ---------- 12) تبويبات البورد: صف واحد مصمم ---------- */
+[data-app="dashboard"] .tabsbar{
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(146px, 1fr));
+  gap: var(--sfd-space-2);
+  padding: var(--sfd-space-2);
+  margin-bottom: var(--sfd-space-5);
+  background: var(--sfd-surface);
+  border: 1px solid var(--sfd-line);
+  border-radius: var(--sfd-radius-lg);
+  box-shadow: var(--sfd-shadow-sm);
+}
+[data-app="dashboard"] .tb{
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 9px;
+  height: 44px;
+  min-width: 0;
+  padding: 0 13px;
+  background: transparent;
+  border: 1.5px solid transparent;
+  border-radius: var(--sfd-radius-md);
+  color: var(--sfd-text-muted);
+  font: 800 13px/1 var(--sfd-font-ar);
+  transition: background .16s ease, color .16s ease, border-color .16s ease, box-shadow .16s ease;
+}
+[data-app="dashboard"] .tb svg{
+  width: 18px; height: 18px; flex: none;
+  stroke: currentColor; fill: none;
+  stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round;
+  opacity: .75;
+}
+[data-app="dashboard"] .tb .lbl{
+  min-width: 0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+[data-app="dashboard"] .tb:hover{
+  background: var(--sfd-surface-2);
+  border-color: var(--sfd-line);
+  color: var(--sfd-text);
+}
+[data-app="dashboard"] .tb:hover svg{ opacity: 1; }
+[data-app="dashboard"] .tb.on{
+  background: var(--sfd-tab-active);
+  border-color: var(--sfd-tab-active);
+  color: var(--sfd-brand-ink);
+  box-shadow: 0 8px 20px rgba(255,205,10,.32);
+}
+[data-app="dashboard"] .tb.on svg{ opacity: 1; }
+[data-app="dashboard"] .tb .badge{
+  margin-inline-start: auto;
+  background: var(--sfd-danger); color: #fff;
+  border: 0; border-radius: var(--sfd-radius-pill);
+  padding: 1px 7px; min-width: 20px;
+  font: 800 11px/1.5 var(--sfd-font-en); text-align: center;
+}
+[data-app="dashboard"] .tb.on .badge{
+  background: var(--sfd-brand-ink); color: var(--sfd-brand-yellow);
+}
+@media (max-width: 820px){
+  [data-app="dashboard"] .tabsbar{
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  [data-app="dashboard"] .tabsbar::-webkit-scrollbar{ display: none; }
+  [data-app="dashboard"] .tb{ flex: 0 0 auto; scroll-snap-align: start; }
+}
