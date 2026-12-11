@@ -98,7 +98,7 @@ h2.sec small{font-size:12px;color:var(--muted);font-weight:600}
 .shops{display:grid;gap:12px}
 .shop{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);display:flex;gap:12px;padding:12px;align-items:center;position:relative;overflow:hidden}
 .shop .av{width:62px;height:62px;border-radius:18px;flex:none;display:flex;align-items:center;justify-content:center;
-  font-weight:900;font-size:22px;color:#fff;background:var(--dark);overflow:hidden}
+  font-weight:900;font-size:26px;line-height:1;color:#fff;background:var(--dark);overflow:hidden}
 .shop .av img{width:100%;height:100%;object-fit:cover}
 .shop .info{flex:1;min-width:0}
 .shop .nm{font-weight:800;font-size:15.5px;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -534,6 +534,7 @@ function renderShops(){
     if(s.area) meta.push(esc(s.area));
     meta.push('توصيل ' + money(s.fee));
     if(s.prepMins) meta.push('جاهز في ' + arNum(s.prepMins) + ' د');
+    if(Number(s.minOrder) > 0) meta.push('أقل طلب ' + money(s.minOrder));
     const closed = (s.open === false);
     return '<div class="shop' + (closed ? ' closed' : '') + '" data-shop="' + esc(s.id) + '">'
       + (closed ? '<span class="badge">مقفول</span>' : '')
@@ -564,6 +565,7 @@ function openShop(id){
   if(s.area) bits.push(s.area);
   bits.push('توصيل ' + money(s.fee));
   if(s.prepMins) bits.push('جاهز في ' + arNum(s.prepMins) + ' د');
+  if(Number(s.minOrder) > 0) bits.push('أقل طلب ' + money(s.minOrder));
   $('#shopSub').textContent = bits.join(' · ');
   renderShopItems();
   $('#shopScreen').classList.remove('hide');
