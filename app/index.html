@@ -516,6 +516,30 @@ html[data-theme="dark"] .of{color:#E0BE55}
 #ptr.busy .ptrs{animation:ptrspin .7s linear infinite}
 #ptr.ready .ptrs{border-top-color:var(--ok)}
 @keyframes ptrspin{to{transform:rotate(360deg)}}
+
+/* ---------- الرادار ---------- */
+#view-radar .rdtop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 2px 10px}
+#view-radar .rdt{font-size:17px;font-weight:800;letter-spacing:-.2px}
+#view-radar .rds{font-size:11.5px;color:var(--muted);font-weight:700;margin-top:3px}
+#view-radar .rdref{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 13px;font-size:12px;font-weight:800;color:var(--ink);box-shadow:var(--sh-sm)}
+#view-radar .rdwrap{position:relative;border-radius:24px;overflow:hidden;background:#07100F;
+  border:1px solid rgba(126,226,255,.20);box-shadow:0 20px 44px -26px rgba(0,0,0,.85)}
+#view-radar canvas{display:block;width:100%;height:54vh;min-height:310px}
+#view-radar .rdbadge{position:absolute;top:11px;right:11px;display:flex;align-items:center;gap:6px;font-size:10.5px;font-weight:800;
+  color:#7FE3FF;background:rgba(7,24,26,.74);border:1px solid rgba(126,226,255,.30);border-radius:99px;padding:6px 10px}
+#view-radar .rdbadge i{width:7px;height:7px;border-radius:50%;background:#3DDC97;box-shadow:0 0 0 0 rgba(61,220,151,.6);animation:rdPulse 1.6s infinite}
+@keyframes rdPulse{0%{box-shadow:0 0 0 0 rgba(61,220,151,.55)}70%{box-shadow:0 0 0 9px rgba(61,220,151,0)}100%{box-shadow:0 0 0 0 rgba(61,220,151,0)}}
+#view-radar .rdlegend{position:absolute;bottom:10px;right:11px;display:flex;align-items:center;gap:6px;font-size:10px;font-weight:700;
+  color:rgba(226,248,255,.74);background:rgba(7,24,26,.62);border-radius:99px;padding:5px 10px}
+#view-radar .dotc{width:7px;height:7px;border-radius:50%;display:inline-block}
+#view-radar .dotc.me{background:#E0BE55}
+#view-radar .dotc.ord{background:#3DDC97;margin-inline-start:7px}
+#view-radar .rdstats{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#view-radar .rdchip{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 12px;font-size:11.5px;font-weight:800;
+  color:var(--ink2);box-shadow:var(--sh-sm)}
+#view-radar .rdchip b{color:var(--gold2);font-size:13px}
+html[data-theme="dark"] #view-radar .rdchip b{color:#E0BE55}
+#view-radar .rdnote{font-size:11px;color:var(--muted);line-height:1.85;margin:12px 2px 0}
 </style>
 </head>
 <body>
@@ -596,6 +620,22 @@ html[data-theme="dark"] .of{color:#E0BE55}
       <div id="list"></div>
     </div>
 
+    <div id="view-radar" class="hide">
+      <div class="rdtop">
+        <div>
+          <div class="rdt">الرادار</div>
+          <div class="rds" id="rdSub">بندوّر على أوردرات قريبة منك…</div>
+        </div>
+        <button class="rdref" id="rdRef" type="button">تحديث</button>
+      </div>
+      <div class="rdwrap">
+        <canvas id="rdCanvas"></canvas>
+        <div class="rdbadge"><i></i> بحث نشط</div>
+        <div class="rdlegend"><span class="dotc me"></span> موقعك <span class="dotc ord"></span> أوردر متاح</div>
+      </div>
+      <div class="rdstats" id="rdStats"></div>
+      <div class="rdnote">الرادار بيظهر بس لما ميكونش معاك أوردر شغّال. أول ما يوصلك أوردر بيقفل لوحده، ويرجعلك تاني بعد ما تسلّم.</div>
+    </div>
     <div id="view-day" class="hide">
       <div class="topbar">
         <button class="bk" id="dayBack" aria-label="رجوع"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -733,6 +773,7 @@ html[data-theme="dark"] .of{color:#E0BE55}
   </main>
   <nav>
     <button class="on" data-nav="orders" style="--c1:#FFC64D;--c2:#E08A00;--cs:rgba(224,138,0,.45);--ring:rgba(255,198,77,.28)"><span class="tile"><svg viewBox="0 0 24 24" fill="none"><defs><linearGradient id="ico" x1="6" y1="3" x2="18" y2="21" gradientUnits="userSpaceOnUse"><stop stop-color="#FFD37A"/><stop offset="1" stop-color="#E08A00"/></linearGradient></defs><path d="M6.6 3.4h10.8a1.3 1.3 0 0 1 1.3 1.3v15.2l-2.3-1.35-2.2 1.35-2.2-1.35-2.2 1.35-2.2-1.35-2.3 1.35V4.7a1.3 1.3 0 0 1 1.3-1.3Z" fill="url(#ico)"/><path d="M9 8h5.6M9 11.3h4.2" stroke="#fff" stroke-opacity=".85" stroke-width="1.4" stroke-linecap="round"/><circle cx="16.2" cy="15.4" r="3.3" fill="#fff" fill-opacity=".97"/><path d="M14.7 15.4l1.05 1.05L17.6 14.6" stroke="#0E9F6E" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>الطلبات</span></button>
+    <button data-nav="radar" id="radarNav" class="hide" style="--c1:#8EEBFF;--c2:#0891B2;--cs:rgba(8,145,178,.42);--ring:rgba(142,235,255,.28)"><span class="tile"><svg viewBox="0 0 24 24" fill="none"><defs><linearGradient id="icr" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse"><stop stop-color="#C6F5FF"/><stop offset="1" stop-color="#0891B2"/></linearGradient></defs><circle cx="12" cy="12" r="8.6" stroke="url(#icr)" stroke-width="1.7"/><circle cx="12" cy="12" r="5" stroke="url(#icr)" stroke-width="1.4" stroke-opacity=".75"/><path d="M12 12 18.4 7.4" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="12" r="1.9" fill="#fff"/><circle cx="15.4" cy="14.6" r="1.5" fill="#0E9F6E"/><circle cx="8.7" cy="8.9" r="1.2" fill="#fff" fill-opacity=".85"/></svg></span><span>الرادار</span></button>
     <button data-nav="wallet" style="--c1:#5BE3B0;--c2:#0E9F6E;--cs:rgba(14,159,110,.42);--ring:rgba(91,227,176,.28)"><span class="tile"><svg viewBox="0 0 24 24" fill="none"><defs><linearGradient id="icw" x1="4" y1="9" x2="20" y2="21" gradientUnits="userSpaceOnUse"><stop stop-color="#7BF0C4"/><stop offset="1" stop-color="#0E9F6E"/></linearGradient><linearGradient id="icwc" x1="17" y1="3" x2="23" y2="10" gradientUnits="userSpaceOnUse"><stop stop-color="#FFE9A8"/><stop offset="1" stop-color="#D9A21B"/></linearGradient></defs><path d="M4 11.5h13.2A2.8 2.8 0 0 1 20 14.3v3.4a2.8 2.8 0 0 1-2.8 2.8H6.3A2.3 2.3 0 0 1 4 18.2v-6.7Z" fill="url(#icw)"/><path d="M4.6 11.9h15" stroke="#fff" stroke-opacity=".4" stroke-width="1.2"/><circle cx="19.6" cy="7.6" r="3.6" fill="url(#icwc)"/><path d="M19.6 6.1v3M18.6 6.9h2M18.6 8.4h2" stroke="#8A6A00" stroke-width=".9" stroke-linecap="round"/><circle cx="15.9" cy="16.1" r="1.1" fill="#0B3B2E" fill-opacity=".3"/></svg></span><span>المحفظة</span></button>
     <button data-nav="support" style="--c1:#7FB6FF;--c2:#2563EB;--cs:rgba(37,99,235,.42);--ring:rgba(127,182,255,.28)"><span class="tile"><svg viewBox="0 0 24 24" fill="none"><defs><linearGradient id="ics" x1="4" y1="4" x2="20" y2="21" gradientUnits="userSpaceOnUse"><stop stop-color="#9CC4FF"/><stop offset="1" stop-color="#2563EB"/></linearGradient></defs><path d="M4.6 14v-2.2a7.4 7.4 0 0 1 14.8 0V14" stroke="url(#ics)" stroke-width="2.6" stroke-linecap="round"/><rect x="2.6" y="12.4" width="4.6" height="7.2" rx="2.3" fill="url(#ics)"/><rect x="16.8" y="12.4" width="4.6" height="7.2" rx="2.3" fill="url(#ics)"/><path d="M19.4 19.6c0 1.7-1.7 2.6-4.2 2.6" stroke="url(#ics)" stroke-width="1.9" stroke-linecap="round"/><path d="M8.4 13.8h.1" stroke="#fff" stroke-opacity=".65" stroke-width="1.8" stroke-linecap="round"/></svg></span><span>الدعم</span></button>
     <button data-nav="ann" style="--c1:#C4A6FF;--c2:#7C3AED;--cs:rgba(124,58,237,.42);--ring:rgba(196,166,255,.28)"><span class="tile"><svg viewBox="0 0 24 24" fill="none"><defs><linearGradient id="ica" x1="3" y1="6" x2="17" y2="18" gradientUnits="userSpaceOnUse"><stop stop-color="#D8BEFF"/><stop offset="1" stop-color="#7C3AED"/></linearGradient></defs><path d="M3.4 10.3v3.4a1 1 0 0 0 .8 1l1.8.4V8.9l-1.8.4a1 1 0 0 0-.8 1Z" fill="url(#ica)"/><path d="M6 8.4 15.6 4.6a.9.9 0 0 1 1.2.8v12.2a.9.9 0 0 1-1.2.8L6 14.6V8.4Z" fill="url(#ica)"/><path d="M8.6 15.2v3a1.7 1.7 0 0 0 3.4 0v-2.3" stroke="url(#ica)" stroke-width="1.9" stroke-linecap="round"/><path d="M19.4 9.3a4 4 0 0 1 0 5.4" stroke="url(#ica)" stroke-width="1.7" stroke-linecap="round"/><path d="M20.8 4.6l.5-1.2.5 1.2 1.2.5-1.2.5-.5 1.2-.5-1.2-1.2-.5 1.2-.5Z" fill="#B79BFF"/></svg></span><span id="annNav">الإعلانات</span></button>
@@ -1539,7 +1580,7 @@ function renderShiftBar(){
 /* ===== ملخص اليوم: كارت + شاشة ===== */
 function openDay(){
   S.view = 'day';
-  ['orders','wallet','account','support','ann'].forEach(function(v){
+  ['orders','wallet','account','support','ann','radar'].forEach(function(v){
     var el = document.getElementById('view-' + v); if(el) el.classList.add('hide');
   });
   var vd = document.getElementById('view-day'); if(vd) vd.classList.remove('hide');
@@ -1701,6 +1742,7 @@ function render(){
       <div class="r">+${money(o.fee)} ج.م</div>
     </div>`).join('') || '<div class="empty">لا توجد طلبات مسلَّمة بعد</div>';
 
+  try{ renderRadar(); }catch(e){ bootErr('radarRender', e); }
   if(document.getElementById('myData')) loadMyData(false);
   if(document.getElementById('bubbleState')) renderBubbleState();
   $('#accName').textContent = S.driver.name;
@@ -2361,6 +2403,7 @@ document.addEventListener('click', (e) => {
   const t = e.target.closest('[data-tab]'); if(t){ S.tab = t.dataset.tab; render(); return; }
   const c = e.target.closest('[data-open]'); if(c){ openDetail(c.dataset.open); return; }
   const a = e.target.closest('[data-act]'); if(a){ act(a.dataset.act); return; }
+  const rdr = e.target.closest('#rdRef'); if(rdr){ refreshView(); return; }
   const n = e.target.closest('[data-nav]');
   if(n){
     S.view = n.dataset.nav;
@@ -2371,6 +2414,8 @@ document.addEventListener('click', (e) => {
     $('#view-account').classList.toggle('hide', S.view !== 'account');
     $('#view-support').classList.toggle('hide', S.view !== 'support');
     const va = document.getElementById('view-ann'); if(va) va.classList.toggle('hide', S.view !== 'ann');
+    const vra = document.getElementById('view-radar'); if(vra) vra.classList.toggle('hide', S.view !== 'radar');
+    if(S.view === 'radar'){ loadOrders(); }
     if(S.view === 'ann'){ loadAnn(); }
     if(S.view === 'support'){ S.supUnread = 0; pushBadge(); renderSupportCall(); loadSupport(); renderSupport(); }
     render(); return;
@@ -2807,6 +2852,192 @@ function wireSafeBox(){
 }
 if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wireSafeBox); else wireSafeBox();
 window.addEventListener('error', function(ev){ bootErr('window', ev.error || ev.message); });
+
+/* ============ الرادار: بحث عن أوردرات قريبة ============ */
+var RD_MAX_KM = 5;
+var rdRaf = 0, rdAngle = -Math.PI/2, rdLast = 0, rdBg = null, rdBgKey = '';
+function myActiveOrders(){
+  return allOrders().filter(function(o){ return mine(o) && (o.status === 'accepted' || o.status === 'picked'); });
+}
+function rdAllowed(){ return myActiveOrders().length === 0; }
+function rdOrders(){
+  var out = [];
+  if(!S.loc || !S.driver) return out;
+  var me = {lat:S.loc.lat, lng:S.loc.lng};
+  allOrders().forEach(function(o){
+    if(o.status !== 'new') return;
+    if(o.driverId && o.driverId !== S.driver.id) return;
+    var la = +o.pickupLat, ln = +o.pickupLng;
+    if(!isFinite(la) || !isFinite(ln) || (!la && !ln)) return;
+    out.push({o:o, km: distM(me, {lat:la, lng:ln})/1000, lat:la, lng:ln});
+  });
+  out.sort(function(a,b){ return a.km - b.km; });
+  return out;
+}
+function rdStop(){ if(rdRaf){ try{ cancelAnimationFrame(rdRaf); }catch(e){} rdRaf = 0; } }
+function rdStart(){ if(!rdRaf){ rdLast = 0; rdRaf = requestAnimationFrame(rdTick); } }
+function rdTick(ts){
+  var cv = document.getElementById('rdCanvas');
+  if(!cv || S.view !== 'radar' || !rdAllowed()){ rdStop(); return; }
+  var dt = rdLast ? Math.min(64, ts - rdLast) : 16;
+  rdLast = ts;
+  rdAngle += dt * 0.0021;
+  if(rdAngle > Math.PI*2) rdAngle -= Math.PI*2;
+  try{ rdDraw(cv, ts); }catch(e){ bootErr('radarDraw', e); rdStop(); return; }
+  rdRaf = requestAnimationFrame(rdTick);
+}
+function rdMulberry(a){
+  return function(){
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    var t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function rdBgCanvas(w, h, dpr){
+  var key = w + 'x' + h;
+  if(rdBg && rdBgKey === key) return rdBg;
+  var c = document.createElement('canvas'); c.width = w; c.height = h;
+  var x = c.getContext('2d');
+  var g = x.createRadialGradient(w*0.5, h*0.46, 0, w*0.5, h*0.46, Math.max(w,h)*0.78);
+  g.addColorStop(0, '#0D1E22'); g.addColorStop(0.55, '#08161A'); g.addColorStop(1, '#04090B');
+  x.fillStyle = g; x.fillRect(0, 0, w, h);
+  var rnd = rdMulberry(778899);
+  var bs = 30*dpr, bx, by;
+  for(bx = 0; bx < w; bx += bs){
+    for(by = 0; by < h; by += bs){
+      if(rnd() < 0.45) continue;
+      var pad = 2*dpr;
+      x.fillStyle = 'rgba(140,210,225,' + (0.016 + rnd()*0.02).toFixed(3) + ')';
+      x.fillRect(bx+pad, by+pad, Math.max(2, bs-2*pad-rnd()*5*dpr), Math.max(2, bs-2*pad-rnd()*5*dpr));
+    }
+  }
+  var y = 6*dpr, i = 0;
+  while(y < h){
+    x.fillStyle = 'rgba(150,215,230,' + (i%3===0 ? '0.060' : '0.032') + ')';
+    x.fillRect(0, y, w, (i%3===0 ? 3.2 : 1.6)*dpr);
+    y += (i%3===0 ? 78 : 44)*dpr + rnd()*9*dpr; i++;
+  }
+  var xx = 8*dpr; i = 0;
+  while(xx < w){
+    x.fillStyle = 'rgba(150,215,230,' + (i%3===0 ? '0.055' : '0.030') + ')';
+    x.fillRect(xx, 0, (i%3===0 ? 3.2 : 1.6)*dpr, h);
+    xx += (i%3===0 ? 86 : 52)*dpr + rnd()*9*dpr; i++;
+  }
+  x.save(); x.translate(w*0.5, h*0.5); x.rotate(-0.52);
+  x.fillStyle = 'rgba(150,215,230,0.055)'; x.fillRect(-w, -4*dpr, w*2, 8*dpr);
+  x.restore();
+  rdBg = c; rdBgKey = key; return c;
+}
+function rdDraw(cv, ts){
+  var r = cv.getBoundingClientRect();
+  var dpr = Math.min(2, window.devicePixelRatio || 1);
+  var w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
+  if(!w || !h) return;
+  if(cv.width !== w || cv.height !== h){ cv.width = w; cv.height = h; rdBg = null; }
+  var c = cv.getContext('2d');
+  c.clearRect(0, 0, w, h);
+  c.drawImage(rdBgCanvas(w, h, dpr), 0, 0);
+  var cx = w/2, cy = h/2, R = Math.min(w, h)/2 - 10*dpr;
+  var scale = R / RD_MAX_KM;
+  c.save();
+  c.strokeStyle = 'rgba(126,226,255,0.16)'; c.lineWidth = 1*dpr;
+  for(var i = 1; i <= 4; i++){ c.beginPath(); c.arc(cx, cy, R*i/4, 0, Math.PI*2); c.stroke(); }
+  c.strokeStyle = 'rgba(126,226,255,0.09)';
+  c.beginPath();
+  c.moveTo(cx-R, cy); c.lineTo(cx+R, cy);
+  c.moveTo(cx, cy-R); c.lineTo(cx, cy+R);
+  c.stroke();
+  c.strokeStyle = 'rgba(126,226,255,0.30)'; c.lineWidth = 1.6*dpr;
+  c.beginPath(); c.arc(cx, cy, R, 0, Math.PI*2); c.stroke();
+  c.restore();
+
+  var sweep = rdAngle, trail = Math.PI*0.9, steps = 34, s;
+  for(s = 0; s < steps; s++){
+    var a0 = sweep - trail*(s/steps), a1 = sweep - trail*((s+1)/steps);
+    var al = 0.20 * Math.pow(1 - s/steps, 1.7);
+    c.beginPath(); c.moveTo(cx, cy); c.arc(cx, cy, R, a1, a0); c.closePath();
+    c.fillStyle = 'rgba(61,220,151,' + al.toFixed(3) + ')'; c.fill();
+  }
+  c.beginPath(); c.moveTo(cx, cy);
+  c.lineTo(cx + Math.cos(sweep)*R, cy + Math.sin(sweep)*R);
+  c.strokeStyle = 'rgba(190,255,235,0.75)'; c.lineWidth = 1.8*dpr; c.stroke();
+
+  var ph = ((ts || 0) % 2400) / 2400;
+  c.beginPath(); c.arc(cx, cy, Math.max(1, R*ph), 0, Math.PI*2);
+  c.strokeStyle = 'rgba(61,220,151,' + (0.30*(1-ph)).toFixed(3) + ')';
+  c.lineWidth = 1.4*dpr; c.stroke();
+
+  var list = rdOrders(), me = S.loc;
+  if(me){
+    var cosLat = Math.cos(me.lat * Math.PI/180), k;
+    for(k = 0; k < list.length; k++){
+      var it = list[k];
+      if(it.km > RD_MAX_KM) continue;
+      var dxkm = (it.lng - me.lng) * 111.32 * cosLat;
+      var dykm = (me.lat - it.lat) * 110.57;
+      var px = cx + dxkm*scale, py = cy - dykm*scale;
+      var ang = Math.atan2(py-cy, px-cx);
+      var diff = Math.abs(((ang - sweep + Math.PI*3) % (Math.PI*2)) - Math.PI);
+      var hot = diff < 0.45;
+      if(hot){
+        c.beginPath(); c.arc(px, py, 12*dpr, 0, Math.PI*2);
+        c.fillStyle = 'rgba(61,220,151,0.16)'; c.fill();
+      }
+      c.beginPath(); c.arc(px, py, (hot ? 4.6 : 3.4)*dpr, 0, Math.PI*2);
+      c.fillStyle = hot ? 'rgba(150,255,210,0.98)' : 'rgba(61,220,151,0.55)'; c.fill();
+      if(hot){ c.strokeStyle = 'rgba(255,255,255,0.85)'; c.lineWidth = 1.2*dpr; c.stroke(); }
+    }
+  }
+
+  var pul = 0.5 + 0.5*Math.sin((ts || 0)/420);
+  c.beginPath(); c.arc(cx, cy, (15 + 9*pul)*dpr, 0, Math.PI*2);
+  c.fillStyle = 'rgba(224,190,85,' + (0.08 + 0.10*(1-pul)).toFixed(3) + ')'; c.fill();
+  c.beginPath(); c.arc(cx, cy, 6.5*dpr, 0, Math.PI*2);
+  c.fillStyle = '#E0BE55'; c.fill();
+  c.strokeStyle = 'rgba(255,255,255,0.9)'; c.lineWidth = 1.6*dpr; c.stroke();
+
+  c.font = '800 ' + Math.round(10.5*dpr) + 'px Cairo, sans-serif';
+  c.textAlign = 'center';
+  c.lineWidth = 3*dpr; c.strokeStyle = 'rgba(3,10,12,0.85)';
+  c.strokeText('أنت هنا', cx, cy + 40*dpr);
+  c.fillStyle = 'rgba(255,255,255,0.92)';
+  c.fillText('أنت هنا', cx, cy + 40*dpr);
+}
+function rdSub(){
+  var el = document.getElementById('rdSub'); if(!el) return;
+  var t;
+  if(navigator.onLine === false) t = 'مفيش نت — الرادار مش هيشوف أوردرات';
+  else if(S.locState !== 'ok' || !S.loc) t = 'بنحدد موقعك… لازم تسمح بالموقع عشان الرادار يشتغل';
+  else {
+    var n = rdOrders().length;
+    t = n ? ('لقينا ' + arNum(n) + ' أوردر قريب منك') : 'بندوّر على أوردرات قريبة منك…';
+  }
+  el.textContent = t;
+}
+function rdStats(){
+  var el = document.getElementById('rdStats'); if(!el) return;
+  var list = rdOrders(), h = '';
+  h += '<div class="rdchip">نطاق البحث <b>' + arNum(RD_MAX_KM) + ' كم</b></div>';
+  h += '<div class="rdchip">أوردرات متاحة <b>' + arNum(list.length) + '</b></div>';
+  if(list.length) h += '<div class="rdchip">أقرب أوردر <b>' + arNum(list[0].km.toFixed(1)) + ' كم</b></div>';
+  el.innerHTML = h;
+}
+function renderRadar(){
+  var nav = document.getElementById('radarNav'); if(!nav) return;
+  var ok = rdAllowed();
+  nav.classList.toggle('hide', !ok);
+  var vr = document.getElementById('view-radar'); if(!vr) return;
+  if(!ok && S.view === 'radar'){
+    S.view = 'orders';
+    vr.classList.add('hide');
+    var vo = document.getElementById('view-orders'); if(vo) vo.classList.remove('hide');
+    document.querySelectorAll('nav button').forEach(function(b){ b.classList.toggle('on', b.dataset.nav === 'orders'); });
+    toast('وصلك أوردر — الرادار اتقفل');
+  }
+  if(S.view !== 'radar' || !ok){ rdStop(); return; }
+  rdSub(); rdStats(); rdStart();
+}
 
 /* ============ السحب لأسفل للتحديث ============ */
 var PTR = { on:false, y0:0, pull:0, busy:false, ran:false };

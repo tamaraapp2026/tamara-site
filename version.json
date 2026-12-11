@@ -1,13 +1,13 @@
 {
   "app": {
-    "versionCode": 47,
-    "versionName": "1.44",
-    "url": "https://tamaraapp2026.github.io/tamara-site/Tamara-Driver-1.44-vc47.apk",
+    "versionCode": 48,
+    "versionName": "1.45",
+    "url": "https://tamaraapp2026.github.io/tamara-site/Tamara-Driver.apk",
     "minVersionCode": 12,
-    "publishedAt": "2026-12-11T02:36:47+02:00",
-    "md5": "91075e0ad5e8904cd56867d2c9e73000",
-    "bytes": 3485771,
-    "notes": "السحب لأسفل للتحديث (ريفريش) + الفقاعة تظهر في الخلفية فقط + أصناف الطلب وواتساب المطعم والعميل"
+    "publishedAt": "2026-12-11T02:45:05+02:00",
+    "md5": "e3e05165c186bbf901e2d1ebb5fdff3a",
+    "bytes": 3489403,
+    "notes": "تاب الرادار: خريطة بحث دوّارة عن الأوردرات القريبة، بيظهر لما المندوب ميكونش معاه أوردر"
   },
   "dash": {
     "build": "2026-12-11.35",
