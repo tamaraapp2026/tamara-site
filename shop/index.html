@@ -51,6 +51,21 @@ header .live.off i{background:var(--bad);animation:none}
 .obar button{border:0;border-radius:10px;padding:8px 12px;font:inherit;font-size:11.5px;font-weight:800;background:#0E7A3D;color:#fff;white-space:nowrap}
 .obar.closed{background:#FEECEB;color:#B42318;border-bottom-color:#F7CFCB}
 .obar.closed button{background:#B42318}
+.tabs{display:flex;gap:7px;margin-bottom:12px}
+.tabs button{flex:1;font:inherit;font-size:12.5px;font-weight:800;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:#555}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.icard{background:#fff;border:1px solid var(--line);border-radius:15px;padding:12px 13px;margin-bottom:10px}
+.icard .ih{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.icard .ih b{font-size:13.5px}
+.icard .is{font-size:11.5px;color:#777;margin-top:5px;line-height:1.7}
+.icard .ia{display:flex;gap:7px;margin-top:9px;flex-wrap:wrap}
+.icard .ia button{font:inherit;font-size:11.5px;font-weight:800;padding:7px 11px;border-radius:10px;border:1.5px solid var(--line);background:#fff;color:var(--ink)}
+.icard .ia button.dgr{color:#B42318;border-color:#F3C6C6}
+.ihead2{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.ihead2 b{flex:1;font-size:13.5px}
+.hint2{font-size:11px;color:#9A9A9A;line-height:1.8;margin-top:6px}
+#itemSheet{position:fixed;inset:0;background:rgba(10,10,10,.45);display:none;z-index:120;padding:14px;overflow-y:auto}
+#itemSheet.on{display:block}
 .wrap{padding:14px 14px 28px;max-width:620px;margin:0 auto}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:13px}
 .stat{background:#fff;border:1px solid var(--line);border-radius:15px;padding:12px 13px}
@@ -141,6 +156,8 @@ header .new{background:var(--ink);color:#fff;padding:8px 12px;border-radius:11px
   </header>
   <div class="obar" id="openBar"><span class="t" id="openTxt">المطعم مفتوح — بيوصلك طلبات جديدة</span><button id="openBtn">إغلاق المطعم</button></div>
   <div class="wrap">
+    <div class="tabs" id="tabs"><button data-t="orders" class="on">الطلبات</button><button data-t="items">الأصناف والأسعار</button></div>
+    <div id="viewOrders">
     <div id="todayBar" style="font-size:11.5px;color:#8A8A8A;font-weight:700;margin-bottom:10px;display:flex;gap:10px;flex-wrap:wrap">
       <span id="todayDate"></span><span id="todayTime"></span>
     </div>
@@ -157,9 +174,29 @@ header .new{background:var(--ink);color:#fff;padding:8px 12px;border-radius:11px
       <button data-f="done">مكتملة</button>
     </div>
     <div id="orders"></div>
+    </div>
+    <div id="viewItems" class="hide">
+      <div class="ihead2"><b>أصناف المطعم وأسعارها</b><button class="btn" id="newItemBtn" style="padding:9px 13px;font-size:12px">+ صنف جديد</button></div>
+      <div id="itemsList"></div>
+      <div class="hint2">الأصناف دي هي نفسها اللي بتظهر في «+ طلب» وفي البورد، فأي تعديل هنا بيظهر هناك على طول. «إيقاف مؤقت» بيشيل الصنف من قائمة الطلب من غير ما يتمسح.</div>
+    </div>
     <footer>Developed by Mr. Bassem Reda · COPYRIGHTS RESERVED © 2026<span id="ver" style="display:block;font-size:10px;color:#C4C4C4;margin-top:2px"></span></footer>
   </div>
 </div>
+
+<div id="itemSheet"><div class="sheetIn">
+  <div class="sh"><h3 id="itemTitle">صنف جديد</h3><button class="x" id="itemClose">إغلاق</button></div>
+  <div class="sb">
+    <label>اسم الصنف</label><input id="iName" placeholder="مثال: كشري وسط">
+    <div class="f2">
+      <div><label>السعر (ج.م)</label><input id="iPrice" inputmode="decimal" placeholder="0"></div>
+      <div><label>التصنيف (اختياري)</label><input id="iCat" placeholder="مثال: أكلات"></div>
+    </div>
+    <label>وصف (اختياري)</label><input id="iDesc" placeholder="مثال: كشري بالصوص الحار">
+    <label class="keep" style="display:flex;align-items:center;gap:9px;margin:12px 0 4px;font-size:13px;font-weight:600"><input id="iAvail" type="checkbox" checked style="width:18px;height:18px;accent-color:#0B0B0B"><span>متاح الآن للبيع</span></label>
+    <button class="btn" id="iSave" style="width:100%;justify-content:center;margin-top:10px">حفظ الصنف</button>
+  </div>
+</div></div>
 
 <div id="sheet"><div class="sheetIn">
   <div class="sh"><h3>طلب جديد</h3><button class="x" id="sheetClose">إغلاق</button></div>
@@ -209,7 +246,8 @@ const ERR_MSG = {
   BADJSON: 'رد غير متوقع من السيرفر — حاول مرة أخرى.',
   BADORDER: 'اسم العميل والعنوان والمبلغ مطلوبين.',
   BADTRANSITION: 'لا يمكن إلغاء الطلب بعد قبول المندوب له.',
-  SHOPCLOSED: 'المطعم مقفول — افتحه الأول عشان تقدر تبعت طلبات.'
+  SHOPCLOSED: 'المطعم مقفول — افتحه الأول عشان تقدر تبعت طلبات.',
+  BADITEM: 'اسم الصنف مطلوب، والسعر لازم يكون صفر أو أكتر.'
 };
 function errText(e){
   const code = String((e && e.code) || '');
@@ -240,7 +278,7 @@ async function rpc(fn, args){
 }
 
 /* ---------- تخزين الجلسة ---------- */
-const SHOP_BUILD = '2026-12-11.3';
+const SHOP_BUILD = '2026-12-11.4';
 const K_USER = 'tamara_shop_user', K_TOKEN = 'tamara_shop_token';
 function keepOn(){ const el = document.getElementById('keep'); return el ? !!el.checked : (localStorage.getItem('tamara_shop_keep') !== '0'); }
 function store(k, v){
@@ -446,6 +484,93 @@ function itemsHtml(o){
     return '<div style="display:flex;justify-content:space-between;gap:8px"><span>' + arNum(q) + '× ' + esc(i.name || '') + '</span><span>' + money(q * pr) + ' ج.م</span></div>';
   }).join('') + '</div>';
 }
+
+/* ---------- الأصناف ---------- */
+let ITEMS = [], EDIT_ITEM = null;
+function switchTab(t){
+  document.querySelectorAll('#tabs button').forEach(function(b){ b.classList.toggle('on', b.dataset.t === t); });
+  document.getElementById('viewOrders').classList.toggle('hide', t !== 'orders');
+  document.getElementById('viewItems').classList.toggle('hide', t !== 'items');
+  if(t === 'items') loadItems();
+}
+async function loadItems(){
+  try{ ITEMS = await rpc('shop_items_list', {p_token:S.token}) || []; }catch(e){ ITEMS = []; }
+  renderItems();
+}
+function renderItems(){
+  const box = document.getElementById('itemsList'); if(!box) return;
+  if(!ITEMS.length){ box.innerHTML = '<div class="empty">لا توجد أصناف بعد — اضغط «+ صنف جديد»</div>'; return; }
+  box.innerHTML = ITEMS.map(function(i){
+    return '<div class="icard"><div class="ih"><b>' + esc(i.name) + '</b>'
+      + '<span class="chip ' + (i.available ? 'ready' : 'rejected') + '">' + (i.available ? 'متاح' : 'غير متاح') + '</span>'
+      + '<span class="spacer"></span><b style="font-size:13px">' + money(i.price) + ' ج.م</b></div>'
+      + ((i.category || i.description) ? '<div class="is">' + esc([i.category, i.description].filter(Boolean).join(' · ')) + '</div>' : '')
+      + '<div class="ia">'
+      + '<button data-iava="' + esc(i.id) + '|' + (i.available ? '0' : '1') + '">' + (i.available ? 'إيقاف مؤقت' : 'تشغيل') + '</button>'
+      + '<button data-iedit="' + esc(i.id) + '">تعديل</button>'
+      + '<button class="dgr" data-idel="' + esc(i.id) + '">حذف</button>'
+      + '</div></div>';
+  }).join('');
+}
+function openItem(id){
+  const it = id ? ITEMS.filter(function(x){ return x.id === id; })[0] : null;
+  EDIT_ITEM = it ? it.id : null;
+  document.getElementById('itemTitle').textContent = it ? 'تعديل الصنف' : 'صنف جديد';
+  document.getElementById('iName').value = it ? (it.name || '') : '';
+  document.getElementById('iPrice').value = it ? (it.price != null ? it.price : '') : '';
+  document.getElementById('iCat').value = it ? (it.category || '') : '';
+  document.getElementById('iDesc').value = it ? (it.description || '') : '';
+  document.getElementById('iAvail').checked = it ? (it.available !== false) : true;
+  document.getElementById('itemSheet').classList.add('on');
+}
+function closeItem(){ document.getElementById('itemSheet').classList.remove('on'); }
+async function saveItem(){
+  const nm = document.getElementById('iName').value.trim();
+  const pr = Number(document.getElementById('iPrice').value);
+  if(!nm){ alert('اكتب اسم الصنف'); return; }
+  if(!(pr >= 0)){ alert('اكتب سعرًا صحيحًا'); return; }
+  const btn = document.getElementById('iSave');
+  btn.disabled = true; btn.textContent = 'جارٍ الحفظ…';
+  try{
+    await rpc('shop_item_save', {p_token:S.token, p:{
+      id: EDIT_ITEM || null, name: nm, price: pr,
+      category: document.getElementById('iCat').value.trim(),
+      description: document.getElementById('iDesc').value.trim(),
+      available: document.getElementById('iAvail').checked
+    }});
+    closeItem();
+    await loadItems(); await loadMenu();
+    toast('تم حفظ الصنف');
+  }catch(err){ alert(errText(err)); }
+  finally{ btn.disabled = false; btn.textContent = 'حفظ الصنف'; }
+}
+document.addEventListener('click', async function(e){
+  const tab = e.target.closest('#tabs button');
+  if(tab){ switchTab(tab.dataset.t); return; }
+  if(e.target.id === 'newItemBtn'){ openItem(null); return; }
+  if(e.target.id === 'itemClose'){ closeItem(); return; }
+  if(e.target.id === 'iSave'){ saveItem(); return; }
+  const av = e.target.closest('[data-iava]');
+  if(av){
+    const parts = String(av.dataset.iava).split('|');
+    av.disabled = true;
+    try{ await rpc('shop_item_available', {p_token:S.token, p_id:parts[0], p_available:parts[1] === '1'}); await loadItems(); await loadMenu(); }
+    catch(err){ alert(errText(err)); }
+    finally{ av.disabled = false; }
+    return;
+  }
+  const ed = e.target.closest('[data-iedit]');
+  if(ed){ openItem(ed.dataset.iedit); return; }
+  const dl = e.target.closest('[data-idel]');
+  if(dl){
+    if(!confirm('حذف الصنف نهائيًا؟')) return;
+    dl.disabled = true;
+    try{ await rpc('shop_item_delete', {p_token:S.token, p_id:dl.dataset.idel}); await loadItems(); await loadMenu(); toast('تم حذف الصنف'); }
+    catch(err){ alert(errText(err)); }
+    finally{ dl.disabled = false; }
+    return;
+  }
+});
 
 /* ---------- طلب جديد من المطعم ---------- */
 let MENU = [];
