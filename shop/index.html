@@ -366,6 +366,11 @@ function render(){
   S.seen = ids;
   S.inited = true;
 }
+function driverLine(o){
+  if(o.driverName) return '<div class="row"><span class="lbl">المندوب</span><span><b style="color:#0E7A3D">' + esc(o.driverName) + '</b></span></div>';
+  if(o.status === 'new') return '<div class="row"><span class="lbl">المندوب</span><span style="color:#9A9A9A">لم يُحدَّد بعد — في انتظار قبول مندوب</span></div>';
+  return '';
+}
 function card(o){
   const b = bucket(o);
   const st = STATUS[o.status] || o.status;
@@ -384,6 +389,7 @@ function card(o){
     + '<div class="row"><span class="lbl">العميل</span><span><b>' + esc(o.customer || '—') + '</b></span></div>'
     + (o.phone ? '<div class="row"><span class="lbl">الهاتف</span><a href="tel:' + esc(o.phone) + '" style="color:#1D4ED8;font-weight:700;text-decoration:none" dir="ltr">' + esc(o.phone) + '</a></div>' : '')
     + (o.address ? '<div class="row"><span class="lbl">العنوان</span><span>' + esc(o.address) + '</span></div>' : '')
+    + driverLine(o)
     + itemsHtml(o)
     + (o.notes ? '<div class="note">' + esc(o.notes) + '</div>' : '')
     + '<div class="money"><span>الطلب <b>' + money(o.amount) + '</b> ج.م</span><span>التوصيل <b>' + money(o.fee) + '</b> ج.م</span><span>الإجمالي <b>' + money(total) + '</b> ج.م</span></div>'
