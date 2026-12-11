@@ -290,6 +290,7 @@ section.fx{animation:fadeUp .24s cubic-bezier(.2,.8,.2,1)}
     <button class="btn" id="liBtn">دخول</button>
     <button class="btn ghost hide" id="liBio" style="width:100%;margin-top:10px;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14);color:#fff">🔒 دخول بالبصمة</button>
     <div class="err" id="liErr" style="color:#FF8A7A;font-size:13px;font-weight:700;margin-top:12px;min-height:18px;text-align:center"></div>
+    <p class="note" id="pinLoginWrap" style="display:none">عندك رمز سريع؟ <b id="toPin" style="color:var(--yellow);cursor:pointer">ادخل بالـPIN</b></p>
     <p class="note">لسه معندكش حساب؟ <b id="toSignup" style="color:var(--yellow);cursor:pointer">سجّل من هنا</b></p>
   </div>
 </div>
@@ -382,6 +383,7 @@ section.fx{animation:fadeUp .24s cubic-bezier(.2,.8,.2,1)}
         <div style="font-weight:900;font-size:17px" id="acName">—</div>
         <div style="font-size:13px;color:var(--muted);font-weight:700;margin-top:3px" id="acPhone">—</div>
         <button class="btn ghost" id="phBtn" style="width:auto;margin:14px auto 0;padding:9px 18px;font-size:13px">📷 <span id="phBtnTx">تغيير الصورة</span></button>
+        <button class="btn ghost" id="pinBtn" style="width:auto;margin:8px auto 0;padding:9px 18px;font-size:13px">🔢 <span id="pinBtnTx">تعيين رمز سريع</span></button>
         <input type="file" id="phFile" accept="image/*" class="hide">
       </div>
       <div class="card">
@@ -505,6 +507,20 @@ section.fx{animation:fadeUp .24s cubic-bezier(.2,.8,.2,1)}
   </div>
 </div>
 
+<div class="sheet" id="pinSheet">
+  <div class="bg" data-close="pinSheet"></div>
+  <div class="panel">
+    <div class="ph"><div class="t" id="pinTitle">رمز الدخول السريع</div><button class="x" data-close="pinSheet">✕</button></div>
+    <div class="pb">
+      <p id="pinHint" style="font-size:13px;font-weight:700;color:#6C7772;line-height:1.9;margin:0 0 10px"></p>
+      <input id="pinIn" inputmode="numeric" maxlength="6" placeholder="٤–٦ أرقام" style="width:100%;background:#fff;border:1.5px solid var(--line);border-radius:13px;padding:14px;outline:none;font-weight:800;font-size:20px;letter-spacing:6px;text-align:center;direction:ltr">
+      <input id="pinIn2" inputmode="numeric" maxlength="6" placeholder="تأكيد الرمز" class="hide" style="width:100%;background:#fff;border:1.5px solid var(--line);border-radius:13px;padding:14px;outline:none;font-weight:800;font-size:20px;letter-spacing:6px;text-align:center;direction:ltr;margin-top:10px">
+      <div class="err" id="pinErr" style="color:#B42318;font-size:13px;font-weight:700;margin-top:10px;min-height:18px"></div>
+      <button class="btn ghost hide" id="pinClear" style="width:100%;margin-top:6px;font-size:13px;color:#B42318;border-color:#F3C9C4">إلغاء الرمز السريع</button>
+    </div>
+    <div class="pf"><button class="btn" id="pinGo" style="width:100%">حفظ</button></div>
+  </div>
+</div>
 <div id="toast"></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -534,6 +550,7 @@ const ST_DYN = function(o){
 };
 const KIND = {restaurant:'مطاعم', cafe:'كافيهات', grocery:'بقالة', pharmacy:'صيدلية', bakery:'حلواني', other:'محلات'};
 const ERR_MSG = {
+  BADPIN:'الرمز لازم ٤–٦ أرقام.', NOPIN:'مفيش رمز سريع للحساب ده — ادخل بكلمة السر.', PINLOCKED:'الرمز مقفول ١٥ دقيقة بعد ٥ محاولات.',
   PHOTOBIG:'الصورة كبيرة — اختار صورة أصغر من 5 ميجا.', PHOTOBAD:'الملف مش صورة مقروءة — جرّب صورة JPG أو PNG.',
   NET:'مفيش نت — جرّب تاني.', BADPHONE:'رقم الموبايل مش صح — اكتب 11 رقم يبدأ بـ 01.',
   NEEDNAME:'اكتب اسمك الأول.', NOLOGIN:'سجّل دخولك الأول.',
@@ -581,6 +598,13 @@ function lang(){ try{ return localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'a
 function isEN(){ return lang() === 'en'; }
 function L(ar, en){ return isEN() ? en : ar; }
 const CUST_EN = {
+"رمز الدخول السريع":"Quick PIN","تعيين رمز سريع":"Set a quick PIN","تغيير الرمز السريع":"Change PIN",
+"دخول بالرمز السريع":"Quick PIN sign-in","ادخل بالـPIN":"Sign in with PIN","عندك رمز سريع؟":"Have a PIN?",
+"حفظ الرمز":"Save PIN","الرمز لازم ٤–٦ أرقام.":"PIN must be 4–6 digits.",
+"الرمزين مش زي بعض.":"The two PINs do not match.","تم حفظ الرمز السريع ✓":"PIN saved ✓","الرمز اتلغى":"PIN removed",
+"إلغاء الرمز السريع":"Remove PIN","إلغاء الرمز السريع؟ هتدخل بكلمة السر بعد كده.":"Remove the PIN? You will sign in with your password after that.",
+"٤–٦ أرقام":"4–6 digits","تأكيد الرمز":"Confirm PIN","أهلاً بيك ✓":"Welcome back ✓",
+"دخول بالرمز السريع ":"Quick PIN sign-in ",
 "تغيير الصورة":"Change photo","بنظبط الصورة…":"Optimising…","تم تحديث صورتك ✓":"Photo updated ✓",
 "الصورة كبيرة — أقصى حجم ٥ ميجا.":"Image is too large — 5 MB max.","الملف مش صورة — اختار صورة JPG أو PNG.":"That is not an image — choose a JPG or PNG.",
 "الصورة كبيرة — اختار صورة أصغر من 5 ميجا.":"Image is too large — pick one under 5 MB.","الملف مش صورة مقروءة — جرّب صورة JPG أو PNG.":"Not a readable image — try a JPG or PNG.",
@@ -917,6 +941,7 @@ async function doLogin(){
   try{
     const r = await rpc('customer_login', {p_phone: ph, p_pass: pw});
     S.token = r.token; S.me = r.customer; saveSess();
+    try{ localStorage.setItem(LASTPHONE, (r.customer && r.customer.phone) || ph); }catch(e){}
     liPass.value = '';
     startApp();
   }catch(e){
@@ -1169,6 +1194,8 @@ function renderAccount(){
   if(hd){ if(photo){ hd.src = photo; hd.classList.remove('hide'); } else { hd.removeAttribute('src'); hd.classList.add('hide'); } }
   $('#acPhone2').textContent = (S.me && S.me.phone2) || 'مش مضاف';
   $('#acAddr').textContent = (S.me && S.me.address) || '—';
+  const pinTx = document.getElementById('pinBtnTx');
+  if(pinTx) pinTx.textContent = (S.me && S.me.hasPin) ? L('تغيير الرمز السريع','Change PIN') : L('تعيين رمز سريع','Set a quick PIN');
   const bio = !!credStored();
   const b = $('#bioBtn');
   if(b){ b.textContent = bio ? 'إلغاء البصمة' : 'تفعيل الدخول بالبصمة'; b.dataset.on = bio ? '1' : ''; }
@@ -1810,7 +1837,67 @@ document.querySelectorAll('nav.tabs button').forEach(function(b){
 })();
 
 
+
+/* ---------- رمز الدخول السريع (PIN) ---------- */
+const LASTPHONE = 'sfd_cust_lastphone';
+let PIN_MODE = 'set';
+function openPinSheet(mode){
+  PIN_MODE = mode;
+  const t = $('#pinTitle'), h = $('#pinHint'), e = $('#pinErr'), i1 = $('#pinIn'), i2 = $('#pinIn2');
+  e.textContent = ''; i1.value = ''; i2.value = '';
+  if(mode === 'login'){
+    t.textContent = L('دخول بالرمز السريع','Quick PIN sign-in');
+    h.textContent = L('اكتب رمزك السريع (٤–٦ أرقام). بعد ٥ محاولات غلط الرمز بيتقفل ١٥ دقيقة.','Enter your PIN (4–6 digits). After 5 wrong tries it locks for 15 minutes.');
+    i2.classList.add('hide'); $('#pinClear').classList.add('hide');
+    $('#pinGo').textContent = L('دخول','Sign in');
+  } else {
+    t.textContent = L('رمز الدخول السريع','Quick PIN');
+    h.textContent = L('الرمز ده بيدخلك بسرعة من الموبايل ده بدل كتابة كلمة السر كل مرة. كلمة السر تفضل شغالة دائمًا.','This PIN is a quick way in from this phone instead of typing the password each time. Your password always still works.');
+    i2.classList.remove('hide'); $('#pinClear').classList.remove('hide');
+    $('#pinGo').textContent = L('حفظ الرمز','Save PIN');
+  }
+  openSheet('pinSheet');
+  setTimeout(function(){ i1.focus(); }, 250);
+}
+async function submitPin(){
+  const e = $('#pinErr'), v1 = ($('#pinIn').value || '').trim(), v2 = ($('#pinIn2').value || '').trim();
+  e.textContent = '';
+  if(!/^[0-9]{4,6}$/.test(v1)){ e.textContent = L('الرمز لازم ٤–٦ أرقام.','PIN must be 4–6 digits.'); return; }
+  const btn = $('#pinGo'); btn.disabled = true;
+  try{
+    if(PIN_MODE === 'login'){
+      const ph = localStorage.getItem(LASTPHONE) || ($('#liPhone').value || '').trim();
+      const r = await rpc('customer_pin_login', {p_phone: ph, p_pin: v1});
+      S.token = r.token; S.me = r.customer; saveSess();
+      closeSheet('pinSheet'); startApp(); toast(L('أهلاً بيك ✓','Welcome back ✓'));
+    } else {
+      if(v1 !== v2){ e.textContent = L('الرمزين مش زي بعض.','The two PINs do not match.'); return; }
+      const me = await rpc('customer_set_pin', {p_token: S.token, p_pin: v1});
+      S.me = me; saveSess(); renderAccount();
+      closeSheet('pinSheet'); toast(L('تم حفظ الرمز السريع ✓','PIN saved ✓'));
+    }
+  }catch(err){
+    e.textContent = errText(err);
+  }finally{ btn.disabled = false; }
+}
+$('#pinGo').addEventListener('click', submitPin);
+$('#pinIn2').addEventListener('keydown', function(ev){ if(ev.key === 'Enter') submitPin(); });
+$('#pinIn').addEventListener('keydown', function(ev){ if(ev.key === 'Enter'){ if(PIN_MODE === 'login') submitPin(); else $('#pinIn2').focus(); } });
+$('#pinClear').addEventListener('click', async function(){
+  if(!confirm(L('إلغاء الرمز السريع؟ هتدخل بكلمة السر بعد كده.','Remove the PIN? You will sign in with your password after that.'))) return;
+  try{
+    const me = await rpc('customer_set_pin', {p_token: S.token, p_pin: ''});
+    S.me = me; saveSess(); renderAccount(); closeSheet('pinSheet');
+    toast(L('الرمز اتلغى','PIN removed'));
+  }catch(e){ toast(errText(e)); }
+});
+$('#toPin').addEventListener('click', function(){ openPinSheet('login'); });
+
 /* ---------- صورة العميل ---------- */
+(function pinBtnInit(){
+  const b = document.getElementById('pinBtn');
+  if(b) b.addEventListener('click', function(){ openPinSheet('set'); });
+})();
 (function photoInit(){
   const btn = document.getElementById('phBtn'), inp = document.getElementById('phFile');
   if(!btn || !inp) return;
@@ -1882,6 +1969,10 @@ function shrinkImage(file, size, quality){
 /* ---------- إقلاع ---------- */
 (function init(){
   try{ applyLang(); }catch(e){}
+  try{
+    const lp = localStorage.getItem(LASTPHONE);
+    if(lp){ const w = document.getElementById('pinLoginWrap'); if(w) w.style.display = 'block'; const li = document.getElementById('liPhone'); if(li && !li.value) li.value = lp; }
+  }catch(e){}
   S.cart = loadCart();
   if(S.cart && S.cart.shopId) syncCartBar();
   const sess = loadSess();
