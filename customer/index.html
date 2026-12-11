@@ -1118,8 +1118,15 @@ $('#pdLogin').addEventListener('click', function(){ clearInterval(PENDTIMER); sh
 /* ---------- البصمة (قفل سريع على الجهاز) ---------- */
 function b64(buf){ let s=''; const b=new Uint8Array(buf); for(let i=0;i<b.length;i++) s+=String.fromCharCode(b[i]); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
 function unb64(str){ str=str.replace(/-/g,'+').replace(/_/g,'/'); const p=str.padEnd(Math.ceil(str.length/4)*4,'='); const bin=atob(p); const a=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) a[i]=bin.charCodeAt(i); return a; }
+const BIO_SERVER = 'sfd-customer';
+function NB(){ try{ return (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.NativeBiometric) || null; }catch(e){ return null; } }
+function isNativeApp(){ try{ return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); }catch(e){ return false; } }
 function credStored(){ try{ return JSON.parse(localStorage.getItem('sfd_cust_cred') || 'null'); }catch(e){ return null; } }
 async function bioAvailable(){
+  const nb = NB();
+  if(nb){
+    try{ const r = await nb.isAvailable({ useFallback: false }); return !!(r && r.isAvailable); }catch(e){ return false; }
+  }
   try{
     if(!window.PublicKeyCredential) return false;
     return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
@@ -1127,7 +1134,24 @@ async function bioAvailable(){
 }
 async function enableBio(){
   if(!S.me) return;
-  if(!(await bioAvailable())){ toast('الجهاز ده مش بيدعم البصمة'); return; }
+  if(!(await bioAvailable())){ toast(L('الجهاز ده مش بيدعم البصمة — استخدم الرمز السريع أو كلمة السر.','This device has no biometrics — use the quick PIN or your password.')); return; }
+  const nb = NB();
+  if(nb){
+    try{
+      await nb.verifyIdentity({
+        reason: L('تفعيل الدخول بالبصمة','Enable biometric sign-in'),
+        title: L('تفعيل البصمة','Enable biometrics'),
+        subtitle: 'Speed Force',
+        description: L('أكد بصمتك لتفعيل الدخول السريع من الموبايل ده.','Confirm your fingerprint to enable quick sign-in on this phone.')
+      });
+      await nb.setCredentials({ username: S.me.phone, password: S.token, server: BIO_SERVER });
+      localStorage.setItem('sfd_cust_cred', JSON.stringify({ native: true, phone: S.me.phone }));
+      renderAccount(); toast(L('البصمة اتفعّلت على الجهاز ده ✓','Biometrics enabled on this device ✓'));
+    }catch(e){
+      toast(L('مش اتقفلت — جرّب تاني','Didn\'t complete — try again'));
+    }
+    return;
+  }
   try{
     const cred = await navigator.credentials.create({publicKey:{
       challenge: crypto.getRandomValues(new Uint8Array(32)),
@@ -1143,13 +1167,30 @@ async function enableBio(){
   }catch(e){ toast('مش اتقفلت — جرّب تاني'); }
 }
 function disableBio(){
+  const nb = NB();
+  if(nb){ try{ nb.deleteCredentials({ server: BIO_SERVER }); }catch(e){} }
   try{ localStorage.removeItem('sfd_cust_cred'); }catch(e){}
-  renderAccount(); toast('البصمة اتلغت');
+  renderAccount(); toast(L('البصمة اتلغت','Biometrics removed'));
 }
 async function bioLogin(){
-  const c = credStored(); const sess = loadSess();
-  if(!c || !sess || !sess.token){ showScreen('login'); return; }
+  const c = credStored();
   liErr.textContent = '';
+  const nb = NB();
+  if(nb){
+    if(!c){ showScreen('login'); return; }
+    try{
+      const creds = await nb.getCredentials({ server: BIO_SERVER, reason: L('ادخل بالبصمة','Sign in with biometrics') });
+      const me = await rpc('customer_me', {p_token: creds.password});
+      S.token = creds.password; S.me = me; saveSess();
+      try{ localStorage.setItem(LASTPHONE, (me && me.phone) || creds.username || ''); }catch(e){}
+      startApp(); toast(L('أهلاً بيك ✓','Welcome back ✓'));
+    }catch(e){
+      liErr.textContent = L('البصمة مااتقبلتش — ادخل بكلمة السر أو الرمز السريع.','Biometrics did not go through — sign in with your password or PIN.');
+    }
+    return;
+  }
+  const sess = loadSess();
+  if(!c || !sess || !sess.token){ showScreen('login'); return; }
   try{
     const res = await navigator.credentials.get({publicKey:{
       challenge: crypto.getRandomValues(new Uint8Array(32)),
@@ -1980,7 +2021,8 @@ function shrinkImage(file, size, quality){
   const sess = loadSess();
   const cred = credStored();
   bioAvailable().then(function(ok){
-    if(ok && cred && sess && sess.token) $('#liBio').classList.remove('hide');
+    const nativeOk = !!NB() && !!cred;
+    if(ok && (nativeOk || (cred && sess && sess.token))) $('#liBio').classList.remove('hide');
   });
   if(sess && sess.token){
     S.token = sess.token; S.me = sess.customer || null;

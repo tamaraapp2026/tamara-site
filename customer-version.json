@@ -1,11 +1,11 @@
 {
   "app": "customer",
-  "versionCode": 2,
-  "versionName": "1.1",
-  "url": "https://tamaraapp2026.github.io/tamara-site/SFD-Customer-1.1-vc2.apk",
+  "versionCode": 3,
+  "versionName": "1.2",
+  "url": "https://tamaraapp2026.github.io/tamara-site/SFD-Customer-1.2-vc3.apk",
   "minVersionCode": 1,
-  "publishedAt": "2026-12-11T12:56:00+02:00",
-  "md5": "782a133522405f6709b75d51d9b723fc",
-  "bytes": 87381,
-  "notes": "splash animation, courier map, profile photo, quick PIN, in-app update"
+  "publishedAt": "2026-12-11T16:35:00+02:00",
+  "md5": "62915e55eb4a51632cc93656c51bf005",
+  "bytes": 4208257,
+  "notes": "نسخة Capacitor: بصمة native + رمز سريع + خريطة المندوب + تحديث من داخل التطبيق"
 }
