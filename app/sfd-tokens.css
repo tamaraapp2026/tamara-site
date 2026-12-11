@@ -303,3 +303,16 @@ body[data-app="driver"] header .wm{color:#fff;text-shadow:none}
 body[data-app="driver"] header:after{display:none}
 body[data-app="driver"] nav{background:var(--sfd-brand-ink)!important;background-image:none!important;
   border-top:1px solid var(--sfd-line);box-shadow:none;border-radius:0}
+
+/* أيقونات الشريط السفلي: خط واحد بلون واحد، والمفعّل أصفر */
+body[data-app="driver"] nav{background:var(--sfd-brand-ink)!important;background-image:none!important;
+  border-top:1px solid var(--sfd-line);box-shadow:none;border-radius:0}
+body[data-app="driver"] nav button{color:#A8B3AE;font-weight:700}
+body[data-app="driver"] nav button.on{color:var(--sfd-brand-yellow)}
+body[data-app="driver"] nav .tile{width:auto;height:auto;border-radius:0;background:none!important;
+  box-shadow:none!important;transform:none!important;padding:0}
+body[data-app="driver"] nav .tile svg,
+body[data-app="driver"] nav button.on .tile svg{width:24px;height:24px;filter:none!important;
+  background:none!important;padding:0;stroke-width:1.9}
+body[data-app="driver"] nav button.on svg{background:none!important;padding:0}
+body[data-app="driver"] nav button:active .tile{transform:scale(.94)!important}

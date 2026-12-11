@@ -1,13 +1,13 @@
 {
   "app": {
-    "versionCode": 50,
-    "versionName": "1.47",
-    "url": "https://tamaraapp2026.github.io/tamara-site/Tamara-Driver-1.47-vc50.apk",
+    "versionCode": 51,
+    "versionName": "1.48",
+    "url": "https://tamaraapp2026.github.io/tamara-site/Tamara-Driver-1.48-vc51.apk",
     "minVersionCode": 12,
-    "publishedAt": "2026-12-11T03:59:17+02:00",
-    "md5": "42fa71ada87747357db691aec990d37c",
-    "bytes": 3947953,
-    "notes": "ثيم المندوب المعتمد: سطح غامق وأزرار صفراء وخطوط Tajawal وMontserrat، كارت الطلب بالأجر والمسافة والجاهزية، شريط خطوات، وشيت سفلي"
+    "publishedAt": "2026-12-11T04:02:17+02:00",
+    "md5": "0c0fd30735ad70d6b949eeddcf59187a",
+    "bytes": 3947321,
+    "notes": "أيقونات الشريط السفلي بقت خط واحد بلون رمادي فاتح والمفعّل أصفر"
   },
   "dash": {
     "build": "2026-12-11.40",
