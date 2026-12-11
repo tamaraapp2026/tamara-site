@@ -133,6 +133,14 @@ nav svg{width:22px;height:22px}
 .row .tx .k{font-size:11.5px;color:var(--muted);font-weight:600;margin-bottom:3px}
 .row .tx .v{font-size:14.5px;font-weight:600;line-height:1.5;word-break:break-word}
 .row .go{font-size:11.5px;font-weight:700;color:var(--ink);border:1.5px solid var(--ink);padding:7px 12px;border-radius:10px;flex:0 0 auto}
+.row .go.wa{color:#128C4A;border-color:#128C4A;display:inline-flex;align-items:center;gap:4px}
+.itm{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.itm:last-child{border-bottom:0}
+.itm .nm2{font-size:14px;font-weight:700;color:var(--ink)}
+.itm .q{flex:0 0 auto;background:var(--soft);border:1px solid var(--line);border-radius:9px;padding:3px 9px;font-size:12.5px;font-weight:800;color:var(--ink)}
+html[data-theme="dark"] .row .go.wa{color:#39D98A;border-color:#39D98A}
+.btn.wa{background:transparent;color:#128C4A;border:1.5px solid #128C4A;display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+html[data-theme="dark"] .btn.wa{background:transparent;color:#39D98A;border-color:#39D98A}
 .acts{display:flex;flex-direction:column;gap:10px;margin-top:4px}
 
 .note{background:var(--card);border-radius:var(--r);border:1px solid var(--line);padding:15px;margin-bottom:14px;font-size:13.5px;line-height:1.7;color:var(--ink2)}
@@ -766,6 +774,42 @@ const S = {driver:null, token:null, orders:{}, tab:'new', view:'orders', cur:nul
   balance:null, seenOrders:{}, seenSig:{}, seenInit:false, lastShift:null, autoAccept:false, photoReq:true};
 const $ = s => document.querySelector(s);
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* ===== واتساب العميل ===== */
+function waNum(p){
+  var d = String(p||'').replace(/[^0-9]/g,'');
+  if(!d) return '';
+  if(d.slice(0,2)==='00') d = d.slice(2);
+  if(d.length===11 && d.charAt(0)==='0') d = '20' + d.slice(1);
+  else if(d.length===10 && d.charAt(0)==='1') d = '20' + d;
+  return d;
+}
+function waLink(p, text){
+  var n = waNum(p); if(!n) return '';
+  return 'https://wa.me/' + n + (text ? '?text=' + encodeURIComponent(text) : '');
+}
+function itemList(o){
+  var it = (o && o.items) || [];
+  if(typeof it === 'string'){ try{ it = JSON.parse(it); }catch(e){ it = []; } }
+  if(!Array.isArray(it)) return [];
+  return it.filter(function(x){ return x && (x.name || x.title); });
+}
+function itemRows(o){
+  var arr = itemList(o);
+  if(!arr.length) return '';
+  return arr.map(function(x){
+    var q = Number(x.qty || x.quantity || 1) || 1;
+    var nm = String(x.name || x.title || '');
+    var pr = (x.price != null && x.price !== '') ? (' · ' + money(Number(x.price)) + ' ج.م') : '';
+    return '<div class="itm">'
+      + '<div class="nm2">' + esc(nm) + pr + '</div>'
+      + '<div class="q">×' + arNum(q) + '</div></div>';
+  }).join('');
+}
+function waText(d, kind){
+  var code = (d && d.code) ? ('#' + d.code) : '';
+  if(kind === 'door') return 'أنا عند الباب — طلب ' + code;
+  return 'السلام عليكم، أنا مندوب تمارا بخصوص طلب ' + code;
+}
 const hm = m => { m = +m || 0; return arNum(String(Math.floor(m/60)).padStart(2,'0') + ':' + String(m%60).padStart(2,'0')); };
 const money = n => arNum((Number(n)||0).toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:2}));
 const now = () => Date.now();
@@ -910,7 +954,7 @@ async function loadAnn(){
 const LANG_KEY='tamara_lang';
 const EN={"مفيش اتصال": "No connection", "تم التحديث": "Updated", "نسخة جديدة متاحة": "New version available","لاحقًا": "Later","تحديث الآن": "Update now","تحديث": "Update","إصدار التطبيق": "App version","رقم الموبايل": "Mobile number", "كلمة السر": "Password", "البقاء متصلاً": "Stay signed in", "دخول": "Sign in", "Tamara Delivery · مندوبين": "Tamara Delivery · Drivers", "هذا الحساب ليس حساب مندوب": "This is not a driver account", "اكتب رقم الموبايل وكلمة السر": "Enter your mobile number and password", "كلمة السر غلط.": "Wrong password.", "الطلبات": "Orders", "المحفظة": "Wallet", "الدعم": "Support", "الإعلانات": "Announcements", "حسابي": "Account", "الخريطة": "Map", "تفاصيل الطلب": "Order details", "قيد الانتظار": "Pending", "مقبول": "Accepted", "تم الاستلام": "Picked up", "تم التسليم": "Delivered", "مرفوض": "Rejected", "جديد": "New", "قيد التجهيز": "Preparing", "جاهز للاستلام": "Ready for pickup", "طلبات اليوم": "Today's orders", "رسوم التوصيل": "Delivery fees", "محصّل (أوردر + توصيل)": "Collected (order + delivery)", "سعر الأوردر": "Order amount", "الإجمالي": "Total", "من: مطعم النور": "From: Al-Nour Restaurant", "بيانات العميل تظهر بعد تسجيل الاستلام": "Customer details appear after pickup", "إجمالي رسوم التوصيل": "Total delivery fees", "لا توجد طلبات": "No orders", "لا توجد طلبات في هذا التاب": "No orders in this tab", "0 طلب مسلَّم": "0 orders delivered", "اليوم": "Today", "الشهر ده": "This month", "التسوية مع الإدارة": "Settlement with management", "المستحق تسليمه للإدارة": "Due to management", "المسلَّم للإدارة": "Handed to management", "المستحق = كاش الطلبات المسلَّمة ناقص اللي سلّمته للإدارة.": "Due = cash from delivered orders minus what you handed to management.", "آخر الطلبات المسلَّمة": "Latest delivered orders", "لا توجد طلبات مسلَّمة بعد": "No delivered orders yet", "الاسم": "Name", "حالة الموقع": "Location status", "مغلق — يجب السماح بالموقع": "Off — location permission required", "نطاق العمل": "Work zone", "جارٍ تحديد موقعك...": "Locating you...", "الشكل والأصوات": "Appearance & sounds", "الوضع الليلي": "Dark mode", "فاتح أو غامق، ويفضل محفوظ": "Light or dark, remembered", "فاتح": "Light", "غامق": "Dark", "صوت التنبيه داخل التطبيق": "In-app alert sound", "اختار من رنات الموبايل": "Pick from your phone's ringtones", "الافتراضي": "Default", "الافتراضي (نغمة تمارا)": "Default (Tamara tone)", "صوت الإشعار والتطبيق مقفول": "Notification sound when the app is closed", "النظام هو اللي بيشغّله — من إعدادات قناة الإشعارات": "The system plays it — from the notification channel settings", "افتح": "Open", "إغلاق": "Close", "الفقاعة العائمة": "Floating bubble", "فقاعة فوق التطبيقات": "Bubble over other apps", "تظهر عدد الطلبات والرسائل المستنية لما تخرج من التطبيق": "Shows pending orders and messages when you leave the app", "تشغيل": "Turn on", "حالة الحساب": "Account status", "الحالة الحالية": "Current status", "متصل": "Online", "غير متصل": "Offline", "شفتاتي الأسبوعية": "My weekly shifts", "تُحدَّد الشفتات من الإدارة فقط.": "Shifts are set by management only.", "تسجيل الخروج": "Sign out", "اللغة": "Language",
  "عربي أو إنجليزي، ويفضل محفوظ": "Arabic or English, remembered",
- "اللغة الحالية": "Current language", "العربية": "Arabic", "الإنجليزية": "English", "إعلانات وتعليمات": "Announcements & instructions", "الدعم والمساعدة": "Help & support", "اتصال بالإدارة": "Call management", "تحت أمرك": "At your service", "إرسال": "Send", "لا توجد رسائل — اكتب رسالتك وسيتم الرد من الإدارة": "No messages yet — write and management will reply", "لا توجد إعلانات حاليًا": "No announcements right now", "إذن الموقع مقفول": "Location permission is off", "إذن الموقع مغلق. افتح إعدادات الهاتف واسمح للتطبيق بالموقع لتظهر للإدارة على الخريطة.": "Location is off. Allow location for this app so management can see you on the map.", "شغّل الـ GPS واسمح للتطبيق بالموقع لاستلام الطلبات وإرسال موقعك إلى الإدارة.": "Turn on GPS and allow location to receive orders and share your location with management.", "فتح إعدادات الموقع": "Open location settings", "فتح إعدادات الإنترنت": "Open network settings", "بدء الوردية": "Start shift", "إنهاء الاستراحة": "End break", "طلب استراحة": "Request a break", "مد الشيفت": "Extend shift", "أنت في استراحة حتى": "On break until", "أنت خارج نطاق العمل": "You are outside the work zone", "أنت داخل النطاق": "You are inside the zone", "ورديتك جاهزة — المعاد": "Your shift is ready — start time", "ورديتك تبدأ": "Your shift starts", "انتهى شفت اليوم": "Today's shift ended", "على الشفت — بينتهي": "On shift — ends", "ما بدأتش ورديتك النهاردة — المعاد كان": "You didn't start your shift today — it was due", "لازم تكون داخل نطاق العمل عشان تبدأ الوردية.": "You must be inside the work zone to start the shift.", "طلبك في انتظار موافقة الإدارة.": "Your request is waiting for management approval.", "أنت متأخر": "You are late", "معاد ورديتك كان": "Your shift start was", "قبول": "Accept", "رفض": "Reject", "تم الاستلام من المطعم": "Picked up from restaurant", "تم التسليم للعميل": "Delivered to customer", "اتصال بالعميل": "Call customer", "ملاحظات": "Notes", "صوّر الأوردر عند الاستلام من المطعم — الصورة مطلوبة لتفعيل زر «تم الاستلام» وتظهر للإدارة.": "Photograph the order at pickup — the photo is required to enable “Picked up” and is shown to management.", "تم رفع صورة الأوردر ✓": "Order photo uploaded ✓", "إعادة التصوير": "Retake photo", "تصوير الأوردر": "Photograph order", "عميل": "Customer", "يظهر بعد تسجيل الاستلام": "Shown after pickup", "قائمة الرنات بتظهر في تطبيق الأندرويد بس.": "The ringtone list appears in the Android app only.", "ده بيفتح إعدادات الإشعارات في تطبيق الأندرويد.": "This opens notification settings in the Android app.", "الفقاعة متاحة في تطبيق الأندرويد بس.": "The bubble is available in the Android app only.", "كلّم الإدارة": "Call management", "بياناتي": "My data", "لتعديل أي بيانات كلّم الإدارة.": "To change any of this, contact management."};
+ "أصناف الطلب": "Order items", "أصناف": "items", "اللغة الحالية": "Current language", "العربية": "Arabic", "الإنجليزية": "English", "إعلانات وتعليمات": "Announcements & instructions", "الدعم والمساعدة": "Help & support", "اتصال بالإدارة": "Call management", "تحت أمرك": "At your service", "إرسال": "Send", "لا توجد رسائل — اكتب رسالتك وسيتم الرد من الإدارة": "No messages yet — write and management will reply", "لا توجد إعلانات حاليًا": "No announcements right now", "إذن الموقع مقفول": "Location permission is off", "إذن الموقع مغلق. افتح إعدادات الهاتف واسمح للتطبيق بالموقع لتظهر للإدارة على الخريطة.": "Location is off. Allow location for this app so management can see you on the map.", "شغّل الـ GPS واسمح للتطبيق بالموقع لاستلام الطلبات وإرسال موقعك إلى الإدارة.": "Turn on GPS and allow location to receive orders and share your location with management.", "فتح إعدادات الموقع": "Open location settings", "فتح إعدادات الإنترنت": "Open network settings", "بدء الوردية": "Start shift", "إنهاء الاستراحة": "End break", "طلب استراحة": "Request a break", "مد الشيفت": "Extend shift", "أنت في استراحة حتى": "On break until", "أنت خارج نطاق العمل": "You are outside the work zone", "أنت داخل النطاق": "You are inside the zone", "ورديتك جاهزة — المعاد": "Your shift is ready — start time", "ورديتك تبدأ": "Your shift starts", "انتهى شفت اليوم": "Today's shift ended", "على الشفت — بينتهي": "On shift — ends", "ما بدأتش ورديتك النهاردة — المعاد كان": "You didn't start your shift today — it was due", "لازم تكون داخل نطاق العمل عشان تبدأ الوردية.": "You must be inside the work zone to start the shift.", "طلبك في انتظار موافقة الإدارة.": "Your request is waiting for management approval.", "أنت متأخر": "You are late", "معاد ورديتك كان": "Your shift start was", "قبول": "Accept", "رفض": "Reject", "تم الاستلام من المطعم": "Picked up from restaurant", "تم التسليم للعميل": "Delivered to customer", "اتصال بالعميل": "Call customer", "واتساب المطعم": "WhatsApp restaurant", "واتساب العميل": "WhatsApp customer", "ملاحظات": "Notes", "صوّر الأوردر عند الاستلام من المطعم — الصورة مطلوبة لتفعيل زر «تم الاستلام» وتظهر للإدارة.": "Photograph the order at pickup — the photo is required to enable “Picked up” and is shown to management.", "تم رفع صورة الأوردر ✓": "Order photo uploaded ✓", "إعادة التصوير": "Retake photo", "تصوير الأوردر": "Photograph order", "عميل": "Customer", "يظهر بعد تسجيل الاستلام": "Shown after pickup", "قائمة الرنات بتظهر في تطبيق الأندرويد بس.": "The ringtone list appears in the Android app only.", "ده بيفتح إعدادات الإشعارات في تطبيق الأندرويد.": "This opens notification settings in the Android app.", "الفقاعة متاحة في تطبيق الأندرويد بس.": "The bubble is available in the Android app only.", "كلّم الإدارة": "Call management", "بياناتي": "My data", "لتعديل أي بيانات كلّم الإدارة.": "To change any of this, contact management."};
 const FRAG=[["طلب #", "Order #"], ["ج.م", "EGP"], ["دقيقة", "min"], ["ساعة", "hr"], ["من: ", "From: "], ["إلى: ", "To: "], ["طلب مسلَّم", "orders delivered"], ["طلب", "order"]];
 
 function lang(){ try{ return localStorage.getItem(LANG_KEY)==='en'?'en':'ar'; }catch(e){ return 'ar'; } }
@@ -1588,7 +1632,7 @@ function render(){
 
   $('#list').innerHTML = tabOrders.length ? tabOrders.map(o => `
     <div class="card" data-open="${o.id}">
-      <div class="top"><span class="code">#${esc(o.code||'')}</span><span class="chip ${o.status}">${STATUS[o.status]||o.status}</span></div>
+      <div class="top"><span class="code">#${esc(o.code||'')}</span>${itemList(o).length?`<span class="chip" style="margin-inline-start:auto;margin-inline-end:6px">${arNum(itemList(o).length)} أصناف</span>`:''}<span class="chip ${o.status}">${STATUS[o.status]||o.status}</span></div>
       ${o.pickup?`<div class="addr pick">من: ${esc(o.pickup)}</div>`:''}
       ${chipPrep(o)}
       ${revealed(o)
@@ -1726,12 +1770,25 @@ function openDetail(id){
     <button class="btn green" data-act="delivered">تأكيد التسليم للعميل</button>`;
   else if(d.status === 'delivered') actions = `<button class="btn ghost" disabled style="opacity:.6">تم التسليم ✓</button>`;
 
+  let waBtns = '';
+  if(d.status !== 'delivered'){
+    const shopPh = String(d.shopPhone || '').trim();
+    if(shopPh && waNum(shopPh)){
+      waBtns += `<a class="btn wa" href="${waLink(shopPh, 'السلام عليكم، أنا مندوب تمارا بخصوص طلب #' + (d.code||''))}" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 448 512" fill="currentColor" aria-hidden="true" style="flex:0 0 auto"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></svg>واتساب المطعم</a>`;
+    }
+    if(phone && show){
+      waBtns += `<a class="btn wa" href="${waLink(d.phone, waText(d, d.status === 'picked' ? 'door' : 'gen'))}" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 448 512" fill="currentColor" aria-hidden="true" style="flex:0 0 auto"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></svg>واتساب العميل</a>`;
+    }
+  }
+  if(waBtns) actions = waBtns + actions;
   $('#detailBody').innerHTML = `
     <div class="big">
       <div class="fee-line" style="border:0;margin:0;padding:0"><span>سعر الأوردر</span><b>${money(d.amount)} ج.م</b></div>
       <div class="fee-line" style="margin-top:10px;padding-top:10px"><span>رسوم التوصيل</span><b>${money(d.fee)} ج.م</b></div>
       <div class="fee-line" style="margin-top:10px;padding-top:10px"><span style="font-weight:700;color:#fff">الإجمالي المطلوب تحصيله</span><b style="font-size:20px">${money((Number(d.amount)||0)+(Number(d.fee)||0))} ج.م</b></div>
     </div>
+    ${itemList(d).length?`<div class="sect">أصناف الطلب</div>
+    <div class="card" style="padding:4px 14px">${itemRows(d)}</div>`:''}
     <div class="sect">حالة التجهيز</div>
     <div class="note">${prepTxt(d)}</div>
     <div class="rows">
