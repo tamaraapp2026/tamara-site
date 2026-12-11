@@ -535,6 +535,7 @@ function lang(){ try{ return localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'a
 function isEN(){ return lang() === 'en'; }
 function L(ar, en){ return isEN() ? en : ar; }
 const CUST_EN = {
+"🔒 دخول بالبصمة":"🔒 Fingerprint sign-in","🔒 دخول بالبصمة ":"🔒 Fingerprint sign-in ",
 "حرف كبير (A-Z)":"Uppercase (A-Z)","حرف صغير (a-z)":"Lowercase (a-z)","رمز زي @ # $ %":"Symbol like @ # $ %",
 "· إحنا بنوصلك لحد الباب":"· we deliver to your door","متابعة ›":"Track ›","تم":"Done",
 "Speed Force · تطبيق العميل":"Speed Force · Customer app",
