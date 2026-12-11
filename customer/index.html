@@ -598,6 +598,7 @@ function lang(){ try{ return localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'a
 function isEN(){ return lang() === 'en'; }
 function TXT(ar, en){ return isEN() ? en : ar; }
 const CUST_EN = {
+"حفظ":"Save","0 صنف":"0 items","1 صنف":"1 item","حفظ الرمز":"Save PIN",
 "رمز الدخول السريع":"Quick PIN","تعيين رمز سريع":"Set a quick PIN","تغيير الرمز السريع":"Change PIN",
 "دخول بالرمز السريع":"Quick PIN sign-in","ادخل بالـPIN":"Sign in with PIN","عندك رمز سريع؟":"Have a PIN?",
 "حفظ الرمز":"Save PIN","الرمز لازم ٤–٦ أرقام.":"PIN must be 4–6 digits.",
