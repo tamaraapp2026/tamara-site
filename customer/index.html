@@ -418,6 +418,16 @@ nav.tabs button.on .ind{width:16px;height:3px;border-radius:2px;background:var(-
         <label>ملاحظات للمحل (اختياري)</label>
         <input id="ckNotes" placeholder="مثلاً: بدون بصل، أو اتصل قبل الوصول">
       </div>
+      <label style="display:block;font-size:12.5px;font-weight:800;margin:16px 2px 8px;color:#3B3A36">إكرامية للمندوب (اختياري)</label>
+      <div style="display:flex;gap:8px;align-items:center">
+        <div id="tipChips" style="display:flex;gap:6px;flex:none">
+          <button type="button" class="chip tipc on" data-tip="0" style="padding:8px 12px;font-size:12.5px">بدون</button>
+          <button type="button" class="chip tipc" data-tip="5" style="padding:8px 12px;font-size:12.5px">٥</button>
+          <button type="button" class="chip tipc" data-tip="10" style="padding:8px 12px;font-size:12.5px">١٠</button>
+          <button type="button" class="chip tipc" data-tip="20" style="padding:8px 12px;font-size:12.5px">٢٠</button>
+        </div>
+        <input id="tipAmt" inputmode="numeric" placeholder="مبلغ" style="flex:1;background:#fff;border:1.5px solid var(--line);border-radius:13px;padding:12px;outline:none;font-weight:700;min-width:0">
+      </div>
       <label style="display:block;font-size:12.5px;font-weight:800;margin:16px 2px 8px;color:#3B3A36">طريقة الدفع</label>
       <div id="payMethods" style="display:grid;gap:8px"></div>
       <div id="walletBox" class="hide" style="background:#FFF9E6;border:1.5px solid #F3E4AE;border-radius:14px;padding:12px 14px;margin-top:10px;font-size:13px;font-weight:700;color:#7A5B00;line-height:1.9"></div>
@@ -1016,14 +1026,12 @@ $('#ctGo').addEventListener('click', function(){
   $('#ckName').value = S.me.name || '';
   $('#ckPhone').value = S.me.phone || '';
   $('#ckErr').textContent = '';
-  $('#ckSub').textContent = money(t.sub);
-  $('#ckFee').textContent = money(t.fee);
-  $('#ckTotal').textContent = money(t.total);
+  updateCheckTotals();
   openSheet('checkSheet');
   S.pay = S.pay || 'cash'; S.payId = null;
   renderPay();
   rpc('public_wallets', {}).then(function(ws){ S.wallets = ws || []; renderPay(); }).catch(function(){});
-  S.quote = null; refreshQuote();
+  S.quote = null; if(typeof S.tip === 'undefined') S.tip = 0; refreshQuote(); updateCheckTotals();
   setTimeout(function(){ $('#ckAddr').focus(); }, 250);
 });
 $('#ckPhone').addEventListener('input', function(){ $('#ckPhone').value = $('#ckPhone').value.replace(/[^\d]/g, '').slice(0, 11); });
@@ -1104,7 +1112,7 @@ async function refreshQuote(){
   if(!S.cart) return;
   const items = cartLines().map(function(l){ return {id:l.id, qty:l.qty}; });
   try{
-    S.quote = await rpc('customer_quote', {p_token: S.token, p:{shopId: S.cart.shopId, items: items}});
+    S.quote = await rpc('customer_quote', {p_token: S.token, p:{shopId: S.cart.shopId, items: items, tip: S.tip || 0}});
     renderWalletBox();
   }catch(e){ S.quote = null; }
 }
@@ -1114,6 +1122,33 @@ document.addEventListener('click', function(e){
   const txt = kind === 'amount' ? String(S.payAmount || '') : (currentWallet() ? currentWallet().number : '');
   try{ navigator.clipboard.writeText(txt); b.textContent = 'تم النسخ ✓'; setTimeout(function(){ b.textContent = 'نسخ'; }, 1500); }
   catch(err){ toast('انسخ الرقم بإيدك: ' + txt); }
+});
+function setTip(v){
+  S.tip = Math.max(0, Math.min(500, Number(v) || 0));
+  $('#tipAmt').value = S.tip ? String(S.tip) : '';
+  document.querySelectorAll('#tipChips .tipc').forEach(function(b){
+    b.classList.toggle('on', Number(b.dataset.tip) === S.tip);
+  });
+  refreshQuote();
+  updateCheckTotals();
+}
+function updateCheckTotals(){
+  const t = cartTotals();
+  const tip = S.tip || 0;
+  $('#ckSub').textContent = money(t.sub);
+  $('#ckFee').textContent = money(t.fee);
+  $('#ckTotal').textContent = money(t.sub + t.fee + tip);
+}
+$('#tipChips').addEventListener('click', function(e){
+  const b = e.target.closest('[data-tip]'); if(!b) return;
+  setTip(b.dataset.tip);
+});
+$('#tipAmt').addEventListener('input', function(){
+  const v = $('#tipAmt').value.replace(/[^0-9.]/g, '');
+  $('#tipAmt').value = v;
+  S.tip = Math.max(0, Math.min(500, Number(v) || 0));
+  document.querySelectorAll('#tipChips .tipc').forEach(function(b){ b.classList.toggle('on', Number(b.dataset.tip) === S.tip); });
+  refreshQuote(); updateCheckTotals();
 });
 $('#payMethods').addEventListener('click', function(e){
   const b = e.target.closest('[data-pay]'); if(!b) return;
@@ -1188,7 +1223,8 @@ function orderLines(o){
   return rows
     + '<div class="tot"><span>قيمة الطلب</span><span>' + money(o.amount) + '</span></div>'
     + '<div class="tot"><span>التوصيل</span><span>' + money(o.fee) + '</span></div>'
-    + '<div class="tot big"><span>الإجمالي (عند الاستلام)</span><span>' + money(o.total) + '</span></div>';
+    + (Number(o.tip) > 0 ? '<div class="tot"><span>إكرامية للمندوب</span><span>' + money(o.tip) + '</span></div>' : '')
+    + '<div class="tot big"><span>الإجمالي' + (o.payment === 'wallet' ? ' (محوّل)' : ' (عند الاستلام)') + '</span><span>' + money(o.total) + '</span></div>';
 }
 async function cancelOrder(o){
   if(!confirm('إلغاء الطلب رقم ' + o.code + '؟')) return;
