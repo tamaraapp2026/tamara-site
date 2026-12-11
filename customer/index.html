@@ -1149,15 +1149,15 @@ function bioCall(fn, a1, a2){
 }
 function bioErrText(code){
   const c = String(code || '');
-  if(c === 'none_enrolled') return L('مفيش بصمة مسجّلة على الموبايل — سجّل بصمة من إعدادات الجهاز، أو استخدم الرمز السريع.','No fingerprint is set up on this phone — add one in Settings, or use the quick PIN.');
-  if(c === 'no_hardware') return L('الموبايل ده مش بيدعم البصمة — استخدم الرمز السريع أو كلمة السر.','This phone has no biometric hardware — use the quick PIN or your password.');
-  if(c === 'no_credentials' || c === 'key_missing') return L('مفيش بصمة متفعّلة على التطبيق ده — فعّلها من حسابي أول، أو ادخل بالرمز السريع.','Biometrics are not enabled in this app yet — enable them in Account, or use the quick PIN.');
-  if(c === 'key_invalidated') return L('البصمة اتغيرت على الموبايل — لازم تفعّلها تاني من حسابي.','Your fingerprints changed on this phone — enable biometrics again in Account.');
-  if(c.indexOf('cancelled') === 0) return L('البصمة اتلغت — تقدر تدخل بالرمز السريع أو كلمة السر.','Biometric prompt cancelled — use the quick PIN or your password.');
-  if(c === 'decrypt_failed' || c === 'encrypt_failed') return L('حصلت مشكلة في تشفير البصمة — فعّلها تاني من حسابي.','There was a problem with the biometric key — enable it again in Account.');
-  if(c === 'timeout') return L('البصمة مااستجابتش — جرّب تاني أو استخدم الرمز السريع.','The biometric prompt did not respond — try again or use the quick PIN.');
-  if(c === 'no_bridge') return L('البصمة مش متاحة في النسخة دي — استخدم الرمز السريع.','Biometrics are not available in this build — use the quick PIN.');
-  return L('البصمة مااشتغلتش — استخدم الرمز السريع أو كلمة السر.','Biometrics did not work — use the quick PIN or your password.');
+  if(c === 'none_enrolled') return TXT('مفيش بصمة مسجّلة على الموبايل — سجّل بصمة من إعدادات الجهاز، أو استخدم الرمز السريع.','No fingerprint is set up on this phone — add one in Settings, or use the quick PIN.');
+  if(c === 'no_hardware') return TXT('الموبايل ده مش بيدعم البصمة — استخدم الرمز السريع أو كلمة السر.','This phone has no biometric hardware — use the quick PIN or your password.');
+  if(c === 'no_credentials' || c === 'key_missing') return TXT('مفيش بصمة متفعّلة على التطبيق ده — فعّلها من حسابي أول، أو ادخل بالرمز السريع.','Biometrics are not enabled in this app yet — enable them in Account, or use the quick PIN.');
+  if(c === 'key_invalidated') return TXT('البصمة اتغيرت على الموبايل — لازم تفعّلها تاني من حسابي.','Your fingerprints changed on this phone — enable biometrics again in Account.');
+  if(c.indexOf('cancelled') === 0) return TXT('البصمة اتلغت — تقدر تدخل بالرمز السريع أو كلمة السر.','Biometric prompt cancelled — use the quick PIN or your password.');
+  if(c === 'decrypt_failed' || c === 'encrypt_failed') return TXT('حصلت مشكلة في تشفير البصمة — فعّلها تاني من حسابي.','There was a problem with the biometric key — enable it again in Account.');
+  if(c === 'timeout') return TXT('البصمة مااستجابتش — جرّب تاني أو استخدم الرمز السريع.','The biometric prompt did not respond — try again or use the quick PIN.');
+  if(c === 'no_bridge') return TXT('البصمة مش متاحة في النسخة دي — استخدم الرمز السريع.','Biometrics are not available in this build — use the quick PIN.');
+  return TXT('البصمة مااشتغلتش — استخدم الرمز السريع أو كلمة السر.','Biometrics did not work — use the quick PIN or your password.');
 }
 async function bioAvailable(){
   const nb = SFDB();
@@ -1176,11 +1176,11 @@ async function enableBio(){
     let st = 'unsupported';
     try{ st = nb.status(); }catch(e){}
     if(st !== 'ok'){ toast(bioErrText(st)); return; }
-    toast(L('هنطلب بصمتك دلوقتي…','Asking for your fingerprint…'));
+    toast(TXT('هنطلب بصمتك دلوقتي…','Asking for your fingerprint…'));
     try{
       await bioCall('enable', S.token, S.me.phone || '');
       localStorage.setItem('sfd_cust_cred', JSON.stringify({ native:true, phone: S.me.phone }));
-      renderAccount(); toast(L('البصمة اتفعّلت على الجهاز ده ✓','Biometrics enabled on this device ✓'));
+      renderAccount(); toast(TXT('البصمة اتفعّلت على الجهاز ده ✓','Biometrics enabled on this device ✓'));
     }catch(err){
       toast(bioErrText(err));
     }
@@ -1194,12 +1194,12 @@ async function enableBio(){
       await cap.verifyIdentity({ reason:'تفعيل الدخول بالبصمة', title:'تفعيل البصمة', subtitle:'Speed Force', description:'أكد بصمتك لتفعيل الدخول السريع من الموبايل ده.' });
       await cap.setCredentials({ username: S.me.phone, password: S.token, server: BIO_SERVER });
       localStorage.setItem('sfd_cust_cred', JSON.stringify({ native:true, phone: S.me.phone }));
-      renderAccount(); toast(L('البصمة اتفعّلت على الجهاز ده ✓','Biometrics enabled on this device ✓'));
+      renderAccount(); toast(TXT('البصمة اتفعّلت على الجهاز ده ✓','Biometrics enabled on this device ✓'));
     }catch(e){ toast(bioErrText(e && e.code ? e.code : 'error')); }
     return;
   }
   if(!(await bioAvailable())){ toast(bioErrText('no_hardware')); return; }
-  toast(L('هنطلب بصمتك دلوقتي…','Asking for your fingerprint…'));
+  toast(TXT('هنطلب بصمتك دلوقتي…','Asking for your fingerprint…'));
   try{
     const cred = await Promise.race([navigator.credentials.create({publicKey:{
       challenge: crypto.getRandomValues(new Uint8Array(32)),
@@ -1211,7 +1211,7 @@ async function enableBio(){
     }}), new Promise(function(_, rej){ setTimeout(function(){ rej('timeout'); }, 20000); })]);
     if(!cred) return;
     localStorage.setItem('sfd_cust_cred', JSON.stringify({ id: b64(cred.rawId), phone: S.me.phone }));
-    renderAccount(); toast(L('البصمة اتفعّلت على الجهاز ده ✓','Biometrics enabled on this device ✓'));
+    renderAccount(); toast(TXT('البصمة اتفعّلت على الجهاز ده ✓','Biometrics enabled on this device ✓'));
   }catch(e){ toast(bioErrText('cancelled')); }
 }
 function disableBio(){
@@ -1220,7 +1220,7 @@ function disableBio(){
   const cap = NB();
   if(cap){ try{ cap.deleteCredentials({ server: BIO_SERVER }); }catch(e){} }
   try{ localStorage.removeItem('sfd_cust_cred'); }catch(e){}
-  renderAccount(); toast(L('البصمة اتلغت','Biometrics removed'));
+  renderAccount(); toast(TXT('البصمة اتلغت','Biometrics removed'));
 }
 async function bioLogin(){
   const c = credStored();
@@ -1235,7 +1235,7 @@ async function bioLogin(){
       const me = await rpc('customer_me', {p_token: token});
       S.token = token; S.me = me; saveSess();
       try{ localStorage.setItem(LASTPHONE, (me && me.phone) || (c && c.phone) || ''); }catch(e){}
-      startApp(); toast(L('أهلاً بيك ✓','Welcome back ✓'));
+      startApp(); toast(TXT('أهلاً بيك ✓','Welcome back ✓'));
     }catch(err){
       liErr.textContent = bioErrText(err);
       toast(bioErrText(err));
@@ -1250,7 +1250,7 @@ async function bioLogin(){
       const me = await rpc('customer_me', {p_token: creds.password});
       S.token = creds.password; S.me = me; saveSess();
       try{ localStorage.setItem(LASTPHONE, (me && me.phone) || creds.username || ''); }catch(e){}
-      startApp(); toast(L('أهلاً بيك ✓','Welcome back ✓'));
+      startApp(); toast(TXT('أهلاً بيك ✓','Welcome back ✓'));
     }catch(e){
       const msg = bioErrText(e && e.code ? e.code : 'cancelled');
       liErr.textContent = msg; toast(msg);
