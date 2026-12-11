@@ -233,7 +233,7 @@ async function rpc(fn, args){
 }
 
 /* ---------- تخزين الجلسة ---------- */
-const SHOP_BUILD = '2026-12-11.1';
+const SHOP_BUILD = '2026-12-11.2';
 const K_USER = 'tamara_shop_user', K_TOKEN = 'tamara_shop_token';
 function keepOn(){ const el = document.getElementById('keep'); return el ? !!el.checked : (localStorage.getItem('tamara_shop_keep') !== '0'); }
 function store(k, v){
@@ -368,7 +368,9 @@ function render(){
   S.inited = true;
 }
 function driverLine(o){
-  if(o.driverName) return '<div class="row"><span class="lbl">المندوب</span><span><b style="color:#0E7A3D">' + esc(o.driverName) + '</b></span></div>';
+  if(o.driverName) return '<div class="row"><span class="lbl">المندوب</span><span><b style="color:#0E7A3D">' + esc(o.driverName) + '</b>'
+    + (o.driverPhone ? ' <a href="tel:' + esc(o.driverPhone) + '" dir="ltr" style="color:#1D4ED8;font-weight:700;text-decoration:none;margin-inline-start:6px">' + esc(o.driverPhone) + '</a>' : '')
+    + '</span></div>';
   if(o.status === 'new') return '<div class="row"><span class="lbl">المندوب</span><span style="color:#9A9A9A">لم يُحدَّد بعد — في انتظار قبول مندوب</span></div>';
   return '';
 }
