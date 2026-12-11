@@ -2997,12 +2997,16 @@ function rdDraw(cv, ts){
   c.fillStyle = '#E0BE55'; c.fill();
   c.strokeStyle = 'rgba(255,255,255,0.9)'; c.lineWidth = 1.6*dpr; c.stroke();
 
-  c.font = '800 ' + Math.round(10.5*dpr) + 'px Cairo, sans-serif';
-  c.textAlign = 'center';
-  c.lineWidth = 3*dpr; c.strokeStyle = 'rgba(3,10,12,0.85)';
-  c.strokeText('أنت هنا', cx, cy + 40*dpr);
-  c.fillStyle = 'rgba(255,255,255,0.92)';
-  c.fillText('أنت هنا', cx, cy + 40*dpr);
+  var lbl = 'أنت هنا';
+  c.font = '800 ' + Math.round(10*dpr) + 'px Cairo, sans-serif';
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  var lw = c.measureText(lbl).width + 13*dpr, lh = 16*dpr, ly = cy + 34*dpr;
+  c.beginPath();
+  if(c.roundRect){ c.roundRect(cx - lw/2, ly - lh/2, lw, lh, lh/2); } else { c.rect(cx - lw/2, ly - lh/2, lw, lh); }
+  c.fillStyle = 'rgba(3,12,14,0.74)'; c.fill();
+  c.strokeStyle = 'rgba(224,190,85,0.40)'; c.lineWidth = 1*dpr; c.stroke();
+  c.fillStyle = 'rgba(255,255,255,0.94)'; c.fillText(lbl, cx, ly + 0.5*dpr);
+  c.textBaseline = 'alphabetic';
 }
 function rdSub(){
   var el = document.getElementById('rdSub'); if(!el) return;
