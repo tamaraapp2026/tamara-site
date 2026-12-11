@@ -1,0 +1,119 @@
+/* SFD design tokens - v1.0
+   one system for the SFD app family. Change here, every app follows.
+   Apps: customer / driver / shop / dashboard */
+
+:root {
+  /* font */
+  --sfd-font-ar: "Tajawal", system-ui, sans-serif;
+  --sfd-font-en: "Montserrat", system-ui, sans-serif;
+
+  /* colour */
+  --sfd-brand-red: #E81E18;
+  --sfd-brand-orange: #FF9400;
+  --sfd-brand-yellow: #FFCD0A;
+  --sfd-brand-ink: #091613;
+  --sfd-ink-2: #111D1A;
+  --sfd-ink-3: #1A2926;
+  --sfd-paper: #F6F5F1;
+  --sfd-surface: #FFFFFF;
+  --sfd-surface-2: #EFEDE6;
+  --sfd-line: #E3E0D6;
+  --sfd-text: #091613;
+  --sfd-text-muted: #6C7772;
+  --sfd-text-soft: #97A09B;
+  --sfd-on-dark: #FFFFFF;
+  --sfd-on-dark-muted: #A8B3AE;
+  --sfd-success: #12B76A;
+  --sfd-success-soft: #E7F8F0;
+  --sfd-warning: #FFCD0A;
+  --sfd-warning-ink: #6B4A00;
+  --sfd-warning-soft: #FFF6D6;
+  --sfd-danger: #E81E18;
+  --sfd-danger-soft: #FDE9E7;
+  --sfd-info: #1E6BFF;
+  --sfd-info-soft: #E8F0FF;
+  --sfd-brand-grad: linear-gradient(90deg, var(--sfd-brand-red), var(--sfd-brand-orange));
+
+  /* spacing (4pt grid) */
+  --sfd-space-1: 4px;
+  --sfd-space-2: 8px;
+  --sfd-space-3: 12px;
+  --sfd-space-4: 16px;
+  --sfd-space-5: 20px;
+  --sfd-space-6: 24px;
+  --sfd-space-7: 32px;
+
+  /* radius */
+  --sfd-radius-sm: 10px;
+  --sfd-radius-md: 14px;
+  --sfd-radius-lg: 18px;
+  --sfd-radius-xl: 24px;
+  --sfd-radius-pill: 999px;
+
+  /* type scale */
+  --sfd-text-caption: 11px;
+  --sfd-text-small: 12px;
+  --sfd-text-body: 13px;
+  --sfd-text-body-lg: 15px;
+  --sfd-text-title: 17px;
+  --sfd-text-h2: 20px;
+  --sfd-text-h1: 24px;
+  --sfd-text-display: 32px;
+  --sfd-leading-tight: 1.25;
+  --sfd-leading-body: 1.6;
+
+  /* elevation */
+  --sfd-shadow-sm: 0 1px 2px rgba(9,22,19,.06);
+  --sfd-shadow-md: 0 6px 18px rgba(9,22,19,.08);
+  --sfd-shadow-lg: 0 16px 40px rgba(9,22,19,.12);
+
+  /* accent - overridden per app */
+  --sfd-accent: var(--sfd-brand-red);
+  --sfd-tab-active: var(--sfd-brand-yellow);
+  --sfd-bg: var(--sfd-paper);
+}
+
+/* per-app theme: <body data-app="driver"> */
+[data-app="customer"], [data-app="shop"], [data-app="dashboard"] {
+  --sfd-accent: var(--sfd-brand-red); }
+/* the driver app runs on the dark skin */
+[data-app="driver"] {
+  --sfd-accent: var(--sfd-brand-yellow);
+  --sfd-bg: var(--sfd-brand-ink);
+  --sfd-surface: var(--sfd-ink-2);
+  --sfd-surface-2: #1E2B28;
+  --sfd-line: #24332F;
+  --sfd-text: #FFFFFF;
+  --sfd-text-muted: var(--sfd-on-dark-muted);
+  --sfd-text-soft: #6E7A76;
+}
+
+/* base + the handful of components the screens use */
+body { margin: 0; background: var(--sfd-bg); color: var(--sfd-text);
+  font-family: var(--sfd-font-ar); font-size: var(--sfd-text-body); line-height: var(--sfd-leading-body); }
+.sfd-card { background: var(--sfd-surface); border-radius: var(--sfd-radius-lg);
+  box-shadow: var(--sfd-shadow-sm); padding: var(--sfd-space-4); }
+.sfd-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 52px; padding: 0 var(--sfd-space-5); border: 0; border-radius: var(--sfd-radius-md);
+  font: 800 var(--sfd-text-body-lg)/1 var(--sfd-font-ar); cursor: pointer; }
+.sfd-btn--primary { background: var(--sfd-brand-grad); color: #fff; }
+.sfd-btn--secondary { background: transparent; color: var(--sfd-text);
+  box-shadow: inset 0 0 0 1.5px var(--sfd-line); }
+.sfd-btn--ghost { background: var(--sfd-surface-2); color: var(--sfd-text); }
+.sfd-btn--danger { background: var(--sfd-danger-soft); color: var(--sfd-danger); }
+.sfd-input { height: 48px; width: 100%; padding: 0 var(--sfd-space-4); border-radius: var(--sfd-radius-md);
+  background: var(--sfd-surface); box-shadow: inset 0 0 0 1px var(--sfd-line);
+  font: 500 var(--sfd-text-body)/1.2 var(--sfd-font-ar); color: var(--sfd-text); }
+.sfd-chip { display: inline-flex; align-items: center; height: 30px; padding: 0 12px;
+  border-radius: var(--sfd-radius-pill); background: var(--sfd-surface-2);
+  font: 700 var(--sfd-text-small)/1 var(--sfd-font-ar); }
+.sfd-chip--success { background: var(--sfd-success-soft); color: #0B7A46; }
+.sfd-chip--warning { background: var(--sfd-warning-soft); color: var(--sfd-warning-ink); }
+.sfd-chip--danger { background: var(--sfd-danger-soft); color: var(--sfd-danger); }
+.sfd-chip--info { background: var(--sfd-info-soft); color: var(--sfd-info); }
+.sfd-topbar { height: 64px; display: flex; align-items: center; gap: var(--sfd-space-3);
+  padding: 0 var(--sfd-space-4); background: var(--sfd-surface); }
+.sfd-tab { height: 36px; padding: 0 14px; border-radius: var(--sfd-radius-pill);
+  font: 700 var(--sfd-text-small)/1 var(--sfd-font-ar); color: var(--sfd-text-muted); }
+.sfd-tab--active { background: var(--sfd-tab-active); color: var(--sfd-brand-ink); }
+

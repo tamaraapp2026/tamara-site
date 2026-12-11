@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TAMARA · لوحة التحكم</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Montserrat:wght@500;700;800&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 :root{--ink:#0B0B0B;--line:#E9E9EA;--muted:#777;--bg:#F5F5F6;--ok:#0E9F6E;--warn:#B45309;--bad:#C81E1E;--info:#1D4ED8;--brand:#A15C00;--r:16px}
@@ -283,8 +283,10 @@ header .btn.ghost:hover{background:rgba(255,255,255,.16)}
   .tabsbar .tb{padding:8px 12px;font-size:12px}
 }
 </style>
+<link rel="stylesheet" href="../theme/sfd-tokens.css">
+<link rel="stylesheet" href="../theme/app-theme.css">
 </head>
-<body>
+<body data-app="dashboard">
 
 <div id="login">
   <div class="hero">
@@ -779,6 +781,8 @@ function notifyDiff(){
   S.seenInit = true;
 }
 
+const SHOP_BASE = 'https://tamaraapp2026.github.io/tamara-site/shop/';
+let SHOP_LOGO_PENDING = null, SHOP_LOGO_CURRENT = '';
 const SB_URL = 'https://zstdrnxubdkxgcsufltp.supabase.co';
 const SB_KEY = 'sb_publishable_UiYOWL0tfua8hckIQqOF0A_RFoDVkf6';
 async function rpc(fn, args){
@@ -1863,6 +1867,8 @@ async function saveAnn(id){
 async function loadShops(){
   try{
     S.shops = await get('/shops') || [];
+    try{ S.shopTests = await rpc('staff_shops_test_flags', {p_token: S.token}) || {}; }catch(e){ S.shopTests = S.shopTests || {}; }
+    (S.shops || []).forEach(function(x){ x.isTest = !!(S.shopTests && S.shopTests[x.id]); });
     renderShops();
     if(S.page === 'shops') renderShops();
   }catch(err){
@@ -1890,11 +1896,13 @@ function renderShops(){
     const avail = items.filter(function(i){ return i.available; }).length;
     return '<div style="border-bottom:1px solid #F2F2F3;padding:13px 16px">'
       + '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">'
+      + (s.logo ? '<img src="' + esc(s.logo) + '" alt="" style="width:34px;height:34px;border-radius:9px;object-fit:cover;border:1px solid var(--line)">' : '')
       + '<b style="font-size:14px">' + esc(s.name) + '</b>'
       + '<span class="chip">' + kindTxt(s.kind) + '</span>'
       + (s.category ? '<span class="chip new">' + esc(s.category) + '</span>' : '')
       + (s.active ? '<span class="chip delivered">مفعّل</span>' : '<span class="chip rejected">موقوف</span>')
       + (s.open === false ? '<span class="chip" style="background:#FEECEB;color:#B42318">مقفول الآن</span>' : '')
+      + (s.isTest ? '<span class="chip" style="background:#EEF2FF;color:#3538CD">مطعم تجريبي</span>' : '')
       + '<span style="flex:1"></span>'
       + '<span style="font-size:11.5px;color:#777">' + arNum(items.length) + ' صنف · ' + arNum(avail) + ' متاح</span>'
       + '</div>'
@@ -1905,11 +1913,15 @@ function renderShops(){
       + '<span>التوصيل: <b>' + money(s.fee) + ' ج.م</b></span>'
       + (s.hasAccount ? '<span>حساب الدخول: <b dir="ltr">' + esc(s.accountPhone || '') + '</b></span>' : '<span style="color:#B45309;font-weight:700">لا يوجد حساب دخول</span>')
       + '</div>'
+      + (s.isTest ? '<div style="margin-top:6px;font-size:11.5px;color:#3538CD;font-weight:700">مطعم تجريبي — طلباته مش بتنزل للمناديب ولا بتوصلهم إشعارات، وبتظهر في اللوحة بس.</div>' : '')
+      + (s.slug ? '<div style="margin-top:6px;font-size:11px;color:#777">رابط المحل: <b dir="ltr">?s=' + esc(s.slug) + '</b></div>' : '')
       + '<div class="acts2">'
       + '<button class="btn sm" data-shopmenu="' + esc(s.id) + '">القائمة والأسعار</button>'
       + '<button class="btn ghost sm" data-shopedit="' + esc(s.id) + '">تعديل البيانات</button>'
       + '<button class="btn ghost sm" data-shopacc="' + esc(s.id) + '">حساب الدخول</button>'
+      + '<button class="btn sm" data-shopcopy="' + esc(s.id) + '">نسخة المحل</button>'
       + '<button class="btn ghost sm" data-shoptoggle="' + esc(s.id) + '">' + (s.active ? 'إيقاف المحل' : 'تشغيل المحل') + '</button>'
+      + (isAdmin() ? '<button class="btn ghost sm" data-shoptest="' + esc(s.id) + '" data-on="' + (s.isTest ? '1' : '0') + '">' + (s.isTest ? 'إلغاء التجريبي' : 'تعليم كتجريبي') + '</button>' : '')
       + (isAdmin() ? '<button class="btn danger sm" data-shopdel="' + esc(s.id) + '">حذف</button>' : '')
       + '</div></div>';
   }).join('') : '<div class="empty">لا توجد مطاعم أو محلات — اضغط «+ مطعم أو محل جديد»</div>';
@@ -1940,10 +1952,33 @@ function shopEditor(id){
     + '<div class="f"><label>خط العرض (اختياري)</label><input id="shLat" dir="ltr" value="' + v(s.lat) + '"></div>'
     + '<div class="f"><label>خط الطول (اختياري)</label><input id="shLng" dir="ltr" value="' + v(s.lng) + '"></div>'
     + '</div>'
+    + '<div class="f2">'
+    + '<div class="f"><label>رابط المحل (حروف إنجليزي/أرقام)</label><input id="shSlug" dir="ltr" value="' + esc(s.slug || '') + '" placeholder="مثال: tomma"></div>'
+    + '<div class="f"><label>لون المحل</label><input id="shColor" type="color" value="' + esc(s.brandColor || '#0B0B0B') + '" style="padding:3px;height:40px"></div>'
+    + '</div>'
+    + '<div class="f"><label>لوجو المطعم أو المحل</label><input id="shLogo" type="file" accept="image/*"></div>'
+    + '<div id="shLogoPrev" style="margin-top:4px;display:flex;align-items:center;gap:8px">'
+    + (s.logo ? '<img src="' + esc(s.logo) + '" style="height:54px;border-radius:11px;border:1px solid var(--line)"><button class="btn ghost sm" type="button" id="shLogoDel">حذف اللوجو</button>' : '<span style="font-size:11.5px;color:#999">مفيش لوجو</span>')
+    + '</div>'
     + '<div class="f"><label>ملاحظات</label><textarea id="shNotes" rows="2">' + esc(s.notes || '') + '</textarea></div>'
     + '<div class="row-btns"><button class="btn ghost" onclick="closeModal()">إلغاء</button><button class="btn" data-shopsave="' + esc(id || '') + '">حفظ</button></div>'
     + '<div class="hint">إذا تركت الإحداثيات فارغة يجلبها النظام من عنوان المطعم عند إنشاء الطلب.</div>'
+    + '<div class="hint">الرابط واللوجو واللون بيظهروا في نسخة المحل الخاصة على تطبيق المطاعم. الدخول بيفضل برقم الموبايل وكلمة السر.</div>'
     + '</div>');
+  SHOP_LOGO_PENDING = null; SHOP_LOGO_CURRENT = s.logo || '';
+  const lf = document.getElementById('shLogo');
+  if(lf) lf.addEventListener('change', async function(){
+    const f = lf.files && lf.files[0]; if(!f) return;
+    try{
+      const data = await fileToImg(f, 256, 0.86);
+      SHOP_LOGO_PENDING = data;
+      const prev = document.getElementById('shLogoPrev');
+      if(prev) prev.innerHTML = '<img src="' + data + '" style="height:54px;border-radius:11px;border:1px solid var(--line)"><button class="btn ghost sm" type="button" id="shLogoDel">حذف اللوجو</button>';
+      const del = document.getElementById('shLogoDel'); if(del) del.addEventListener('click', function(){ SHOP_LOGO_PENDING = ''; document.getElementById('shLogoPrev').innerHTML = '<span style="font-size:11.5px;color:#999">مفيش لوجو</span>'; });
+    }catch(e){ alert(ERR_MSG.TOOBIG); }
+  });
+  const ld = document.getElementById('shLogoDel');
+  if(ld) ld.addEventListener('click', function(){ SHOP_LOGO_PENDING = ''; document.getElementById('shLogoPrev').innerHTML = '<span style="font-size:11.5px;color:#999">مفيش لوجو</span>'; });
 }
 function shopFormBody(id){
   const g = function(k){ const el = document.getElementById(k); return el ? String(el.value || '').trim() : ''; };
@@ -1963,9 +1998,32 @@ async function saveShop(id){
   const btn = document.querySelector('[data-shopsave]'); if(btn){ btn.disabled = true; btn.textContent = 'بيتحفظ…'; }
   try{
     S.shops = await rpc('staff_shop_save', {p_token: S.token, p: body});
+    const newId = id || ((S.shops || []).filter(function(x){ return String(x.name) === String(body.name); })[0] || {}).id;
+    if(newId){
+      const g = function(k){ const el = document.getElementById(k); return el ? String(el.value || '').trim() : ''; };
+      let slug = g('shSlug').toLowerCase().replace(/[^a-z0-9_-]/g, '');
+      if(!slug) slug = 'shop-' + String(newId).replace(/[^a-z0-9]/gi, '').slice(-6).toLowerCase();
+      const logo = SHOP_LOGO_PENDING === null ? SHOP_LOGO_CURRENT : SHOP_LOGO_PENDING;
+      const color = g('shColor') || '';
+      try{ S.shops = await rpc('staff_shop_brand', {p_token: S.token, p_id: newId, p_slug: slug, p_logo: logo || null, p_color: color || null}); }
+      catch(e){ alert(errText(e)); }
+    }
     closeModal(); renderShops(); dtoast(id ? 'تم تحديث بيانات المطعم أو المحل' : 'تم إضافة المطعم أو المحل');
   }catch(err){ alert(errText(err)); }
   finally{ const b2 = document.querySelector('[data-shopsave]'); if(b2){ b2.disabled = false; b2.textContent = 'حفظ'; } }
+}
+async function setShopTest(id, on){
+  const s = shopById(id); if(!s) return;
+  const msg = on
+    ? 'تعليم «' + s.name + '» كمطعم تجريبي؟ طلباته مش هتوصل للمناديب ولا هيتعملها إشعارات، وهتظهر في اللوحة بس.'
+    : 'إلغاء صفة «تجريبي» عن «' + s.name + '»؟ طلباته هترجع تنزل للمناديب عادي.';
+  if(!confirm(msg)) return;
+  try{
+    S.shopTests = await rpc('staff_shop_set_test', {p_token: S.token, p_id: id, p_test: !!on}) || {};
+    (S.shops || []).forEach(function(x){ x.isTest = !!(S.shopTests && S.shopTests[x.id]); });
+    renderShops();
+    dtoast(on ? 'تم تعليم المحل كتجريبي' : 'تم إلغاء صفة التجريبي');
+  }catch(err){ alert(errText(err)); }
 }
 async function toggleShop(id){
   const s = shopById(id); if(!s) return;
@@ -2038,6 +2096,40 @@ async function delItem(iid){
   try{
     S.shops = await rpc('staff_item_delete', {p_token: S.token, p_id: iid});
     if(s) shopMenu(s.id); renderShops(); dtoast('تم حذف الصنف');
+  }catch(err){ alert(errText(err)); }
+}
+function shopCopy(id){
+  const s = shopById(id); if(!s) return;
+  const slug = s.slug || '';
+  const url = slug ? SHOP_BASE + '?s=' + encodeURIComponent(slug) : '';
+  const phone = s.accountPhone || s.phone || '';
+  const waText = 'نسخة ' + (s.name || '') + ' على تطبيق المطاعم والمحلات: ' + url;
+  openModal('<div class="sh"><h3>نسخة «' + esc(s.name || '') + '»</h3><button class="btn ghost sm" onclick="closeModal()">إغلاق</button></div>'
+    + '<div class="sb">'
+    + (url
+        ? '<div class="f"><label>رابط المحل الخاص</label><input id="cpUrl" dir="ltr" value="' + esc(url) + '" readonly onclick="this.select()"></div>'
+          + '<div style="display:flex;gap:8px;flex-wrap:wrap">'
+          + '<button class="btn" data-copyurl="' + esc(url) + '">نسخ الرابط</button>'
+          + '<a class="btn ghost" target="_blank" rel="noopener" href="' + esc(url) + '">فتح النسخة</a>'
+          + '<a class="btn ghost" target="_blank" rel="noopener" style="color:#128C4A;border-color:#BFE8D2" href="https://wa.me/?text=' + encodeURIComponent(waText) + '">إرسال على واتساب</a>'
+          + '</div>'
+        : '<div class="hint" style="color:#B45309;font-weight:700">المحل لسه من غير رابط. افتح «تعديل البيانات» واكتب الرابط (مثال: tomma) واحفظ.</div>')
+    + '<div class="hint">الرابط بيفتح على محل «' + esc(s.name || '') + '» بس، وبعديه الدخول برقم الموبايل وكلمة السر — اللي معاه الرابط لوحده مايقدرش يدخل. والمحل مايشوفش غير طلباته.</div>'
+    + '<div class="f2" style="margin-top:8px">'
+    + '<div class="f"><label>رقم حساب المطعم</label><input id="cpPhone" dir="ltr" value="' + esc(phone) + '" placeholder="01xxxxxxxxx"></div>'
+    + '<div class="f"><label>' + (s.hasAccount ? 'كلمة سر جديدة (اختياري)' : 'كلمة السر') + '</label><input id="cpPass" placeholder="٨ حروف أو أرقام على الأقل"></div>'
+    + '</div>'
+    + '<div class="row-btns"><button class="btn ghost" onclick="closeModal()">إلغاء</button><button class="btn" data-cpsave="' + esc(s.id) + '">حفظ الحساب</button></div>'
+    + '</div>');
+}
+async function saveShopCopyAccount(id){
+  const ph = ((document.getElementById('cpPhone')||{}).value || '').trim();
+  const pw = ((document.getElementById('cpPass')||{}).value || '').trim();
+  if(!ph){ alert(ERR_MSG.BADPHONE); return; }
+  if(pw && pwErr(pw)){ alert(pwErr(pw)); return; }
+  try{
+    S.shops = await rpc('staff_shop_account', {p_token: S.token, p_shop: id, p_phone: ph, p_pass: pw || null});
+    closeModal(); renderShops(); dtoast(pw ? 'تم حفظ الحساب وتصفير كلمة السر' : 'تم حفظ الحساب');
   }catch(err){ alert(errText(err)); }
 }
 function shopAccount(id){
@@ -2185,11 +2277,21 @@ document.addEventListener('click', async (e) => {
   const shEditBtn = e.target.closest('[data-shopedit]'); if(shEditBtn){ shopEditor(shEditBtn.dataset.shopedit); return; }
   const shSaveBtn = e.target.closest('[data-shopsave]'); if(shSaveBtn){ saveShop(shSaveBtn.dataset.shopsave); return; }
   const shMenuBtn = e.target.closest('[data-shopmenu]'); if(shMenuBtn){ shopMenu(shMenuBtn.dataset.shopmenu); return; }
+  const shCopyBtn = e.target.closest('[data-shopcopy]'); if(shCopyBtn){ shopCopy(shCopyBtn.dataset.shopcopy); return; }
+  const cpSaveBtn = e.target.closest('[data-cpsave]'); if(cpSaveBtn){ saveShopCopyAccount(cpSaveBtn.dataset.cpsave); return; }
+  const cpUrlBtn = e.target.closest('[data-copyurl]');
+  if(cpUrlBtn){
+    const v = cpUrlBtn.dataset.copyurl;
+    try{ await navigator.clipboard.writeText(v); dtoast('تم نسخ الرابط'); }
+    catch(err){ const el = document.getElementById('cpUrl'); if(el){ el.select(); document.execCommand('copy'); dtoast('تم نسخ الرابط'); } }
+    return;
+  }
   const shAccBtn = e.target.closest('[data-shopacc]'); if(shAccBtn){ shopAccount(shAccBtn.dataset.shopacc); return; }
   const shAccSaveBtn = e.target.closest('[data-shopaccsave]'); if(shAccSaveBtn){ saveShopAccount(shAccSaveBtn.dataset.shopaccsave); return; }
   const shAccActBtn = e.target.closest('[data-shopaccactive]');
   if(shAccActBtn){ const p = shAccActBtn.dataset.shopaccactive.split('|'); setShopAccountActive(p[0], p[1] === '1'); return; }
   const shTogBtn = e.target.closest('[data-shoptoggle]'); if(shTogBtn){ toggleShop(shTogBtn.dataset.shoptoggle); return; }
+  const shTestBtn = e.target.closest('[data-shoptest]'); if(shTestBtn){ const shs = shopById(shTestBtn.dataset.shoptest); setShopTest(shTestBtn.dataset.shoptest, !(shs && shs.isTest)); return; }
   const shDelBtn = e.target.closest('[data-shopdel]'); if(shDelBtn){ delShop(shDelBtn.dataset.shopdel); return; }
   const itAddBtn = e.target.closest('[data-itemadd]'); if(itAddBtn){ addItem(itAddBtn.dataset.itemadd); return; }
   const itSaveBtn = e.target.closest('[data-itemsave]'); if(itSaveBtn){ saveItemEdit(itSaveBtn.dataset.itemsave, itSaveBtn.dataset.shop); return; }
@@ -2369,7 +2471,8 @@ $('#addOrderBtn').addEventListener('click', async () => {
       <div class="f"><label>مبلغ التحصيل (ج.م)</label><input id="m_amount" inputmode="numeric" placeholder="0"></div>
       <div class="f"><label>رسوم التوصيل (ج.م)</label><input id="m_fee" inputmode="numeric" placeholder="15"></div>
     </div>
-    <div class="f"><label>المطعم أو المحل</label><select id="m_shop"><option value="">بدون — كتابة مكان الاستلام يدويًا</option>${shopsArr().filter(function(s){ return s.active; }).map(function(s){ return '<option value="' + esc(s.id) + '">' + esc(s.name) + (s.area ? ' — ' + esc(s.area) : '') + '</option>'; }).join('')}</select></div>
+    <div class="hint" id="m_feeHint" style="display:none;margin-top:-4px">رسوم التوصيل بتتحدد من إعدادات المطعم أو المحل ومش بتتعدل من هنا، وبتهبط على الطلب بنفس الرقم اللي ظاهر.</div>
+    <div class="f"><label>المطعم أو المحل</label><select id="m_shop"><option value="">بدون — كتابة مكان الاستلام يدويًا</option>${shopsArr().filter(function(s){ return s.active; }).map(function(s){ return '<option value="' + esc(s.id) + '">' + esc(s.name) + (s.area ? ' — ' + esc(s.area) : '') + (s.isTest ? ' (تجريبي)' : '') + '</option>'; }).join('')}</select></div>
     <div class="f"><label>مكان الاستلام (المطعم/المحل)</label><input id="m_pickup" placeholder="اسم المحل أو عنوانه"></div>
     <div class="f2">
       <div class="f"><label>وقت التجهيز المتوقع (بالدقائق)</label><input id="m_prep" inputmode="numeric" placeholder="15"></div>
@@ -2383,6 +2486,7 @@ $('#addOrderBtn').addEventListener('click', async () => {
   </div>`);
   const ms = document.getElementById('m_shop');
   if(ms) ms.addEventListener('change', function(){
+    lockFee(ms.value);
     const s = shopById(ms.value); if(!s) return;
     const pu = document.getElementById('m_pickup'); if(pu && !pu.value.trim()) pu.value = s.name + (s.area ? ' — ' + s.area : '');
     const fe = document.getElementById('m_fee'); if(fe && !String(fe.value || '').trim()) fe.value = s.fee || 0;
@@ -2393,16 +2497,34 @@ $('#addOrderBtn').addEventListener('click', async () => {
   $('#saveOrder').addEventListener('click', saveOrder);
 });
 
+function lockFee(shopId){
+  const fe = document.getElementById('m_fee');
+  const hint = document.getElementById('m_feeHint');
+  const s = shopId ? shopById(shopId) : null;
+  if(!fe) return;
+  if(s){
+    fe.value = Number(s.fee) || 0;
+    fe.readOnly = true; fe.tabIndex = -1;
+    fe.style.background = '#F4F4F5'; fe.style.color = '#6B6B6B'; fe.style.cursor = 'not-allowed';
+    if(hint) hint.style.display = '';
+  }else{
+    fe.readOnly = false; fe.tabIndex = 0;
+    fe.style.background = ''; fe.style.color = ''; fe.style.cursor = '';
+    if(hint) hint.style.display = 'none';
+  }
+}
+
 async function saveOrder(){
   const customer = $('#m_customer').value.trim();
   const phone = $('#m_phone').value.trim();
   const address = $('#m_address').value.trim();
   const amount = Number($('#m_amount').value)||0;
-  const fee = Number($('#m_fee').value)||0;
   const notes = $('#m_notes').value.trim();
   const pickup = $('#m_pickup').value.trim();
   const shopId = (document.getElementById('m_shop') || {}).value || '';
   const shopSel = shopId ? shopById(shopId) : null;
+  /* طلب مربوط بمطعم/محل: الرسوم من إعداداته. طلب يدوي: الرسوم اللي الأدمن كتبها */
+  const fee = shopSel ? (Number(shopSel.fee) || 0) : (Number($('#m_fee').value)||0);
   const prepMins = Number($('#m_prep').value)||0;
   const ready = $('#m_ready').checked;
   let driverId = $('#m_driver').value;
@@ -2573,7 +2695,7 @@ try{
 
 /* ===== ساعة القاهرة + تحديث اللوحة ===== */
 const TZ_CAIRO = 'Africa/Cairo';
-const DASH_BUILD = '2026-12-11.35';
+const DASH_BUILD = '2026-12-11.40';
 const VER_URL = 'https://tamaraapp2026.github.io/tamara-site/version.json';
 function cairoNow(){
   const now = new Date(), en = (lang() === 'en'), loc = en ? 'en-GB' : 'ar-EG';

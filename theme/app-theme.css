@@ -1,0 +1,276 @@
+/* SFD theme layer for TAMARA apps
+   سطّر الألوان والمقاسات من theme/sfd-tokens.css بس.
+   الملف ده بيربط متغيرات التطبيقات القديمة على التوكنز، وبيرسم المكونات العامة
+   (سطح، كروت، أزرار، حقول، تبويبات، شارات، جداول) للبورد (data-app="dashboard")
+   وتطبيق المحل (data-app="shop"). مفيش أي منطق هنا، شكل بس. */
+
+/* ---------- 1) ربط متغيرات التطبيق على التوكنز ---------- */
+[data-app="dashboard"], [data-app="shop"]{
+  --ink: var(--sfd-text);
+  --ink2: var(--sfd-ink-3);
+  --line: var(--sfd-line);
+  --line-strong: var(--sfd-surface-2);
+  --muted: var(--sfd-text-muted);
+  --bg: var(--sfd-paper);
+  --card: var(--sfd-surface);
+  --soft: var(--sfd-surface-2);
+  --ok: var(--sfd-success);
+  --warn: var(--sfd-warning-ink);
+  --bad: var(--sfd-danger);
+  --info: var(--sfd-info);
+  --gold: var(--sfd-brand-yellow);
+  --gold2: var(--sfd-brand-orange);
+  --gold-soft: var(--sfd-warning-soft);
+  --r: var(--sfd-radius-md);
+  --r-sm: var(--sfd-radius-sm);
+  --r-md: var(--sfd-radius-md);
+  --r-lg: var(--sfd-radius-lg);
+  --r-pill: var(--sfd-radius-pill);
+  --sh-sm: var(--sfd-shadow-sm);
+  --sh-md: var(--sfd-shadow-md);
+  --sh-lg: var(--sfd-shadow-lg);
+  font-family: var(--sfd-font-ar);
+}
+/* البورد بياخد لون العلامة العام؛ تطبيق المحل بيسيب --brand لصاحب المحل */
+[data-app="dashboard"]{ --brand: var(--sfd-accent); }
+
+/* ---------- 2) الأساس ---------- */
+[data-app] body,
+body[data-app]{
+  font-family: var(--sfd-font-ar);
+  background: var(--sfd-bg);
+  color: var(--sfd-text);
+  font-size: var(--sfd-text-body);
+  line-height: var(--sfd-leading-body);
+}
+[data-app] h1,[data-app] h2,[data-app] h3,[data-app] h4,
+[data-app] button,[data-app] input,[data-app] select,[data-app] textarea{
+  font-family: var(--sfd-font-ar);
+}
+/* اللاتيني بأرقامه وكوده: Montserrat */
+[data-app] .wm,
+[data-app] .code,
+[data-app] [dir="ltr"],
+[data-app] .num,
+[data-app] .tbl .mono{
+  font-family: var(--sfd-font-en);
+}
+
+/* ---------- 3) الهيدر ---------- */
+[data-app] header{
+  background: var(--sfd-surface);
+  color: var(--sfd-text);
+  border-bottom: 1px solid var(--sfd-line);
+  box-shadow: var(--sfd-shadow-sm);
+  height: 64px;
+}
+[data-app="dashboard"] header{
+  background: var(--sfd-surface);
+  border-top: 3px solid transparent;
+  border-image: var(--sfd-brand-grad) 1;
+}
+[data-app] header .wm{ color: var(--sfd-text); font-weight: 800; letter-spacing: 5px; font-size: 16px; }
+[data-app] header .tag{ color: var(--sfd-text-muted); border-inline-start: 1px solid var(--sfd-line); padding-inline-start: 14px; font-size: 11px; font-weight: 700; }
+[data-app] header .live{ color: var(--sfd-success); }
+[data-app] header .live i{ background: var(--sfd-success); }
+[data-app] header #whoTxt{ color: var(--sfd-text-muted); }
+[data-app] header .btn.ghost{
+  background: var(--sfd-surface-2); border: 1px solid var(--sfd-line);
+  color: var(--sfd-text); border-radius: var(--sfd-radius-sm);
+}
+[data-app] header .btn.ghost:hover{ background: var(--sfd-line); }
+[data-app] #langBtn{
+  background: var(--sfd-brand-grad) !important;
+  color: #fff !important; border: 0 !important; font-weight: 800;
+  border-radius: var(--sfd-radius-pill) !important;
+}
+
+/* ---------- 4) السطح والكروت ---------- */
+[data-app] .wrap{ padding-top: var(--sfd-space-5); }
+[data-app] .panel,
+[data-app] .card,
+[data-app] .icard,
+[data-app] .stat,
+[data-app] .sheet,
+[data-app] .sheetIn{
+  background: var(--sfd-surface);
+  border: 1px solid var(--sfd-line);
+  border-radius: var(--sfd-radius-lg);
+  box-shadow: var(--sfd-shadow-sm);
+}
+[data-app] .panel .ph{ border-bottom: 1px solid var(--sfd-line); }
+[data-app] .panel .ph h3{ color: var(--sfd-text); font-weight: 800; }
+[data-app] .stat .k{ color: var(--sfd-text-muted); font-weight: 800; }
+[data-app] .stat .v{ color: var(--sfd-text); font-weight: 800; font-family: var(--sfd-font-en); }
+[data-app] .stat .v small{ color: var(--sfd-text-muted); }
+[data-app] .stat.dark{
+  background: linear-gradient(160deg, var(--sfd-brand-ink), var(--sfd-ink-3));
+  border-color: var(--sfd-ink-3); color: var(--sfd-on-dark);
+}
+[data-app] .stat.dark .k{ color: var(--sfd-on-dark-muted); }
+[data-app] .stat.dark .v{ color: var(--sfd-brand-yellow); }
+[data-app] .stat.dark .v small{ color: var(--sfd-on-dark-muted); }
+[data-app] .orow{ border-bottom: 1px solid var(--sfd-line); }
+[data-app] .orow:hover{ background: var(--sfd-surface-2); }
+[data-app] .empty{ color: var(--sfd-text-soft); }
+[data-app] .foot{ color: var(--sfd-text-soft); }
+
+/* ---------- 5) الأزرار ---------- */
+[data-app] .btn{
+  border-radius: var(--sfd-radius-md);
+  font-weight: 800;
+  font-size: var(--sfd-text-body);
+  background: var(--sfd-ink-2);
+  color: var(--sfd-on-dark);
+  border: 1.5px solid var(--sfd-ink-2);
+}
+[data-app] .btn.primary{
+  background: var(--sfd-brand-grad);
+  color: #fff; border-color: transparent;
+}
+[data-app] .btn.ghost{
+  background: var(--sfd-surface); color: var(--sfd-text);
+  border: 1.5px solid var(--sfd-line);
+}
+[data-app] .btn.ghost:hover{ background: var(--sfd-surface-2); }
+[data-app] .btn.outline{
+  background: transparent; color: var(--sfd-accent);
+  border: 1.5px solid var(--sfd-accent);
+}
+[data-app] .btn.green{
+  background: var(--sfd-success); border-color: var(--sfd-success); color: #fff;
+}
+[data-app] .btn.blue{
+  background: var(--sfd-info); border-color: var(--sfd-info); color: #fff;
+}
+[data-app] .btn.danger{
+  background: var(--sfd-danger-soft); color: var(--sfd-danger); border-color: transparent;
+}
+[data-app] .btn:disabled{ opacity: .55; }
+[data-app] .row-btns .btn{ border-radius: var(--sfd-radius-sm); }
+
+/* ---------- 6) الحقول ---------- */
+[data-app] .f input,[data-app] .f textarea,[data-app] .f select,
+[data-app] #login input,
+[data-app] .sheetIn input,[data-app] .sheetIn textarea,[data-app] .sheetIn select,
+[data-app] .chatIn input{
+  background: var(--sfd-surface);
+  border: 1.5px solid var(--sfd-line);
+  border-radius: var(--sfd-radius-md);
+  color: var(--sfd-text);
+  font-family: var(--sfd-font-ar);
+  font-size: var(--sfd-text-body-lg);
+}
+[data-app] .f input:focus,[data-app] .f textarea:focus,[data-app] .f select:focus,
+[data-app] #login input:focus,
+[data-app] .sheetIn input:focus,[data-app] .sheetIn textarea:focus,
+[data-app] .chatIn input:focus{
+  border-color: var(--sfd-brand-orange);
+  background: var(--sfd-surface);
+  box-shadow: 0 0 0 3px rgba(255,148,0,.16);
+}
+[data-app] .f label{ color: var(--sfd-text-muted); font-weight: 800; }
+
+/* ---------- 7) التبويبات والشارات ---------- */
+[data-app] .tb,
+[data-app] .filters button,
+[data-app] .chips button,
+[data-app] .tabs button{
+  background: var(--sfd-surface);
+  border: 1.5px solid var(--sfd-line);
+  color: var(--sfd-text-muted);
+  border-radius: var(--sfd-radius-pill);
+  font-weight: 800;
+}
+[data-app] .tb.on,
+[data-app] .filters button.on,
+[data-app] .chips button.on,
+[data-app] .tabs button.on{
+  background: var(--sfd-tab-active);
+  border-color: var(--sfd-tab-active);
+  color: var(--sfd-brand-ink);
+}
+[data-app] .chip{
+  border-radius: var(--sfd-radius-pill);
+  background: var(--sfd-surface-2);
+  color: var(--sfd-text-muted);
+  font-weight: 800;
+}
+[data-app] .chip.new{ background: var(--sfd-info-soft); color: var(--sfd-info); }
+[data-app] .chip.accepted,
+[data-app] .chip.ready,
+[data-app] .chip.delivered,
+[data-app] .chip.picked{ background: var(--sfd-success-soft); color: #0B7A46; }
+[data-app] .chip.rejected{ background: var(--sfd-danger-soft); color: var(--sfd-danger); }
+[data-app] .badge{
+  background: var(--sfd-danger); color: #fff;
+  border-radius: var(--sfd-radius-pill);
+}
+[data-app] .tb .badge{
+  background: var(--sfd-surface-2); color: var(--sfd-text);
+  border: 1px solid var(--sfd-line);
+}
+[data-app] .tb.on .badge{
+  background: var(--sfd-brand-ink); color: var(--sfd-brand-yellow); border-color: transparent;
+}
+[data-app] .alertbar{
+  background: var(--sfd-danger-soft);
+  border: 1px solid #F6C9C5;
+  color: #9B1C1C;
+  border-radius: var(--sfd-radius-md);
+}
+
+/* ---------- 8) الجداول ---------- */
+[data-app] .tbl th{
+  background: var(--sfd-surface-2);
+  color: var(--sfd-text-muted);
+  font-weight: 800;
+  border-bottom: 1px solid var(--sfd-line);
+}
+[data-app] .tbl td{ border-bottom: 1px solid var(--sfd-line); color: var(--sfd-text); }
+[data-app] .tbl tbody tr:hover{ background: var(--sfd-surface-2); }
+
+/* ---------- 9) شاشة الدخول ---------- */
+[data-app] #login{ background: var(--sfd-bg); }
+[data-app] #login .wm{ color: var(--sfd-text); letter-spacing: 7px; }
+[data-app] #login .sub{ color: var(--sfd-text-muted); }
+[data-app] #login .rule{
+  background: var(--sfd-brand-grad);
+  height: 3px; width: 52px; border-radius: var(--sfd-radius-pill);
+}
+[data-app="shop"] #login .rule{ background: var(--brand); }
+[data-app] #login .btn{
+  background: var(--sfd-ink-2); color: #fff; border-color: var(--sfd-ink-2);
+  border-radius: var(--sfd-radius-md); height: 52px; font-size: var(--sfd-text-body-lg);
+}
+[data-app] #login .shopname{ color: var(--brand); font-weight: 800; }
+[data-app] .err{ color: var(--sfd-danger); }
+
+/* ---------- 10) الشيتات والتوست ---------- */
+[data-app] #modal .sheet,
+[data-app] #sheet .sheetIn,
+[data-app] #itemSheet .sheetIn{ border-radius: var(--sfd-radius-xl); }
+[data-app] .sheet .sh h3,
+[data-app] .sheetIn .sh h3{ color: var(--sfd-text); font-weight: 800; }
+[data-app] #dtoast,[data-app] #toast{
+  border-radius: var(--sfd-radius-pill);
+  background: var(--sfd-brand-ink);
+  color: #fff;
+}
+
+/* ---------- 11) تطبيق المحل: هوية المحل تفضل زي ما هي ---------- */
+[data-app="shop"] header{ border-top: 3px solid var(--brand); height: 62px; }
+[data-app="shop"] header .nm{ color: var(--brand); font-weight: 800; }
+[data-app="shop"] .obar{
+  background: var(--sfd-success-soft);
+  color: #0B7A46;
+  border-bottom: 1px solid #CFEEDC;
+}
+[data-app="shop"] .obar button{ background: var(--sfd-success); color: #fff; border-radius: var(--sfd-radius-sm); }
+[data-app="shop"] .obar.closed{ background: var(--sfd-danger-soft); color: #B42318; border-bottom-color: #F7CFCB; }
+[data-app="shop"] .obar.closed button{ background: var(--sfd-danger); }
+[data-app="shop"] .icard .ia button{ border-radius: var(--sfd-radius-sm); font-weight: 800; }
+[data-app="shop"] .icard .ia button.dgr{ color: var(--sfd-danger); border-color: #F3C6C6; }
+[data-app="shop"] .itRow input{ border: 1.5px solid var(--sfd-line); border-radius: var(--sfd-radius-sm); }
+[data-app="shop"] .total b,
+[data-app="shop"] .money b{ font-family: var(--sfd-font-en); }

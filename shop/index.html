@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <title>TAMARA · تطبيق المطاعم والمحلات</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Montserrat:wght@500;700;800&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#0B0B0B;--line:#E9E9EA;--muted:#777;--bg:#F5F5F6;--ok:#0E9F6E;--warn:#B45309;--bad:#C81E1E;--info:#1D4ED8}
+:root{--brand:#0B0B0B;--ink:#0B0B0B;--line:#E9E9EA;--muted:#777;--bg:#F5F5F6;--ok:#0E9F6E;--warn:#B45309;--bad:#C81E1E;--info:#1D4ED8}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
 body{font-family:Cairo,system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
@@ -27,8 +27,11 @@ input{font-family:inherit;font-size:15px}
 #login{min-height:100vh;display:grid;place-items:center;background:#fff;padding:22px}
 #login .box{width:100%;max-width:340px;text-align:center}
 #login .wm{font-weight:700;font-size:34px;letter-spacing:7px}
+#login .logo{height:72px;max-width:74%;margin:0 auto 12px;border-radius:18px;object-fit:contain;display:block}
+#login .shopname{font-size:15px;font-weight:800;color:var(--brand);margin-top:6px}
+header .hlogo{width:26px;height:26px;border-radius:8px;object-fit:cover}
 #login .sub{font-size:12px;letter-spacing:1.5px;color:var(--muted);font-weight:600;margin-top:8px}
-#login .rule{width:44px;height:2px;background:var(--ink);margin:18px auto 26px}
+#login .rule{width:44px;height:2px;background:var(--brand);margin:18px auto 26px}
 #login input{width:100%;padding:15px 16px;border:1.5px solid var(--line);border-radius:13px;font-size:15px;background:#FAFAFA;outline:none;margin-bottom:10px}
 #login input:focus{border-color:var(--ink);background:#fff}
 #login .keep{display:flex;align-items:center;gap:9px;margin:4px 2px 14px;font-size:13px;font-weight:600;color:#334155;justify-content:flex-start}
@@ -36,9 +39,9 @@ input{font-family:inherit;font-size:15px}
 .err{color:var(--bad);font-size:13px;font-weight:600;margin-top:10px;min-height:18px}
 
 /* shell */
-header{background:#fff;border-bottom:1px solid var(--line);padding:0 16px;padding-top:env(safe-area-inset-top);height:calc(60px + env(safe-area-inset-top));display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:50}
+header{background:#fff;border-top:3px solid var(--brand);border-bottom:1px solid var(--line);padding:0 16px;padding-top:env(safe-area-inset-top);height:calc(60px + env(safe-area-inset-top));display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:50}
 header .wm{font-weight:700;letter-spacing:3px;font-size:17px}
-header .nm{font-size:12.5px;font-weight:700;color:#333;border-right:1px solid var(--line);padding-right:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:38vw}
+header .nm{font-size:12.5px;font-weight:700;color:var(--brand);border-right:1px solid var(--line);padding-right:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:38vw}
 header .sp{flex:1}
 header .live{font-size:11px;font-weight:700;color:var(--ok);display:flex;align-items:center;gap:5px}
 header .live i{width:7px;height:7px;background:var(--ok);border-radius:50%;display:block;animation:pulse 2s infinite}
@@ -157,13 +160,17 @@ footer{text-align:center;font-size:10.5px;color:#A5A5A5;font-weight:600;padding:
 .x{border:1.5px solid var(--line);padding:7px 11px;border-radius:10px;font-size:11.5px;font-weight:700;background:#fff}
 header .new{background:var(--ink);color:#fff;padding:8px 12px;border-radius:11px;font-size:12px;font-weight:800}
 </style>
+<link rel="stylesheet" href="../theme/sfd-tokens.css">
+<link rel="stylesheet" href="../theme/app-theme.css">
 </head>
-<body>
+<body data-app="shop">
 <div id="invoice" dir="rtl"></div>
 
 <div id="login">
   <div class="box">
+    <img id="loginLogo" class="logo hide" alt="">
     <div class="wm">TAMARA</div>
+    <div id="loginShop" class="shopname hide"></div>
     <div class="sub">تطبيق المطاعم والمحلات</div>
     <div class="rule"></div>
     <input id="lu" type="tel" inputmode="tel" placeholder="رقم الموبايل">
@@ -177,6 +184,7 @@ header .new{background:var(--ink);color:#fff;padding:8px 12px;border-radius:11px
 
 <div id="shell" class="hide">
   <header>
+    <img id="hdrLogo" class="hlogo hide" alt="">
     <div class="wm">TAMARA</div>
     <div class="nm" id="shopName">—</div>
     <div class="sp"></div>
@@ -310,7 +318,7 @@ async function rpc(fn, args){
 }
 
 /* ---------- تخزين الجلسة ---------- */
-const SHOP_BUILD = '2026-12-11.10';
+const SHOP_BUILD = '2026-12-11.12';
 const K_USER = 'tamara_shop_user', K_TOKEN = 'tamara_shop_token';
 function keepOn(){ const el = document.getElementById('keep'); return el ? !!el.checked : (localStorage.getItem('tamara_shop_keep') !== '0'); }
 function store(k, v){
@@ -407,12 +415,44 @@ function clock(){
   if(tt) tt.textContent = d.toLocaleTimeString('ar-EG', {hour:'2-digit', minute:'2-digit'});
 }
 
+/* ---------- هوية المحل (رابط خاص + لوجو + لون) ---------- */
+const K_SLUG = 'tamara_shop_slug';
+function shopSlugFromUrl(){
+  try{
+    const q = new URLSearchParams(location.search);
+    const s = (q.get('s') || '').trim().toLowerCase();
+    if(s){ try{ localStorage.setItem(K_SLUG, s); }catch(e){} return s; }
+  }catch(e){}
+  try{ return localStorage.getItem(K_SLUG) || ''; }catch(e){ return ''; }
+}
+function applyBrand(b){
+  if(!b) return;
+  const color = /^#[0-9a-f]{6}$/i.test(String(b.brandColor || '')) ? b.brandColor : '';
+  document.documentElement.style.setProperty('--brand', color || '#0B0B0B');
+  const lg = b.logo || '';
+  ['loginLogo','hdrLogo'].forEach(function(id){
+    const el = document.getElementById(id); if(!el) return;
+    if(lg){ el.src = lg; el.classList.remove('hide'); }
+    else { el.classList.add('hide'); el.removeAttribute('src'); }
+  });
+  const nm = document.getElementById('loginShop');
+  if(nm){ if(b.name){ nm.textContent = b.name; nm.classList.remove('hide'); } else nm.classList.add('hide'); }
+}
+async function loadBrand(){
+  const slug = shopSlugFromUrl();
+  if(!slug) return null;
+  try{ const b = await rpc('public_shop_brand', {p_slug: slug}); if(b) applyBrand(b); return b; }
+  catch(e){ return null; }
+}
+
 /* ---------- بيانات ---------- */
 async function refresh(){
   if(!S.token) return;
   try{
     const me = await rpc('shop_me', {p_token:S.token});
-    S.shop = {id: me.shopId, name: me.name, area: me.area, fee: me.fee, prepMins: me.prepMins, open: me.open !== false};
+    S.shop = {id: me.shopId, name: me.name, area: me.area, fee: me.fee, prepMins: me.prepMins, open: me.open !== false,
+              slug: me.slug || '', logo: me.logo || '', brandColor: me.brandColor || ''};
+    applyBrand({name: me.name, logo: me.logo, brandColor: me.brandColor});
     renderOpen();
     $('#shopName').textContent = me.name || '—';
     const arr = await rpc('shop_orders', {p_token:S.token}) || [];
@@ -552,7 +592,9 @@ function invoiceHtml(o){
     rows = '<tr><td class="n">' + arNum(1) + '</td><td>قيمة الطلب</td><td class="q">' + arNum(1) + '</td>'
       + '<td class="p"><bdi dir="ltr">' + money(amount) + '</bdi></td><td class="p"><bdi dir="ltr">' + money(amount) + '</bdi></td></tr>';
   }
+  const logo = (S.shop && S.shop.logo) || '';
   return '<div class="inv">'
+    + (logo ? '<div style="text-align:center;margin-bottom:6px"><img src="' + esc(logo) + '" alt="" style="height:58px;max-width:60%;object-fit:contain"></div>' : '')
     + '<div class="nm">' + esc(shopName) + '</div>'
     + '<div class="ttl">فاتورة طلب</div>'
     + '<div class="hr"></div>'
@@ -883,6 +925,7 @@ if('serviceWorker' in navigator){
 
 /* ---------- استئناف الجلسة ---------- */
 (function(){
+  loadBrand();
   const t = readK(K_TOKEN), u = readK(K_USER);
   if(t && u){
     try{ S.shop = JSON.parse(u); }catch(e){ S.shop = null; }
