@@ -1,13 +1,13 @@
 {
   "app": {
-    "versionCode": 54,
-    "versionName": "1.51",
-    "url": "https://tamaraapp2026.github.io/tamara-site/Tamara-Driver-1.51-vc54.apk",
+    "versionCode": 55,
+    "versionName": "1.52",
+    "url": "https://tamaraapp2026.github.io/tamara-site/Tamara-Driver-1.52-vc55.apk",
     "minVersionCode": 12,
-    "publishedAt": "2026-12-11T04:46:33+02:00",
-    "md5": "a92f9cb3b6eb926acae28e2c262659f0",
-    "bytes": 4021316,
-    "notes": "أيقونة إشعارات SFD (البرق الأبيض) في كل إشعارات التطبيق + أيقونة كبيرة بلون العلامة"
+    "publishedAt": "2026-12-11T04:53:55+02:00",
+    "md5": "50ccc3f4f0966213dd2d7e3b29592039",
+    "bytes": 4022093,
+    "notes": "صورة شخصية دائرية في الهيدر مع بديل بأول حرف من الاسم"
   },
   "dash": {
     "build": "2026-12-11.43",
