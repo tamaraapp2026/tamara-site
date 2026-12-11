@@ -349,3 +349,58 @@ body[data-app]{
   [data-app="dashboard"] .tabsbar::-webkit-scrollbar{ display: none; }
   [data-app="dashboard"] .tb{ flex: 0 0 auto; scroll-snap-align: start; }
 }
+
+/* ---------- 13) تطبيق المحل: واجهة أكبر وأوضح (نفس الشكل، مقاس أوضح) ---------- */
+[data-app="shop"] .wrap{ padding: 16px 15px 32px; max-width: 660px; }
+
+[data-app="shop"] header{ height: calc(66px + env(safe-area-inset-top)); padding: 0 16px; gap: 12px; }
+[data-app="shop"] header .nm{ font-size: 14px; }
+[data-app="shop"] header .live{ font-size: 12px; }
+[data-app="shop"] header .brandMark,
+[data-app="shop"] header .hlogo{ width: 28px; height: 28px; }
+[data-app="shop"] .out{ font-size: 12.5px; padding: 8px 13px; border-radius: 11px; }
+
+[data-app="shop"] .obar{ top: calc(66px + env(safe-area-inset-top)); font-size: 13px; padding: 10px 16px; }
+[data-app="shop"] .obar button{ font-size: 12.5px; padding: 9px 13px; }
+
+[data-app="shop"] .tabs{ gap: 8px; margin-bottom: 14px; }
+[data-app="shop"] .tabs button{ font-size: 14px; padding: 12px 12px; border-radius: 13px; }
+[data-app="shop"] .chips button{ font-size: 13.5px; padding: 9px 15px; }
+
+[data-app="shop"] .stat{ padding: 14px 15px; border-radius: 16px; }
+[data-app="shop"] .stat .k{ font-size: 12px; }
+[data-app="shop"] .stat .v{ font-size: 24px; }
+
+[data-app="shop"] .card{ padding: 16px; border-radius: 18px; margin-bottom: 12px; }
+[data-app="shop"] .card .code{ font-size: 12.5px; }
+[data-app="shop"] .card .when{ font-size: 12px; }
+[data-app="shop"] .chip{ font-size: 11.5px; padding: 4px 10px; }
+[data-app="shop"] .row{ font-size: 14px; }
+[data-app="shop"] .note{ font-size: 13px; padding: 9px 11px; }
+[data-app="shop"] .money{ font-size: 13px; }
+[data-app="shop"] .money b{ font-size: 14.5px; }
+[data-app="shop"] .prep{ font-size: 12px; padding: 5px 11px; }
+
+[data-app="shop"] .btn{ font-size: 14.5px; padding: 13px 17px; border-radius: 13px; }
+[data-app="shop"] .empty{ font-size: 14px; padding: 34px 18px; }
+[data-app="shop"] footer{ font-size: 11.5px; }
+[data-app="shop"] #toast{ font-size: 13.5px; }
+
+[data-app="shop"] .icard{ padding: 14px 15px; border-radius: 16px; }
+[data-app="shop"] .icard .ih b{ font-size: 15px; }
+[data-app="shop"] .icard .is{ font-size: 12.5px; }
+[data-app="shop"] .icard .ia button{ font-size: 12.5px; padding: 8px 12px; }
+
+[data-app="shop"] .sheetIn .sh h3{ font-size: 16.5px; }
+[data-app="shop"] .sheetIn label{ font-size: 12.5px; }
+[data-app="shop"] .sheetIn input,
+[data-app="shop"] .sheetIn textarea,
+[data-app="shop"] .sheetIn select{ font-size: 15.5px; padding: 13px 14px; }
+[data-app="shop"] .itRow input{ padding: 11px 12px; }
+[data-app="shop"] .total{ font-size: 14.5px; padding: 12px 14px; }
+
+[data-app="shop"] #login .shopname{ font-size: 16px; }
+[data-app="shop"] #login .sub{ font-size: 12.5px; }
+[data-app="shop"] #login input{ font-size: 16px; padding: 16px 16px; }
+[data-app="shop"] #login .keep{ font-size: 13.5px; }
+[data-app="shop"] .err{ font-size: 13.5px; }
