@@ -596,7 +596,7 @@ function toast(m){
 const LANG_KEY = 'sfd_cust_lang';
 function lang(){ try{ return localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'ar'; }catch(e){ return 'ar'; } }
 function isEN(){ return lang() === 'en'; }
-function L(ar, en){ return isEN() ? en : ar; }
+function TXT(ar, en){ return isEN() ? en : ar; }
 const CUST_EN = {
 "رمز الدخول السريع":"Quick PIN","تعيين رمز سريع":"Set a quick PIN","تغيير الرمز السريع":"Change PIN",
 "دخول بالرمز السريع":"Quick PIN sign-in","ادخل بالـPIN":"Sign in with PIN","عندك رمز سريع؟":"Have a PIN?",
@@ -1195,7 +1195,7 @@ function renderAccount(){
   $('#acPhone2').textContent = (S.me && S.me.phone2) || 'مش مضاف';
   $('#acAddr').textContent = (S.me && S.me.address) || '—';
   const pinTx = document.getElementById('pinBtnTx');
-  if(pinTx) pinTx.textContent = (S.me && S.me.hasPin) ? L('تغيير الرمز السريع','Change PIN') : L('تعيين رمز سريع','Set a quick PIN');
+  if(pinTx) pinTx.textContent = (S.me && S.me.hasPin) ? TXT('تغيير الرمز السريع','Change PIN') : TXT('تعيين رمز سريع','Set a quick PIN');
   const bio = !!credStored();
   const b = $('#bioBtn');
   if(b){ b.textContent = bio ? 'إلغاء البصمة' : 'تفعيل الدخول بالبصمة'; b.dataset.on = bio ? '1' : ''; }
@@ -1246,7 +1246,7 @@ function renderShops(){
     if(String(s.area || '').toLowerCase().indexOf(q) >= 0) return true;
     return (s.items || []).some(function(i){ return String(i.name || '').toLowerCase().indexOf(q) >= 0; });
   });
-  $('#shopsCount').textContent = list.length ? (arNum(list.length) + L(' محل',' shops')) : '';
+  $('#shopsCount').textContent = list.length ? (arNum(list.length) + TXT(' محل',' shops')) : '';
   if(!list.length){
     box.innerHTML = '<div class="empty"><div class="em">🏪</div><p>' + (S.shops.length ? 'مفيش نتايج للبحث ده.' : 'مفيش محلات مفتوحة دلوقتي.<br>جرّب تاني بعد شوية.') + '</p></div>';
     return;
@@ -1255,8 +1255,8 @@ function renderShops(){
     const color = /^#[0-9a-f]{6}$/i.test(String(s.color || '')) ? s.color : '#091613';
     const meta = [];
     if(s.area) meta.push(s.area);
-    meta.push(L('توصيل ','Delivery ') + money(s.fee));
-    if(Number(s.minOrder) > 0) meta.push(L('أقل طلب ','Min order ') + money(s.minOrder));
+    meta.push(TXT('توصيل ','Delivery ') + money(s.fee));
+    if(Number(s.minOrder) > 0) meta.push(TXT('أقل طلب ','Min order ') + money(s.minOrder));
     const closed = (s.open === false);
     return '<div class="shop' + (closed ? ' closed' : '') + '" data-shop="' + esc(s.id) + '">'
       + (closed ? '<span class="badge">مقفول</span>' : '')
@@ -1286,7 +1286,7 @@ function openShop(id){
   const bits = [];
   if(s.area) bits.push(s.area);
   bits.push('توصيل ' + money(s.fee));
-  if(s.prepMins) bits.push(L('جاهز في ','Ready in ') + arNum(s.prepMins) + L(' د',' min'));
+  if(s.prepMins) bits.push(TXT('جاهز في ','Ready in ') + arNum(s.prepMins) + TXT(' د',' min'));
   if(Number(s.minOrder) > 0) bits.push('أقل طلب ' + money(s.minOrder));
   $('#shopSub').textContent = bits.join(' · ');
   renderShopItems();
@@ -1374,7 +1374,7 @@ function syncCartBar(){
   if(bar){
     if(t.count && S.shop && S.cart && String(S.cart.shopId) === String(S.shop.id)){
       bar.classList.remove('hide');
-      $('#cbCount').textContent = arNum(t.count) + L(' صنف',' items');
+      $('#cbCount').textContent = arNum(t.count) + TXT(' صنف',' items');
       $('#cbTotal').textContent = money(t.total);
     } else bar.classList.add('hide');
   }
@@ -1480,7 +1480,7 @@ function payItem(kind, id, icon, title, sub, off){
 function renderPay(){
   const ws = S.wallets || [];
   let html = payItem('cash', '', '💵', 'كاش عند الاستلام', 'بتدفع للمندوب لما يوصلك', false);
-  ws.forEach(function(w){ html += payItem('wallet', w.id, '📱', w.label, L('تحويل على ','Transfer to ') + w.number, false); });
+  ws.forEach(function(w){ html += payItem('wallet', w.id, '📱', w.label, TXT('تحويل على ','Transfer to ') + w.number, false); });
   html += payItem('card', '', '💳', 'فيزا / ماستركارد', 'هتتفعّل قريبًا — لسه بنربط بوابة الدفع', true);
   if(!ws.length) html += payItem('wallet', '', '📱', 'محافظ إلكترونية', 'قريبًا — لسه الأرقام متسجّلتش', true);
   $('#payMethods').innerHTML = html;
@@ -1665,7 +1665,7 @@ async function refreshTrack(first){
   if(nEl) nEl.textContent = t.driver ? (t.driver.name + (t.driver.vehicle ? ' · ' + t.driver.vehicle : '')) : '—';
   if(cEl){ if(t.driver && t.driver.phone){ cEl.href = 'tel:' + t.driver.phone; cEl.classList.remove('hide'); } else { cEl.classList.add('hide'); } }
   if(dEl) dEl.textContent = (t.distanceKm != null) ? (arNum(t.distanceKm) + ' كم') : '—';
-  if(eEl) eEl.textContent = (t.etaMin != null) ? (L('حوالي ','About ') + arNum(t.etaMin) + L(' دقيقة',' min')) : '—';
+  if(eEl) eEl.textContent = (t.etaMin != null) ? (TXT('حوالي ','About ') + arNum(t.etaMin) + TXT(' دقيقة',' min')) : '—';
   if(aEl){
     if(t.ageSec == null) aEl.textContent = 'المندوب لسه مابدأش يبعت موقعه';
     else if(t.ageSec < 45) aEl.textContent = 'الآن';
@@ -1711,9 +1711,9 @@ function renderTrack(o){
     return;
   }
   body.innerHTML = '<div class="track">'
-    + '<div class="code">' + L('طلب رقم ','Order no. ') + '<b>' + esc(o.code) + '</b> · ' + fmtTime(o.createdAt) + '</div>'
+    + '<div class="code">' + TXT('طلب رقم ','Order no. ') + '<b>' + esc(o.code) + '</b> · ' + fmtTime(o.createdAt) + '</div>'
     + '<div class="st">' + esc(ST_DYN(o)) + '</div>'
-    + '<div class="sh">' + esc(o.shop) + (o.prepMins ? L(' · التجهيز حوالي ',' · prep about ') + arNum(o.prepMins) + L(' دقيقة',' min') : '') + '</div>'
+    + '<div class="sh">' + esc(o.shop) + (o.prepMins ? TXT(' · التجهيز حوالي ',' · prep about ') + arNum(o.prepMins) + TXT(' دقيقة',' min') : '') + '</div>'
     + '<div class="steps">' + steps.map(function(s, ix){
         const cls = s.d ? 'done' : (ix === curIdx ? 'now' : '');
         return '<div class="step ' + cls + '"><div class="dot">' + (s.d ? OK_ICON : '') + '</div>'
@@ -1750,7 +1750,7 @@ function orderLines(o){
     + '<div class="tot big"><span>الإجمالي' + (o.payment === 'wallet' ? ' (محوّل)' : ' (عند الاستلام)') + '</span><span>' + money(o.total) + '</span></div>';
 }
 async function cancelOrder(o){
-  if(!confirm(L('إلغاء الطلب رقم ','Cancel order ') + o.code + L('؟','?'))) return;
+  if(!confirm(TXT('إلغاء الطلب رقم ','Cancel order ') + o.code + TXT('؟','?'))) return;
   try{
     const r = await rpc('customer_cancel_order', {p_token: S.token, p_order: o.id});
     renderTrack(r); loadOrders(); toast('تم إلغاء الطلب');
@@ -1777,7 +1777,7 @@ async function loadOrders(){
 }
 function renderOrders(){
   const box = $('#ordersList');
-  $('#ordCount').textContent = S.orders.length ? (arNum(S.orders.length) + L(' طلب',' orders')) : '';
+  $('#ordCount').textContent = S.orders.length ? (arNum(S.orders.length) + TXT(' طلب',' orders')) : '';
   $('#acOrders').textContent = arNum(S.orders.length);
   if(!S.orders.length){
     box.innerHTML = '<div class="empty"><div class="em">🧾</div><p>لسه معملتش طلب.<br>اختار محل من الرئيسية وابدأ.</p></div>';
@@ -1846,15 +1846,15 @@ function openPinSheet(mode){
   const t = $('#pinTitle'), h = $('#pinHint'), e = $('#pinErr'), i1 = $('#pinIn'), i2 = $('#pinIn2');
   e.textContent = ''; i1.value = ''; i2.value = '';
   if(mode === 'login'){
-    t.textContent = L('دخول بالرمز السريع','Quick PIN sign-in');
-    h.textContent = L('اكتب رمزك السريع (٤–٦ أرقام). بعد ٥ محاولات غلط الرمز بيتقفل ١٥ دقيقة.','Enter your PIN (4–6 digits). After 5 wrong tries it locks for 15 minutes.');
+    t.textContent = TXT('دخول بالرمز السريع','Quick PIN sign-in');
+    h.textContent = TXT('اكتب رمزك السريع (٤–٦ أرقام). بعد ٥ محاولات غلط الرمز بيتقفل ١٥ دقيقة.','Enter your PIN (4–6 digits). After 5 wrong tries it locks for 15 minutes.');
     i2.classList.add('hide'); $('#pinClear').classList.add('hide');
-    $('#pinGo').textContent = L('دخول','Sign in');
+    $('#pinGo').textContent = TXT('دخول','Sign in');
   } else {
-    t.textContent = L('رمز الدخول السريع','Quick PIN');
-    h.textContent = L('الرمز ده بيدخلك بسرعة من الموبايل ده بدل كتابة كلمة السر كل مرة. كلمة السر تفضل شغالة دائمًا.','This PIN is a quick way in from this phone instead of typing the password each time. Your password always still works.');
+    t.textContent = TXT('رمز الدخول السريع','Quick PIN');
+    h.textContent = TXT('الرمز ده بيدخلك بسرعة من الموبايل ده بدل كتابة كلمة السر كل مرة. كلمة السر تفضل شغالة دائمًا.','This PIN is a quick way in from this phone instead of typing the password each time. Your password always still works.');
     i2.classList.remove('hide'); $('#pinClear').classList.remove('hide');
-    $('#pinGo').textContent = L('حفظ الرمز','Save PIN');
+    $('#pinGo').textContent = TXT('حفظ الرمز','Save PIN');
   }
   openSheet('pinSheet');
   setTimeout(function(){ i1.focus(); }, 250);
@@ -1862,19 +1862,19 @@ function openPinSheet(mode){
 async function submitPin(){
   const e = $('#pinErr'), v1 = ($('#pinIn').value || '').trim(), v2 = ($('#pinIn2').value || '').trim();
   e.textContent = '';
-  if(!/^[0-9]{4,6}$/.test(v1)){ e.textContent = L('الرمز لازم ٤–٦ أرقام.','PIN must be 4–6 digits.'); return; }
+  if(!/^[0-9]{4,6}$/.test(v1)){ e.textContent = TXT('الرمز لازم ٤–٦ أرقام.','PIN must be 4–6 digits.'); return; }
   const btn = $('#pinGo'); btn.disabled = true;
   try{
     if(PIN_MODE === 'login'){
       const ph = localStorage.getItem(LASTPHONE) || ($('#liPhone').value || '').trim();
       const r = await rpc('customer_pin_login', {p_phone: ph, p_pin: v1});
       S.token = r.token; S.me = r.customer; saveSess();
-      closeSheet('pinSheet'); startApp(); toast(L('أهلاً بيك ✓','Welcome back ✓'));
+      closeSheet('pinSheet'); startApp(); toast(TXT('أهلاً بيك ✓','Welcome back ✓'));
     } else {
-      if(v1 !== v2){ e.textContent = L('الرمزين مش زي بعض.','The two PINs do not match.'); return; }
+      if(v1 !== v2){ e.textContent = TXT('الرمزين مش زي بعض.','The two PINs do not match.'); return; }
       const me = await rpc('customer_set_pin', {p_token: S.token, p_pin: v1});
       S.me = me; saveSess(); renderAccount();
-      closeSheet('pinSheet'); toast(L('تم حفظ الرمز السريع ✓','PIN saved ✓'));
+      closeSheet('pinSheet'); toast(TXT('تم حفظ الرمز السريع ✓','PIN saved ✓'));
     }
   }catch(err){
     e.textContent = errText(err);
@@ -1884,11 +1884,11 @@ $('#pinGo').addEventListener('click', submitPin);
 $('#pinIn2').addEventListener('keydown', function(ev){ if(ev.key === 'Enter') submitPin(); });
 $('#pinIn').addEventListener('keydown', function(ev){ if(ev.key === 'Enter'){ if(PIN_MODE === 'login') submitPin(); else $('#pinIn2').focus(); } });
 $('#pinClear').addEventListener('click', async function(){
-  if(!confirm(L('إلغاء الرمز السريع؟ هتدخل بكلمة السر بعد كده.','Remove the PIN? You will sign in with your password after that.'))) return;
+  if(!confirm(TXT('إلغاء الرمز السريع؟ هتدخل بكلمة السر بعد كده.','Remove the PIN? You will sign in with your password after that.'))) return;
   try{
     const me = await rpc('customer_set_pin', {p_token: S.token, p_pin: ''});
     S.me = me; saveSess(); renderAccount(); closeSheet('pinSheet');
-    toast(L('الرمز اتلغى','PIN removed'));
+    toast(TXT('الرمز اتلغى','PIN removed'));
   }catch(e){ toast(errText(e)); }
 });
 $('#toPin').addEventListener('click', function(){ openPinSheet('login'); });
@@ -1906,19 +1906,19 @@ $('#toPin').addEventListener('click', function(){ openPinSheet('login'); });
     const f = inp.files && inp.files[0];
     inp.value = '';
     if(!f) return;
-    if(!/^image\//.test(f.type)){ toast(L('الملف مش صورة — اختار صورة JPG أو PNG.','That is not an image — choose a JPG or PNG.')); return; }
-    if(f.size > 5 * 1024 * 1024){ toast(L('الصورة كبيرة — أقصى حجم ٥ ميجا.','Image is too large — 5 MB max.')); return; }
+    if(!/^image\//.test(f.type)){ toast(TXT('الملف مش صورة — اختار صورة JPG أو PNG.','That is not an image — choose a JPG or PNG.')); return; }
+    if(f.size > 5 * 1024 * 1024){ toast(TXT('الصورة كبيرة — أقصى حجم ٥ ميجا.','Image is too large — 5 MB max.')); return; }
     const tx = document.getElementById('phBtnTx');
-    if(tx) tx.textContent = L('بنظبط الصورة…','Optimising…');
+    if(tx) tx.textContent = TXT('بنظبط الصورة…','Optimising…');
     try{
       const data = await shrinkImage(f, 320, 0.82);
       const me = await rpc('customer_set_photo', {p_token: S.token, p_photo: data});
       S.me = me; saveSess(); renderAccount();
-      toast(L('تم تحديث صورتك ✓','Photo updated ✓'));
+      toast(TXT('تم تحديث صورتك ✓','Photo updated ✓'));
     }catch(e){
       toast(errText(e));
     }finally{
-      if(tx) tx.textContent = L('تغيير الصورة','Change photo');
+      if(tx) tx.textContent = TXT('تغيير الصورة','Change photo');
     }
   });
 })();
