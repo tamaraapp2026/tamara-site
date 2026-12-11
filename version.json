@@ -1,13 +1,13 @@
 {
   "app": {
-    "versionCode": 51,
-    "versionName": "1.48",
-    "url": "https://tamaraapp2026.github.io/tamara-site/Tamara-Driver-1.48-vc51.apk",
+    "versionCode": 52,
+    "versionName": "1.49",
+    "url": "https://tamaraapp2026.github.io/tamara-site/Tamara-Driver-1.49-vc52.apk",
     "minVersionCode": 12,
-    "publishedAt": "2026-12-11T04:02:17+02:00",
-    "md5": "0c0fd30735ad70d6b949eeddcf59187a",
-    "bytes": 3947321,
-    "notes": "أيقونات الشريط السفلي بقت خط واحد بلون رمادي فاتح والمفعّل أصفر"
+    "publishedAt": "2026-12-11T04:05:32+02:00",
+    "md5": "089a59b447baa45dd243993a8f93a84b",
+    "bytes": 4016392,
+    "notes": "SPEED FORCE logo: header + login, app name SFD Driver, new icon"
   },
   "dash": {
     "build": "2026-12-11.41",

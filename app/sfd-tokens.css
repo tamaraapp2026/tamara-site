@@ -316,3 +316,15 @@ body[data-app="driver"] nav button.on .tile svg{width:24px;height:24px;filter:no
   background:none!important;padding:0;stroke-width:1.9}
 body[data-app="driver"] nav button.on svg{background:none!important;padding:0}
 body[data-app="driver"] nav button:active .tile{transform:scale(.94)!important}
+
+/* ---------- 4) اللوجو: SPEED FORCE ---------- */
+/* مساحة آمنة ½X حوالين اللوجو، بدون تمدد أو ظل أو تدوير (حسب ملف المقاسات) */
+.brandwrap{padding:14px 16px;display:flex;justify-content:center}
+.brand-logo{display:block;height:40px;width:auto;max-width:100%}
+body[data-app="driver"] #login .sub{font:800 15px/1.3 var(--sfd-font-ar);color:#fff;letter-spacing:.4px;margin-top:14px}
+body[data-app="driver"] #login .small{font:600 11px/1.4 var(--sfd-font-en);color:var(--sfd-text-soft);margin-top:5px;letter-spacing:.14em;text-transform:uppercase}
+header .hdr-logo{display:block;height:34px;width:auto}
+.gwm-logo{display:block;height:40px;width:auto;margin:0 auto 18px}
+
+/* مساحة آمنة أكبر حوالين اللوجو في الهيدر */
+body[data-app="driver"] header{padding-left:20px!important;padding-right:20px!important}
