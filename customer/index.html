@@ -1168,9 +1168,13 @@ const OK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-li
 
 /* ---------- خريطة متابعة المندوب ---------- */
 const TRK = {map:null, dm:null, pm:null, sm:null, timer:null, orderId:null, fails:0};
-function trkPin(emoji, bg){
+const ICON_HOME = 'M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z';
+const ICON_SHOP = 'M20 4H4v2h16V4zm1 10v-2l-1-5H4l-1 5v2h1v6h10v-6h4v6h2v-6h1z';
+const ICON_BIKE = 'M19 7c0-1.1-.9-2-2-2h-3v2h3v2.65L13.52 14H10V9H6c-2.21 0-4 1.79-4 4v3h2c0 1.66 1.34 3 3 3s3-1.34 3-3h4.48L19 10.35V7zM7 17c-.55 0-1-.45-1-1h2c0 .55-.45 1-1 1zm12-2c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3zm0 4c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1z';
+function trkPin(path, bg){
   return L.divIcon({className:'', iconSize:[36,36], iconAnchor:[18,18],
-    html:'<div style="width:36px;height:36px;border-radius:50%;background:'+bg+';border:2.5px solid #fff;box-shadow:0 4px 12px rgba(9,22,19,.35);display:grid;place-items:center;font-size:17px;line-height:1">'+emoji+'</div>'});
+    html:'<div style="width:36px;height:36px;border-radius:50%;background:'+bg+';border:2.5px solid #fff;box-shadow:0 4px 12px rgba(9,22,19,.35);display:grid;place-items:center">'
+      + '<svg width="19" height="19" viewBox="0 0 24 24" fill="#fff"><path d="'+path+'"/></svg></div>'});
 }
 function startTrackMap(o){
   const el = document.getElementById('trkMap');
@@ -1198,13 +1202,13 @@ async function refreshTrack(first){
   const dest = (t.dest && t.dest.lat != null && t.dest.lng != null) ? [Number(t.dest.lat), Number(t.dest.lng)] : null;
   const shop = (t.shop && t.shop.lat != null && t.shop.lng != null) ? [Number(t.shop.lat), Number(t.shop.lng)] : null;
   const drv  = (t.track && t.track.lat != null) ? [Number(t.track.lat), Number(t.track.lng)] : null;
-  if(dest){ if(!TRK.pm) TRK.pm = L.marker(dest, {icon: trkPin('🏠', '#E81E18')}).addTo(TRK.map); else TRK.pm.setLatLng(dest); }
-  if(shop){ if(!TRK.sm) TRK.sm = L.marker(shop, {icon: trkPin('🏪', '#091613')}).addTo(TRK.map); else TRK.sm.setLatLng(shop); }
-  if(drv){ if(!TRK.dm) TRK.dm = L.marker(drv, {icon: trkPin('🛵', '#FF9400')}).addTo(TRK.map); else TRK.dm.setLatLng(drv); }
-  const pts = [dest, shop, drv].filter(Boolean);
+  if(dest){ if(!TRK.pm) TRK.pm = L.marker(dest, {icon: trkPin(ICON_HOME, '#E81E18')}).addTo(TRK.map); else TRK.pm.setLatLng(dest); }
+  if(shop){ if(!TRK.sm) TRK.sm = L.marker(shop, {icon: trkPin(ICON_SHOP, '#091613')}).addTo(TRK.map); else TRK.sm.setLatLng(shop); }
+  if(drv){ if(!TRK.dm) TRK.dm = L.marker(drv, {icon: trkPin(ICON_BIKE, '#FF9400')}).addTo(TRK.map); else TRK.dm.setLatLng(drv); }
+  const pts = (drv && dest) ? [drv, dest] : (dest ? [dest, shop].filter(Boolean) : [shop, drv].filter(Boolean));
   if(first && pts.length){
     if(pts.length === 1) TRK.map.setView(pts[0], 15);
-    else TRK.map.fitBounds(L.latLngBounds(pts).pad(0.28));
+    else TRK.map.fitBounds(L.latLngBounds(pts).pad(0.35), {maxZoom:16});
   } else if(drv && TRK.dm){
     TRK.map.panTo(drv, {animate:true, duration:0.6});
   }
