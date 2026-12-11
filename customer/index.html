@@ -535,6 +535,10 @@ function lang(){ try{ return localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'a
 function isEN(){ return lang() === 'en'; }
 function L(ar, en){ return isEN() ? en : ar; }
 const CUST_EN = {
+"حرف كبير (A-Z)":"Uppercase (A-Z)","حرف صغير (a-z)":"Lowercase (a-z)","رمز زي @ # $ %":"Symbol like @ # $ %",
+"· إحنا بنوصلك لحد الباب":"· we deliver to your door","متابعة ›":"Track ›","تم":"Done",
+"Speed Force · تطبيق العميل":"Speed Force · Customer app",
+"📍 حدد موقعك على الخريطة (اختياري — بيسهّل وصول المندوب)":"📍 Pin your location (optional — helps the courier find you)",
 "المبلغ محسوب عندنا ومش بيتعدّل. بعد التحويل اكتب رقم العملية تحت، والأوردر هيستنى تأكيد الدفع.":"The amount is set by us and can't be changed. After the transfer, enter the transaction reference below; the order waits for payment confirmation.",
 "هنطلب إذن الموقع من المتصفح. لو ضغطت «السماح» المندوب هيشوف مكانك بالظبط ويوصل أسرع.":"We'll ask the browser for your location. If you tap Allow, the courier sees exactly where you are and arrives faster.",
 "مش عرفنا نجيب موقعك. لو رفضت الإذن، اكتب العنوان بالتفصيل وهنوصلك عادي.":"We couldn't get your location. If you declined, just write the address in detail and we'll still deliver.",
@@ -761,9 +765,7 @@ const CUST_FRAG = [
   ["تحويل على ", "Transfer to "],
   [" ج.م", " EGP"],
   [" دقيقة", " min"],
-  [" د", " min"],
-  [" ساعة", " hr"],
-  [" كم", " km"]
+  [" ساعة", " hr"]
 ];
 function tr(s){
   if(s === null || s === undefined) return s;
@@ -1159,7 +1161,7 @@ function renderShops(){
     if(String(s.area || '').toLowerCase().indexOf(q) >= 0) return true;
     return (s.items || []).some(function(i){ return String(i.name || '').toLowerCase().indexOf(q) >= 0; });
   });
-  $('#shopsCount').textContent = list.length ? arNum(list.length) + ' محل' : '';
+  $('#shopsCount').textContent = list.length ? (arNum(list.length) + L(' محل',' shops')) : '';
   if(!list.length){
     box.innerHTML = '<div class="empty"><div class="em">🏪</div><p>' + (S.shops.length ? 'مفيش نتايج للبحث ده.' : 'مفيش محلات مفتوحة دلوقتي.<br>جرّب تاني بعد شوية.') + '</p></div>';
     return;
@@ -1168,7 +1170,7 @@ function renderShops(){
     const color = /^#[0-9a-f]{6}$/i.test(String(s.color || '')) ? s.color : '#091613';
     const meta = [];
     if(s.area) meta.push(s.area);
-    meta.push('توصيل ' + money(s.fee));
+    meta.push(L('توصيل ','Delivery ') + money(s.fee));
     if(Number(s.minOrder) > 0) meta.push(L('أقل طلب ','Min order ') + money(s.minOrder));
     const closed = (s.open === false);
     return '<div class="shop' + (closed ? ' closed' : '') + '" data-shop="' + esc(s.id) + '">'
@@ -1287,7 +1289,7 @@ function syncCartBar(){
   if(bar){
     if(t.count && S.shop && S.cart && String(S.cart.shopId) === String(S.shop.id)){
       bar.classList.remove('hide');
-      $('#cbCount').textContent = arNum(t.count) + ' صنف';
+      $('#cbCount').textContent = arNum(t.count) + L(' صنف',' items');
       $('#cbTotal').textContent = money(t.total);
     } else bar.classList.add('hide');
   }
@@ -1637,7 +1639,7 @@ async function loadOrders(){
 }
 function renderOrders(){
   const box = $('#ordersList');
-  $('#ordCount').textContent = S.orders.length ? arNum(S.orders.length) + ' طلب' : '';
+  $('#ordCount').textContent = S.orders.length ? (arNum(S.orders.length) + L(' طلب',' orders')) : '';
   $('#acOrders').textContent = arNum(S.orders.length);
   if(!S.orders.length){
     box.innerHTML = '<div class="empty"><div class="em">🧾</div><p>لسه معملتش طلب.<br>اختار محل من الرئيسية وابدأ.</p></div>';
