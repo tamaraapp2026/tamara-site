@@ -1572,7 +1572,7 @@ async function login(){
   }
 }
 
-function mine(o){ return o && o.driverId === S.driver.id; }
+function mine(o){ return !!(o && S.driver && o.driverId === S.driver.id); }
 function allOrders(){ return Object.entries(S.orders).map(function(e){ return Object.assign({id:e[0]}, e[1]); }); }
 function revealed(o){ return o && (o.status === 'picked' || o.status === 'delivered'); }
 function prepEta(o){ return (o && o.createdAt && o.prepMins) ? (o.createdAt + Number(o.prepMins)*60000) : null; }
@@ -2077,15 +2077,19 @@ function startLocation(){
   const push = (pos) => {
     S.loc = {lat:pos.coords.latitude, lng:pos.coords.longitude, acc:pos.coords.accuracy};
     S.locState = 'ok';
-    apiPatch('/drivers/' + S.driver.id, {
-      lat: +pos.coords.latitude.toFixed(6),
-      lng: +pos.coords.longitude.toFixed(6),
-      accuracy: Math.round(pos.coords.accuracy||0),
-      lastSeen: now(),
-      online: true
-    }).catch(()=>{});
+    try{
+      if(S.driver && S.driver.id){
+        apiPatch('/drivers/' + S.driver.id, {
+          lat: +pos.coords.latitude.toFixed(6),
+          lng: +pos.coords.longitude.toFixed(6),
+          accuracy: Math.round(pos.coords.accuracy||0),
+          lastSeen: now(),
+          online: true
+        }).catch(()=>{});
+      }
+    }catch(e){}
     try{ sendTrackPoint(S.loc, false); }catch(e){}
-    render(); checkGate();
+    try{ render(); checkGate(); }catch(e){}
   };
   const fail = (e) => {
     S.locState = (e && e.code === 1) ? 'denied' : 'unknown';
@@ -3089,7 +3093,7 @@ function rdOrders(){
   var me = {lat:S.loc.lat, lng:S.loc.lng};
   allOrders().forEach(function(o){
     if(o.status !== 'new') return;
-    if(o.driverId && o.driverId !== S.driver.id) return;
+    if(o.driverId && (!S.driver || o.driverId !== S.driver.id)) return;
     var la = +o.pickupLat, ln = +o.pickupLng;
     if(!isFinite(la) || !isFinite(ln) || (!la && !ln)) return;
     out.push({o:o, km: distM(me, {lat:la, lng:ln})/1000, lat:la, lng:ln});
