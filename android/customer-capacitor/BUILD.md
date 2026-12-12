@@ -1,6 +1,6 @@
 # SFD Customer app — Capacitor source (rebuildable)
 
-Reproducible source for the SFD customer Android app. Last shipped build: **1.6 (versionCode 7)**.
+Reproducible source for the SFD customer Android app. Last shipped build: **2.0 (versionCode 8)**, signed with the new key.
 
 The web app itself lives in `../../customer/` and is served from GitHub Pages; this project is only the
 native shell (WebView + biometrics + in-app updater). Any web change reaches installed apps without a
@@ -59,13 +59,17 @@ and signs the release build with them.
 
 ## The signing key (important)
 
-Updates only install over the current app if the signature matches, so the **same** `sfd-release.jks`
-(alias `sfd`, certificate CN=Speed Force, SHA-256 `d25a7b28…f340b`) must be reused for every release.
+**2.0 (vc8) and later are signed with a new key.** The old `sfd-release.jks` (certificate SHA-256
+`d25a7b28...f340b`) was committed to this public repo on 2026-12-11, so it is retired: it must never
+sign another release. Builds 1.1-1.6 were signed with it and can only be replaced by a manual reinstall.
 
-- The keystore file is **not** in this repo. The copy used to build 1.6 lives in the agent workspace at
-  `/downloads/sfd-release.jks` and must be moved to permanent storage by the user.
-- The keystore password is stored in the user's vault as the login item
-  **“SFD Android signing key (sfd-release.jks)”**. Copy it with `tools vault write-file` when building.
+- Current key: `sfd-release-2.0.jks`, alias `sfd`, RSA 4096, valid to 2054-04-29, certificate SHA-256
+  `13:9A:B4:59:25:E1:A5:12:A3:36:B4:04:08:E7:DF:DE:83:16:27:00:3E:1E:26:EF:3E:C9:E2:C9:F3:BF:6C:03`.
+- It is **not** in this repo. It is kept in the private repo `tamaraapp2026/tamara-delivery` under
+  `android/keys/`, and the copy used to build 2.0 was created on 2026-12-12.
+- The password is in the user's vault as the login item
+  **"SFD Android signing key 2.0 (sfd-release-2.0.jks)"**. Copy it with `tools vault write-file` when
+  building (the user must allow sandbox use for that item).
 - If the key is lost, existing installs cannot be updated in place: users must uninstall and reinstall.
 
 ## Version bumps
