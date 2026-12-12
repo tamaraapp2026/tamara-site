@@ -1,0 +1,15 @@
+{
+  "appId": "com.speedforce.customer",
+  "appName": "SFD",
+  "webDir": "www",
+  "server": {
+    "url": "https://tamaraapp2026.github.io/tamara-site/customer/",
+    "cleartext": false,
+    "allowNavigation": [
+      "tamaraapp2026.github.io"
+    ]
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
