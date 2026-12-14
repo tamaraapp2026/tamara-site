@@ -1,24 +1,24 @@
 {
   "app": {
-    "versionCode": 63,
-    "versionName": "1.60",
-    "url": "https://tamaraapp2026.github.io/speedforce-site/SFD-Driver-1.60-vc63.apk",
+    "versionCode": 65,
+    "versionName": "1.62",
+    "url": "https://tamaraapp2026.github.io/speedforce-site/SFD-Driver-1.62-vc65.apk",
     "minVersionCode": 12,
-    "publishedAt": "2026-12-14T23:55:13+02:00",
-    "md5": "bbdc708196b12f441c0a4b6e5ee58b5c",
-    "bytes": 4062339,
-    "notes": "هوية SFD المعتمدة: ألوان البالِت الجديدة + خط Tajawal للعربي"
+    "publishedAt": "2026-12-15T00:06:11+02:00",
+    "md5": "e24738cde779e1488e47dbedb27e8209",
+    "bytes": 4200251,
+    "notes": "أيقونة SFD الجديدة + سطر الحقوق + خط Tajawal + البالِت المعتمد"
   },
   "dash": {
-    "build": "2026-12-14.45",
-    "bytes": 227635,
-    "publishedAt": "2026-12-14T23:56:00+02:00",
-    "notes": "هوية Speed Force المعتمدة على البورد: البالِت الرسمي (أحمر #E81E18، برتقالي #FF9400، أصفر #FFCD0A، أزرق #1E6BFF، أخضر #12B76A، حبر #091613، كريمي #F7F1E6) وخط Tajawal وأرقام عربية-هندية"
+    "build": "2026-12-15.47",
+    "bytes": 238649,
+    "publishedAt": "2026-12-15T00:07:00+02:00",
+    "notes": "فوتر حقوق الملكية: © 2026 Mr. Bassem Reda. All rights reserved. + Developed by Mr. Bassem Reda"
   },
   "shop": {
-    "build": "2026-12-14.21",
-    "bytes": 57669,
-    "publishedAt": "2026-12-14T23:56:00+02:00",
-    "notes": "هوية Speed Force المعتمدة على تطبيق المحل: نفس البالِت الرسمي وخط Tajawal وأرقام عربية-هندية + تحديث كاش الـservice worker لـv4"
+    "build": "2026-12-15.23",
+    "bytes": 57837,
+    "publishedAt": "2026-12-15T00:07:00+02:00",
+    "notes": "فوتر حقوق الملكية + أيقونة Speed Force النهائية"
   }
 }
