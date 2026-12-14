@@ -1,0 +1,24 @@
+{
+  "app": {
+    "versionCode": 63,
+    "versionName": "1.60",
+    "url": "https://tamaraapp2026.github.io/speedforce-site/SFD-Driver-1.60-vc63.apk",
+    "minVersionCode": 12,
+    "publishedAt": "2026-12-14T23:55:13+02:00",
+    "md5": "bbdc708196b12f441c0a4b6e5ee58b5c",
+    "bytes": 4062339,
+    "notes": "هوية SFD المعتمدة: ألوان البالِت الجديدة + خط Tajawal للعربي"
+  },
+  "dash": {
+    "build": "2026-12-14.45",
+    "bytes": 227635,
+    "publishedAt": "2026-12-14T23:56:00+02:00",
+    "notes": "هوية Speed Force المعتمدة على البورد: البالِت الرسمي (أحمر #E81E18، برتقالي #FF9400، أصفر #FFCD0A، أزرق #1E6BFF، أخضر #12B76A، حبر #091613، كريمي #F7F1E6) وخط Tajawal وأرقام عربية-هندية"
+  },
+  "shop": {
+    "build": "2026-12-14.21",
+    "bytes": 57669,
+    "publishedAt": "2026-12-14T23:56:00+02:00",
+    "notes": "هوية Speed Force المعتمدة على تطبيق المحل: نفس البالِت الرسمي وخط Tajawal وأرقام عربية-هندية + تحديث كاش الـservice worker لـv4"
+  }
+}
